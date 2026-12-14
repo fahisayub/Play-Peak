@@ -94,3 +94,5 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 32. **Done.** Committed Q27 to Q29, then wrote `SEO.md` as a draft. Two traps handled: missing product pages returning 200 when streamed, and a filter rule for `age=` also blocking `page=`. Added `SITE_URL` and `SITE_INDEXABLE`.
 33. **Confirmed.** Q30: the site stays out of search until real sales. Q31: products get an optional barcode (GTIN).
 34. **Done.** Wrote the working flow into `CLAUDE.md`, so each session follows the same steps.
+35. **Done.** Wrote `QUALITY.md` as a draft. **Proposed** inside it: the size, font, image and query limits, Lighthouse CI and axe checks, and a "Waking the shop up" message.
+36. **Confirmed.** `QUALITY.md` and its limits, as starting values to revisit after the first measurement.
