@@ -1,0 +1,534 @@
+# Play Peak build plan
+
+How to use this: work top to bottom. Every task is a checkbox. Each phase ends with a **Done when** line that comes from the PRD. Requirement IDs (AUTH-1, CAT-3 and so on) point to PRD section 3, so any task can be traced back to the PRD and any PRD requirement can be traced forward to a task (see the table at the end).
+
+Order of work: **Phase 0 Decisions → Phase 1 Design → Phases 2 to 6 Build (PRD milestones 1 to 5)**. Design comes first so every screen is agreed before it is coded. Each build phase then starts with a short "design check" so nothing is invented while coding.
+
+---
+
+## Stack
+
+A monorepo with two apps: a Next.js frontend and an Express API. The browser talks to Next.js, which forwards `/api` requests to Express. Express is the only part that reads the database.
+
+| Layer | Choice |
+| --- | --- |
+| Monorepo | Bun workspaces |
+| Runtime | Bun installs and runs scripts; Node.js runs the apps in production |
+| Frontend | Next.js 16, TypeScript, Tailwind CSS, shadcn/ui |
+| Backend | Express 5, TypeScript, ES modules, feature modules |
+| Database | MongoDB Atlas with Mongoose |
+| Sign-in | [Better Auth in Express](https://better-auth.com/docs/integrations/express), with the admin plugin |
+| API contract | Shared Zod schemas, REST under `/api/v1` |
+| Images | S3-compatible storage (Cloudflare R2 suggested) |
+| Tests | Vitest and Supertest for the API, Playwright for the buying flow |
+| Hosting | Render, two web services, free plan to start |
+
+Use the current Node.js LTS release. Next.js has a [security release](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) due on 15 December 2026, so upgrade once it is out.
+
+```text
+play-peak/
+  apps/
+    web/                 Next.js
+      src/app/(store)/   list, product, cart, checkout, orders, account
+      src/app/admin/     products, categories, orders, customers
+    api/                 Express
+      src/modules/
+        products/        routes, controller, service, model
+        categories/  cart/  addresses/  orders/  users/  uploads/
+      src/auth/          Better Auth setup
+      src/middleware/    session, role, validation, errors
+      src/config/        env, database, storage
+      src/app.ts         builds the app
+      src/server.ts      starts it
+      scripts/seed.ts
+      tests/
+  packages/
+    shared/              Zod schemas, types, constants
+    config/              TypeScript and lint settings
+  package.json           workspaces
+  render.yaml
+  bun.lock
+```
+
+## Express standards
+
+- Requests pass route, controller, service, then model. Business rules stay in services.
+- Mount Better Auth at `/api/auth/*splat` before `express.json()`.
+- One error handler and one response shape for every endpoint: `{ data, meta? }` or `{ error: { code, message, fields? } }`.
+- Status codes: 400 bad input, 401 signed out, 403 wrong role, 404 missing or not yours, 409 stock or state conflict.
+- Validate params, query and body with the shared Zod schemas.
+- Use security headers (helmet), rate limits, request logging (pino), `/api/health` and graceful shutdown.
+
+## Deployment on Render
+
+| Setting | Web | API |
+| --- | --- | --- |
+| Root directory | Repository root | Repository root |
+| Redeploy when these change | `apps/web`, `packages`, lockfile | `apps/api`, `packages`, lockfile |
+| Environment | `API_URL` (needed at build time) | `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*` |
+
+- Keep the root directory empty so both builds can reach `packages/shared`.
+- On the [free plan](https://render.com/docs/free), the web app must call the API's public address, so the API has to protect itself.
+- Free services sleep after 15 minutes and share 750 hours a month. Expect a slow first visit while both wake.
+- Set Express `trust proxy` and check that rate limits see each visitor's address, not the Next.js server's.
+- Upload images straight from the browser with a short-lived signed URL, and add a CORS rule on the bucket.
+
+---
+
+## Phase 0. Decisions and prerequisites
+
+Settle these before design and code. Most have a recommended answer so you can accept and move on.
+
+**Gaps found in the PRD**
+
+- [ ] **Product data is missing.** PRD section 10 says the seed is "the 32 products in the Product spec tab", but that tab is not in this folder. Create `product-spec.md` (or a CSV) with, for each of the 32 products: name, category, minAge, min/max players, min/max play time, price in rupees, stock, small parts yes/no, short description, image file. Spread them so every age stage, every category, small-parts and out-of-stock cases all have examples. This is the input for the seed, the tests and the design mock-ups.
+- [ ] Decide the **age picker** wording. The PRD says the filter value is the child's age and products at or below it match, closest first. Recommended: the picker offers the four stages (Base Camp 3+, Trail 5+, Ridge 8+, Summit 12+) and sends 3, 5, 8 or 12 as the age. Confirm this is what you want, or whether parents type an exact age.
+- [ ] Decide the **players picker** options. Recommended: 1, 2, 3 to 4, 5 or more, each mapped to a `playersMin` and `playersMax` range.
+- [ ] Decide **price filter units**. Recommended: the UI uses rupees, the API takes paise, and the conversion happens in one shared helper.
+- [ ] Decide the **order number format**. Recommended: `PP-` plus a 6-digit counter (a `counters` collection, incremented atomically inside the order transaction), for example `PP-000042`.
+- [ ] Decide **how a disabled customer maps onto Better Auth**. Recommended: use the admin plugin's ban feature as the "disabled" flag so Better Auth blocks login and revokes sessions for you, and show it as Disabled in the UI. Check the plugin docs for the exact field names before writing the users schema.
+- [ ] Decide **what "close account" does**. Recommended: replace name with "Closed account", replace email with a unique placeholder, delete password and sessions, set disabled, keep the user row so old orders still link. Orders keep their copied address and items (PRD section 4).
+- [ ] Decide **what happens to an out-of-stock product on the list**. Recommended: still shown with an "Out of stock" label and the add-to-cart button disabled (CAT-1).
+- [ ] Decide **default product sort**. Recommended: when an age is chosen, closest minimum age first, then name. With no age, newest first.
+- [ ] Decide **how the seed handles images**. Recommended: upload the 32 product images to the bucket once, and store their public URLs in the seed file.
+- [ ] Confirm the **assumed defaults** from PRD section 12: 12 products per page, 8-character minimum password, 2 MB images, rupee prices with no tax or shipping.
+
+**Accounts and tools**
+
+- [ ] GitHub repository (private) created
+- [ ] MongoDB Atlas project with three databases or clusters: development, test, production. Transactions need a replica set, which Atlas gives you by default
+- [ ] Cloudflare R2 bucket (or any S3-compatible bucket) with an access key, public read for product images, and a CORS rule for the web address
+- [ ] Render account connected to the repository
+- [ ] Node.js LTS and Bun installed locally
+- [ ] Domain name decided, or accept the free `onrender.com` addresses for version 1
+- [ ] Brand assets: logo or wordmark, and the tagline "Every age has a new peak"
+- [ ] Product photography or illustrations for the 32 products (placeholder images are fine to start, real ones needed before launch)
+
+**Done when:** every box above is ticked, the product spec file exists and the open decisions are written next to their boxes.
+
+---
+
+## Phase 1. Design
+
+Goal: every screen in PRD section 5 is designed at phone and desktop width, with all states, before build starts. Use `/design-consultation` to produce the design system and `/design-shotgun` or `/design-html` for screen exploration if helpful.
+
+**1.1 Brand and design system**
+
+- [ ] Brand direction: personality (playful, trustworthy, parent-friendly), what the "peak / mountain" idea looks like, logo or wordmark
+- [ ] Colour palette: primary, neutral, success, warning, error, and one colour per age stage (Base Camp, Trail, Ridge, Summit). Check contrast meets WCAG AA
+- [ ] Typography: heading and body fonts, size scale, line heights
+- [ ] Spacing, radius, shadow and breakpoint scale (phone, tablet, desktop)
+- [ ] Icon set and the illustration or photo style for product images (same crop and ratio for every image)
+- [ ] Write it all into `DESIGN.md` and turn it into Tailwind theme tokens and shadcn/ui theme variables
+- [ ] Voice and microcopy rules: friendly and short, never alarming, plain words for errors
+
+**1.2 Reusable components** (design each in default, hover, focus, disabled, loading and error states)
+
+- [ ] Header with search, cart count and account menu; mobile menu; footer
+- [ ] Age stage badge (Base Camp, Trail, Ridge, Summit) and the age picker
+- [ ] Players picker
+- [ ] Product card: image, name, price, stage badge, players, play time, out-of-stock label, small-parts warning
+- [ ] Small-parts warning: one wording, "Not for children under 3", one visual treatment reused on card, product page and cart
+- [ ] Filter panel (sidebar on desktop, sheet on phone) with active filter chips and "Clear all"
+- [ ] Pagination
+- [ ] Quantity stepper (respects stock limit)
+- [ ] Buttons, inputs, selects, form field with label and error text, toast, dialog, confirm dialog
+- [ ] Order status badge and a status timeline (Placed, Packed, Shipped, Delivered, Cancelled)
+- [ ] Data table for admin (sortable columns, row actions, mobile collapse)
+- [ ] Skeleton loaders, empty states, inline error with retry, full-page error, 404
+
+**1.3 Public screens**
+
+- [ ] Home: tagline, age and players pickers as the main action, featured or newest products, how-it-works strip
+- [ ] Product list: results count, filters, grid, pagination, empty result message
+- [ ] Product page: image, name, price, stage and age, players, play time, stock, small-parts warning, add to cart, login prompt for visitors
+- [ ] About page
+- [ ] Sign up and log in (one general error for wrong details, duplicate email message on sign up)
+
+**1.4 Shopper screens**
+
+- [ ] Cart: lines, quantity change, remove, clear, totals, small-parts warning, "price or stock changed" review banner, unavailable (archived or out of stock) lines
+- [ ] Checkout: choose or add address, order summary, fake payment panel with a clear "simulate success / simulate failure" control, pay button with loading state
+- [ ] Payment failure state (cart kept, message, retry)
+- [ ] Order confirmation
+- [ ] Order history list and order detail (prices paid, copied address, status timeline, cancel button only while Placed)
+- [ ] Addresses: list, add and edit form (name, phone, line, city, state, 6-digit PIN), delete confirm
+- [ ] Account: edit name, change password, close account with a strong confirm
+
+**1.5 Admin screens**
+
+- [ ] Admin shell: sidebar or top nav, clear "admin" marker so it never looks like the store
+- [ ] Products list: search, filter, archived toggle, row actions (edit, delete or archive, restore)
+- [ ] Product form: all fields, image upload with preview, validation messages, small-parts toggle
+- [ ] Categories: list with inline add, rename, delete (and the "in use" refusal message)
+- [ ] Orders list (filter by status) and order detail with a single "move to next status" action
+- [ ] Customers list with disable or enable and a confirm dialog
+
+**1.6 Design review and hand-off**
+
+- [ ] Walk the shopper journey and the admin journey (PRD section 2) on the designs end to end
+- [ ] Check every PRD section 3 requirement has a screen, and every screen has loading, empty and error states
+- [ ] Accessibility pass on the designs: contrast, focus order, labels, alt text plan, touch targets of at least 44 px
+- [ ] Review the designs with `/plan-design-review`, then lock them
+- [ ] Export or link the final designs from the repository README
+
+**Done when:** all screens in PRD section 5 exist at phone and desktop width, with all states, and the design system is written down and agreed.
+
+---
+
+## Phase 2. Foundation (PRD milestone 1)
+
+Requirements: AUTH-1, AUTH-2, plus the base for everything else.
+
+**2.1 Repository and tooling**
+
+- [ ] Create the repo with Bun workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/config`
+- [ ] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, `.env.example` per app
+- [ ] One command at the root runs web and API together (for example `bun run dev`)
+- [ ] Root scripts for `lint`, `typecheck`, `test`, `build`
+- [ ] Git hooks (lint-staged or similar) and a branching rule (short-lived branches, pull requests into `main`)
+- [ ] GitHub Actions CI: install, lint, type check, test, build on every pull request
+- [ ] README with setup, env, seed and test commands (update it as you go)
+
+**2.2 Shared package**
+
+- [ ] Constants: age stages and their minimum ages, order statuses and the allowed next-status map, page size, limits, upload limits
+- [ ] Zod schemas for every request in PRD section 7 (start with auth, products query, then add as each phase needs)
+- [ ] Money helper: paise to rupee display (Indian grouping, for example ₹1,299), rupees to paise
+- [ ] Shared types inferred from the schemas
+
+**2.3 API skeleton**
+
+- [ ] Env validation at startup with Zod (fail fast with a clear message)
+- [ ] Mongoose connection; share the one connection with Better Auth
+- [ ] `app.ts` and `server.ts` split so tests can build the app without listening
+- [ ] Middleware: request id, pino logging (redacting passwords, cookies, addresses), helmet, CORS limited to the web address, `trust proxy`, JSON body size limit
+- [ ] Validation middleware using the shared Zod schemas
+- [ ] One error handler and the `{ data, meta }` / `{ error }` response helpers
+- [ ] 404 handler for unknown routes
+- [ ] `GET /api/health` (service and database status)
+- [ ] Graceful shutdown (close server and database)
+
+**2.4 Database**
+
+- [ ] Mongoose models for categories, products, carts, addresses, orders and a `counters` collection, matching PRD section 6
+- [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, minAge in 3/5/8/12, min not above max for players and play time, 6-digit PIN
+- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived); text or name index for search; unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`
+- [ ] Order number counter helper
+
+**2.5 Auth**
+
+- [ ] Better Auth set up in Express with the admin plugin and the Mongo adapter, mounted at `/api/auth/*splat` before `express.json()`
+- [ ] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
+- [ ] Duplicate email refused with a clear message
+- [ ] Log in and log out; wrong email or password returns one general error (AUTH-2)
+- [ ] Secure, HTTP-only, same-site cookies; confirm they work through the Next.js `/api` forward
+- [ ] Rate limit on sign-in
+- [ ] Middleware: `requireSession`, `requireRole('admin')`; a disabled user is refused everywhere
+- [ ] Next.js rewrite of `/api/*` to `API_URL`
+- [ ] Web: sign up page, log in page, log out, session-aware header, redirect rules for shopper-only and admin-only pages
+
+**2.6 Seed**
+
+- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 32 products from the product spec, images already uploaded
+- [ ] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
+- [ ] Add a small set of test users and orders for local use only
+
+**2.7 First deploy**
+
+- [ ] `render.yaml` with the web and API services and the settings from the deployment section above
+- [ ] Set environment variables on Render; keep secrets out of Git
+- [ ] Deploy both apps early, even if nearly empty
+- [ ] Confirm `/api/health` works through the web address
+
+**Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
+
+---
+
+## Phase 3. Browse and find (PRD milestone 2)
+
+Requirements: CAT-1, CAT-2, CAT-3, CAT-4.
+
+**Design check:** re-open the Phase 1 screens for home, list and product page; build the shared components (card, badges, pickers, pagination, skeletons) from the design system first.
+
+**API**
+
+- [ ] `GET /categories`
+- [ ] `GET /products` with `q`, `age`, `playersMin`, `playersMax`, `category`, `priceMin`, `priceMax`, `page`; 12 per page, maximum page size enforced; archived products hidden (CAT-1)
+- [ ] Age rule: `minAge <= age`, ordered by closest minimum age first (PRD section 4)
+- [ ] Players rule: ranges overlap, meaning `product.minPlayers <= playersMax` and `product.maxPlayers >= playersMin`
+- [ ] Search: case-insensitive partial match on name; escape special characters and limit length (CAT-2)
+- [ ] Filters combine (AND) with each other and with search (CAT-3)
+- [ ] `meta` returns total, page and page count
+- [ ] `GET /products/:slug` returns the full product including stock and small-parts flag; archived returns 404 for the public (CAT-4)
+- [ ] Unit tests for age, players, price and search rules; integration tests for combined filters on seed data
+
+**Web**
+
+- [ ] Home page with age and players pickers that go to the product list with the right query
+- [ ] Product list page: grid, results count, loading skeleton, empty message, error with retry (CAT-1, CAT-2)
+- [ ] Out-of-stock label on cards (CAT-1)
+- [ ] Small-parts warning on cards and product page
+- [ ] Search box in the header, debounced, query held in the address
+- [ ] Filter panel for age, players, category and price; every filter held in the page address, shareable, back button works, "Clear all" (CAT-3)
+- [ ] Pagination keeps the filters
+- [ ] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt)
+- [ ] Page titles, meta descriptions and Open Graph image for product pages
+- [ ] About page
+
+**Done when (PRD):** filters give correct results on seed data; age 8+ with 2 to 4 players shows only matching products; small-parts products show the warning.
+
+---
+
+## Phase 4. Buy (PRD milestone 3)
+
+Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
+
+**Design check:** re-open cart, checkout, confirmation and order screens.
+
+**Cart**
+
+- [ ] `GET /cart` returns lines with current price, stock, availability and a `changed` flag when price or stock differs from `priceSeenPaise`
+- [ ] `PUT /cart/items/:productId` sets quantity (add and change); quantity 1 or more and never above stock; refuse archived products (409)
+- [ ] `DELETE /cart/items/:productId` and `DELETE /cart` (remove and clear)
+- [ ] Cart is stored in the database per user so it persists across devices (CART-1)
+- [ ] Web: add to cart from list and product page, cart page, quantity stepper, remove, clear with confirm, cart count in header
+- [ ] Cart review banner: changed price or stock is shown and must be accepted before checkout is enabled; unavailable lines block checkout
+- [ ] Small-parts warning on cart lines
+- [ ] Tests: quantity limit, archived product, price changed, cart belongs to its owner
+
+**Addresses**
+
+- [ ] `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id`, all filtered by the signed-in user; another user's address returns 404 (ADDR-1)
+- [ ] Validation: name, 10-digit phone, line, city, state, 6-digit PIN
+- [ ] Web: address list, add and edit form, delete confirm; also usable inline in checkout
+- [ ] Tests: ownership, validation
+
+**Checkout and orders**
+
+- [ ] A payment service behind one interface (`charge(order) → success | failure`) with a fake implementation that follows the choice sent by the shopper, so a real gateway can replace it later
+- [ ] `POST /orders` accepts the address id, the idempotency key and the fake payment choice; ignores any price sent by the browser
+- [ ] Failure path: payment failure creates no order, no stock change, cart kept (CHK-1)
+- [ ] Success path in one transaction: re-read prices and stock, reduce stock only where `stock >= quantity`, abort and return 409 if any line fails, copy product names, prices and the address into the order, compute the total on the server, store the payment result, empty the cart (CHK-2)
+- [ ] Repeated click or retry with the same idempotency key returns the same order instead of making a new one
+- [ ] Rate limit on checkout
+- [ ] `GET /orders` (own orders, newest first, paginated) and `GET /orders/:id` (own only, 404 otherwise) (ORD-1)
+- [ ] `POST /orders/:id/cancel`: only while Placed; change status and restore stock in one transaction; second call changes nothing (ORD-2)
+- [ ] Web: checkout page with address choice, summary and payment panel; button disabled while submitting; stock conflict message that sends the shopper back to the cart
+- [ ] Web: confirmation page, order history, order detail with status timeline and cancel confirm
+- [ ] Tests: success, payment failure, stock conflict, double submit, cancel twice, cancel when not Placed, another user's order
+- [ ] **Concurrency test:** two buyers, one item in stock, exactly one order succeeds
+
+**Done when (PRD):** an order reduces stock and appears in history; two buyers for the last item produce exactly one order.
+
+---
+
+## Phase 5. Manage (PRD milestone 4)
+
+Requirements: ADM-1 to ADM-5, ACC-1.
+
+**Design check:** re-open every admin screen and the account page.
+
+**Admin foundation**
+
+- [ ] Admin routes mounted under `/admin` with `requireSession` and `requireRole('admin')` on the whole router
+- [ ] Web admin layout that redirects non-admins, with the API check as the real protection
+- [ ] Reusable admin table, form and confirm components
+
+**Products (ADM-1, ADM-2) and uploads**
+
+- [ ] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB, enforced by the signed URL conditions; return the final public URL
+- [ ] `GET`, `POST /admin/products`; `GET`, `PATCH /admin/products/:id`; slug generated from the name and kept unique
+- [ ] Web product form with direct image upload, preview, client and server validation, and alt text from the product name
+- [ ] New product appears on the store and in filters straight away (ADM-1)
+- [ ] `DELETE /admin/products/:id`: remove if it was never ordered, otherwise archive; the response says which happened (ADM-2)
+- [ ] `POST /admin/products/:id/restore` unarchives (ADM-2)
+- [ ] Archived products show in admin with an Archived label and a restore action
+- [ ] Tests: create appears in list, filter works with the new product, delete vs archive, restore
+
+**Categories (ADM-3)**
+
+- [ ] `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id`
+- [ ] Unique name and slug; delete returns 409 with a clear message while any product (including archived) uses it
+- [ ] Web categories screen
+- [ ] Tests: duplicate, rename updates the public list, delete refused when used
+
+**Orders (ADM-4)**
+
+- [ ] `GET /admin/orders` (filter by status, paginated), `GET /admin/orders/:id`
+- [ ] `PATCH /admin/orders/:id/status`: only the next status (Placed → Packed → Shipped → Delivered); Cancelled and Delivered are final; anything else returns 409
+- [ ] Web orders list and detail with one "move to next" button showing the next status name
+- [ ] Tests: each valid step, skipping a step, going backwards, moving a cancelled order
+
+**Customers (ADM-5)**
+
+- [ ] `GET /admin/customers` (search by name or email, paginated), `PATCH /admin/customers/:id` to disable or enable
+- [ ] Disabling signs the customer out everywhere (revoke sessions) and blocks login; an admin cannot disable themselves
+- [ ] Web customers screen with confirm dialogs
+- [ ] Tests: disabled user cannot log in or use an existing session, self-disable refused
+
+**Account (ACC-1)**
+
+- [ ] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
+- [ ] Close account: confirm with password, apply the decision from Phase 0, sign out; orders are kept
+- [ ] Web account page with the three actions
+- [ ] Tests: closed account cannot log in, its orders still load for the admin
+
+**Access control sweep**
+
+- [ ] A test that walks every `/admin` endpoint and confirms a signed-out user gets 401 and a shopper gets 403
+- [ ] A test that confirms a shopper cannot read or change another shopper's cart, addresses or orders
+
+**Done when (PRD):** every admin and account action works; a new admin product appears on the store; a shopper is refused on every admin endpoint.
+
+---
+
+## Phase 6. Ship (PRD milestone 5)
+
+**Quality**
+
+- [ ] Check every screen on a phone and at tablet and desktop widths
+- [ ] Every data screen has loading, empty and error states (PRD section 5)
+- [ ] Error page, not-found page and success messages (toasts) in place
+- [ ] Accessibility pass: keyboard through the whole buying flow and admin forms, labelled fields, visible focus, contrast, image alt text, screen reader check on cart and checkout
+- [ ] Images are resized and lazy loaded; product list and product API requests are under 500 ms on warm services
+- [ ] Page titles and basic SEO on public pages; favicon and social image
+
+**Security and operations**
+
+- [ ] Review the "Things to take care of" table below line by line against the code
+- [ ] Dependency audit clean, or each exception noted
+- [ ] Confirm no secrets in Git or in browser code; rotate any secret that was ever committed
+- [ ] Confirm cookies are secure and HTTP-only, and rate limits see real visitor addresses behind Render
+- [ ] Logs checked for leaked passwords, cookies and addresses
+- [ ] Atlas backups on and one restore tried
+- [ ] Uptime check on `/api/health` and error monitoring set up
+- [ ] Upgrade Next.js after the 15 December 2026 security release
+- [ ] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
+
+**Tests**
+
+- [ ] Playwright test: sign up, filter by age and players, add to cart, add an address, pay, check stock dropped and the order is in history
+- [ ] Playwright test: admin adds a product with an image and it appears on the store
+- [ ] Playwright test: payment failure keeps the cart
+- [ ] Run every Definition of done check from the PRD (section 11) against the live site, ticking each one:
+  - [ ] Every requirement in PRD section 3 passes its acceptance check
+  - [ ] Age 8+ and 2 to 4 players shows only matching products
+  - [ ] Small-parts products show the warning (card, product page, cart)
+  - [ ] Two buyers for the last item produce exactly one order
+  - [ ] A shopper is refused on every admin endpoint
+  - [ ] A new admin product appears on the store
+  - [ ] Automated tests pass and the engineering checklist below is complete
+
+**Release**
+
+- [ ] Production environment variables set on Render, production Atlas database, production bucket
+- [ ] Run the seed against production once, then change the admin password
+- [ ] Deploy through a preview first, then promote
+- [ ] Smoke test the live site: sign up, buy, admin ships the order
+- [ ] Write down the rollback steps and test one rollback
+- [ ] Tag the release (`v1.0.0`)
+
+**Done when (PRD):** every Definition of done item passes on the live site.
+
+---
+
+## Things to take care of
+
+| Risk | What to do |
+| --- | --- |
+| Two people buy the last item | Reduce stock only if `stock >= quantity`, inside the order transaction; abort if nothing changed |
+| Double click creates two orders | Disable the button and give each checkout a unique key with a unique index |
+| Price tampering | Read prices from the database on the server; ignore prices sent by the browser |
+| Shopper reaches admin actions | Check the role inside every Express admin route, not only in the web pages |
+| Reading someone else's data | Filter cart, address and order queries by the signed-in user |
+| Self-made admin | Never accept a role from a sign-up or profile form |
+| Cancel clicked twice | Change status only if it is still Placed, and restore stock in the same transaction |
+| Archived product in a cart | Mark it unavailable and block checkout |
+| Money rounding | Store prices as whole paise, not decimals |
+| Search input breaking queries | Escape it before using it in a pattern, and limit its length |
+| Unsafe uploads | Allow images only, with a size limit |
+| Password guessing | Turn on rate limiting for sign-in |
+| Admin disables themselves | Refuse it in the API |
+| Disabled user keeps a live session | Revoke sessions on disable and check the flag on every request |
+| Rate limit sees the wrong address | Set `trust proxy` and test through Render |
+| Transactions fail on a standalone database | Use Atlas or a local replica set, including in tests |
+
+## Engineering checklist
+
+Use this on every pull request and again before release.
+
+**Code**
+
+- [ ] TypeScript strict mode on, with no unexplained `any`
+- [ ] Business rules live in API services, not in routes or components
+- [ ] Lint, type check, tests and build run in CI and must pass
+- [ ] A README explains setup, seeding and test commands
+
+**Data**
+
+- [ ] Required fields and limits enforced in both Zod and Mongoose
+- [ ] Indexes for product filters, user orders and unique keys
+- [ ] Lists are paginated, with a maximum page size
+- [ ] Order and stock changes use one transaction
+- [ ] Separate databases for development, testing and production
+
+**Server and security**
+
+- [ ] Every action checks sign-in, role and ownership, then validates input
+- [ ] Errors give a clear message and never expose internals
+- [ ] No secrets in Git or in browser code
+- [ ] Secure cookies, HTTPS and security headers in production
+- [ ] Dependency audit clean, or each exception noted
+
+**Testing**
+
+- [ ] Unit tests for age, player, price and stock rules
+- [ ] Integration tests for checkout, cancel and safe delete
+- [ ] A test with two buyers for one item: only one succeeds
+- [ ] A test that a shopper is refused on every admin action
+
+**Frontend**
+
+- [ ] Works at phone width
+- [ ] Forms have labels, keyboard access and visible errors
+- [ ] Images have alt text and are resized
+- [ ] Every data screen has loading, empty and error states
+
+**Release and operations**
+
+- [ ] Preview deployment tested before production
+- [ ] Errors are logged and monitored, without passwords or addresses
+- [ ] Database backups set up and one restore tried
+- [ ] A way to roll back to the last good deployment
+
+---
+
+## PRD coverage
+
+Every PRD requirement and where it is planned. Use this to check nothing was missed.
+
+| PRD ID | Where in this plan |
+| --- | --- |
+| AUTH-1, AUTH-2 | Phase 2.5 |
+| ACC-1 | Phase 5, Account |
+| CAT-1 to CAT-4 | Phase 3 |
+| CART-1 | Phase 4, Cart |
+| ADDR-1 | Phase 4, Addresses |
+| CHK-1, CHK-2 | Phase 4, Checkout and orders |
+| ORD-1, ORD-2 | Phase 4, Checkout and orders |
+| ADM-1, ADM-2 | Phase 5, Products and uploads |
+| ADM-3 | Phase 5, Categories |
+| ADM-4 | Phase 5, Orders |
+| ADM-5 | Phase 5, Customers |
+| Section 5 screens | Phase 1 (design), then built in Phases 3 to 5 |
+| Section 6 data model | Phase 2.4 |
+| Section 7 API | Phases 2 to 5, one block per area |
+| Section 8 quality and security | Phase 2.3, Phase 6, Things to take care of |
+| Section 10 milestones | Phases 2 to 6 |
+| Section 11 definition of done | Phase 6, Tests |
+| Section 12 risks | Phase 0 and Phase 6 |
+
+## Out of scope for version 1
+
+Real payments, password reset by email, email notifications, reviews, wishlists, coupons, returns, courier tracking and recommendations (PRD section 1). If a task above starts to need one of these, stop and add it to a version 2 list instead.
