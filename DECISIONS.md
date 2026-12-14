@@ -12,20 +12,11 @@ A running record of decisions, ideas and file changes. `PRD.md` stays the source
 | ID | Question | Recommendation |
 | --- | --- | --- |
 | Q1 | Where are the 32 products? The PRD points to a "Product spec" tab that is not in this folder | Add it as `product-spec.md` or a CSV before seeding and design mock-ups |
-| Q2 | Age picker: stages or an exact age? | Four stages, sent as 3, 5, 8 or 12 |
-| Q3 | Players picker options | 1, 2, 3 to 4, 5 or more |
-| Q4 | Price filter units | Rupees on screen, paise in the API |
-| Q5 | Order number format | `PP-` plus a 6-digit counter |
-| Q6 | How "disabled" maps to Better Auth | Use the admin plugin's ban feature, after checking its docs |
-| Q7 | What "close account" does | Anonymise the user row and keep it so orders still link |
-| Q8 | Out-of-stock products on the list | Show them, labelled, with add to cart disabled |
-| Q9 | Product order (no sort control) | With an age chosen, closest minimum age first, then name; otherwise newest first |
-| Q10 | Seed images | Upload once to the bucket and keep the URLs in the seed file |
-| Q11 | PRD assumed defaults | Keep 12 per page, 8-character passwords, 2 MB images, rupees with no tax or shipping |
+| Q12 | The look in `DESIGN.md` | Approve "Cut-paper peak" after seeing a preview |
 
 ## Additions beyond the PRD
 
-I put these in `Build plan.md` although the PRD does not ask for them. Keep or drop each one.
+Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in `PRD.md`.
 
 | ID | Addition |
 | --- | --- |
@@ -38,6 +29,11 @@ I put these in `Build plan.md` although the PRD does not ask for them. Keep or d
 | A7 | GitHub Actions CI, Git hooks and a `v1.0.0` release tag |
 | A8 | Uptime check and error monitoring |
 | A9 | Design targets: WCAG AA contrast and 44 px touch targets |
+| A10 | SEO specification: structured data, sitemap, canonical and `noindex` rules |
+| A11 | Privacy, terms, shipping and returns, and contact pages |
+| A12 | Analytics events |
+| A13 | Page performance budget |
+| A14 | "Only N left" on the product page when stock is 5 or fewer |
 
 ## Log
 
@@ -51,3 +47,46 @@ I put these in `Build plan.md` although the PRD does not ask for them. Keep or d
 6. **Done.** Removed the product list sort control I had added in entry 1. Why: the PRD has no sort option in its screens or API.
 7. **Done.** Copied the pre-rewrite plan to `Build plan.original.md`. Why: the project has no Git, and the temporary backup could be cleared.
 8. **Confirmed.** Initialised Git and made the first local commit, with nothing pushed. Why: Git records exact changes and this log records the reasons, so no separate audit log file is needed.
+9. **Confirmed.** Started the design phase with `/design-consultation` and Hallmark.
+10. **Confirmed.** Design direction inputs: parents should remember "This fits my child"; tone is playful; no brand material exists yet; research competitors first.
+11. **Done.** Reviewed Hamleys, Melissa & Doug, Lovevery, Board Games India and FirstCry. Finding: the four home pages open on a promotion; none opens by asking who is playing. FirstCry's listing was also checked.
+12. **Done.** Hallmark dealt three themes (Hum, Sticker, Arcade). Hum fits best, but its font (Chillax) has no ₹ glyph, so another font is needed.
+13. **Proposed.** Design direction "Cut-paper peak": Hum's paper material with Baloo 2 headings and Figtree text; paper #F7F5EC, ink #12161C, action yellow #F7D21A, link blue #0064BE, warning tint #FFD6D1; age stages Base Camp #246E3A, Trail #A24E10, Ridge #125A98, Summit #6B3078. The home page opens by asking who is playing. Not yet confirmed.
+14. **Done.** At your request, installed the `unslop` design plugin and updated gstack from 1.17.0.0 to 1.111.2.0 with all 66 skills. Some gstack hooks were skipped because Bun 1.3.5 is older than the required 1.4.2.
+15. **Done.** You asked for architecture and design documents to follow from now on. Added `ARCHITECTURE.md`, `DESIGN.md` and `CLAUDE.md`, and pointed the build plan at them.
+16. **Proposed.** Choices in those documents that the PRD does not make: payment and image-storage adapters, Server Components by default, no global state library, React Hook Form, an in-memory replica set for tests, extra error codes, light mode only, Lucide icons. `DESIGN.md` stays proposed until you approve the look.
+17. **Done.** At your request, gathered the open items into Phase 0 of the build plan and added Q12 to Q14.
+18. **Confirmed.** Everything is documented before anything is built, and work moves one phase at a time. Why: you asked for data model, API, SEO, responsiveness and every other angle to be settled first.
+19. **Done.** Rebuilt Phase 0 of the build plan into 12 documentation and setup groups with a sign-off. Added Q15 to Q17 and A10 to A13.
+20. **Confirmed.** Requirements you set for all development: spec first, maintainable code with limits on file size, extensible modules and replaceable third-party packages, from day one.
+21. **Done.** Researched these and added `ENGINEERING-REPORT.md`, `RULES.md` and `specs/_TEMPLATE.md`. Updated `ARCHITECTURE.md`, `CLAUDE.md` and the build plan.
+22. **Proposed.** The specific numbers and designs in `RULES.md`, plus a repository layer (this replaces the "no repository layer" choice in entry 15's documents) and checkout through a payments record. PRD section 9 lists no repository layer, so the PRD needs updating if you accept.
+23. **Confirmed.** You accepted Q18 (amounts carry a currency; `...Minor` field names), Q19 (checkout built for delayed confirmation) and `RULES.md`, including the repository layer. This settles entry 22.
+24. **Done.** Updated `PRD.md` for these: data model (with `payments` and `webhookEvents`), payment status and webhook endpoints, layers, CHK-2 and risks.
+25. **Done.** Wrote `SCREENS.md` as a draft: route map, access rules, journeys, failure paths, every screen's states and responsive behaviour (Build plan 0.3 and 0.4). Added Q20 to Q22 and A14.
+26. **Confirmed.** You asked that data volume, cost, dates, time zones, timestamps and similar early mistakes be handled now, including in documents already written.
+27. **Done.** Wrote `DATA-MODEL.md` as a draft and corrected earlier documents. Fixed in my own design: webhook events are marked processed with their work, not before; a retry gets a new key; order numbers are taken outside the transaction. Added order status history, storage keys instead of image addresses, and data rules in `RULES.md`. The free database has no backups, so the plan no longer assumes them.
+28. **Confirmed.** You said to go with the recommendations. Settled:
+    - Q2: Age picker: stages or an exact age: Four stages, sent as 3, 5, 8 or 12
+    - Q3: Players picker options: 1, 2, 3 to 4, 5 or more
+    - Q4: Price filter units: Rupees on screen, paise in the API
+    - Q5: Order number format: `PP-` plus a 6-digit counter
+    - Q6: How "disabled" maps to Better Auth: Use the admin plugin's ban feature, after checking its docs
+    - Q7: What "close account" does: Anonymise the user row and keep it so orders still link
+    - Q8: Out-of-stock products on the list: Show them, labelled, with add to cart disabled
+    - Q9: Product order (no sort control): With an age chosen, closest minimum age first, then name; otherwise newest first
+    - Q10: Seed images: Upload once to the bucket and keep the URLs in the seed file
+    - Q11: PRD assumed defaults: Keep 12 per page, 8-character passwords, 2 MB images, rupees with no tax or shipping
+    - Q13: The technical choices in `ARCHITECTURE.md` (log entry 16): Accept them
+    - Q15: More product fields: brand, SKU, manufacturer, country of origin, extra images: Add brand, SKU and country of origin; keep one image
+    - Q16: Own address for each category: Yes
+    - Q17: Language and region: English, India, rupees
+    - Q20: May an admin also shop: Yes
+    - Q21: What a disabled customer sees at log in: "This account is disabled", only after a correct password
+    - Q22: Admin saves a product that changed meanwhile (for example a sale): Refuse the save and ask to reload
+    - Q23: May public catalogue pages be up to 60 seconds old: Yes; it cuts database load
+    - Q24: "Load more" (cursor paging) for admin orders and customers: Yes
+    - Q25: Limits: 10 of one product, 50 cart lines, 10 addresses: Accept
+    - Q26: Backups, since the free database has none: Scheduled export now; paid tier before real sales
+29. **Confirmed.** Additions A1, A2 and A4 to A14 are kept, on the suggestion to keep all. A3 (sortable admin columns) is dropped on my recommendation, because it works badly with "Load more" paging. Say if you want any of this changed. Q1 and Q12 stay open.
+

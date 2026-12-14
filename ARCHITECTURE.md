@@ -1,0 +1,173 @@
+# Play Peak architecture and code patterns
+
+How the system is built. `RULES.md` sets the standards every change must meet. `PRD.md` wins on what the product does, this file wins on how it is built, and `Build plan.md` says what to do next. To change a rule, edit this file first and record why in `DECISIONS.md`.
+
+Stack, folder layout and Render settings are listed in `Build plan.md` and are not repeated here.
+
+## 1. System
+
+```text
+Browser ──> Next.js (apps/web) ── /api/* rewrite ──> Express (apps/api) ──> MongoDB Atlas
+   │                                                      │
+   └───────── signed upload URL (admin images) ──> R2 <───┘ signs
+```
+
+- Express is the only part that reads or writes the database.
+- The browser only ever calls its own origin (`/api/...`), so cookies are first-party.
+- The API is also reachable publicly, so it protects itself and trusts nothing the web app checked.
+
+## 2. Dependency rules
+
+```text
+apps/web ──> packages/shared <── apps/api
+apps/web ──/──> apps/api      (no imports between apps)
+```
+
+- `packages/shared` holds Zod schemas, inferred types, constants and pure helpers. Its only runtime dependency is Zod. No React, Express or Mongoose.
+- `apps/web` never imports Mongoose or any API code.
+- Anything both sides must agree on (age stages, order statuses, limits, error codes) is defined once in `shared`.
+
+## 3. API: feature modules, layers and adapters
+
+```text
+apps/api/src/
+  modules/orders/
+    index.ts                 the only thing other modules may import
+    order.routes.ts          paths and middleware
+    order.controller.ts      request in, response out
+    order.service.ts         business rules
+    order.repository.ts      interface for reading and writing orders
+    order.repository.mongo.ts
+    order.model.ts           Mongoose schema and indexes
+  platform/                  one folder per outside capability
+    payments/
+      payment.port.ts        our interface and types
+      payment.registry.ts    which providers are enabled
+      providers/fake/        later: providers/razorpay/, providers/stripe/
+    storage/  auth/  logging/  database/
+  composition.ts             chooses adapters and wires everything
+```
+
+Request path: `middleware → route → controller → service → repository → model`.
+
+| Layer | May | Must not |
+| --- | --- | --- |
+| Routes | Attach session, role, rate limit, validation | Contain logic |
+| Controller | Map input and output, set status | Query data, decide rules |
+| Service | Enforce rules, call repositories, ports and other services | Touch `req`, `res`, Mongoose or a vendor SDK |
+| Repository | Read and write, return plain objects | Hold business rules, return Mongoose documents |
+| Model | Define shape, constraints, indexes | Be imported outside its repository |
+
+- Services receive what they need (repositories, ports) as arguments from `composition.ts`, so tests pass fakes.
+- Transactions go through `database.runInTransaction(...)`; repositories accept the transaction handle without exposing its type.
+- Services receive the signed-in user id and put it in every owned query.
+
+### Ports
+
+- `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
+- `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`.
+- `IdentityProvider`: current session, require role, revoke sessions, disable user. Better Auth's route mounting stays inside its adapter.
+- `Logger`: our levels and fields.
+
+The web app follows the same idea: one payment panel per provider in `features/checkout/providers/<id>/`, picked from a registry by the id the API returns.
+
+## 4. API conventions
+
+- REST under `/api/v1`; Better Auth under `/api/auth/*splat`, mounted before `express.json()`.
+- Success: `{ data, meta? }`. Error: `{ error: { code, message, fields? } }`.
+- Lists: `?page=`, `meta: { total, page, pageCount }`. Admin orders and customers use `?cursor=`, `meta: { nextCursor }`. Sizes and limits are in `DATA-MODEL.md`.
+- List and detail responses have separate shapes; send only what the screen shows.
+- Amounts are integers in the smallest unit, in fields ending `Minor`, and travel with a `currency` code. Dates are ISO 8601 in UTC.
+- Responses are built from explicit fields. Never send a database document as it is.
+
+### Validation and errors
+
+- A validation middleware parses `params`, `query` and `body` with shared schemas. Unknown body fields are dropped, so `role`, `userId` and prices from the client never reach a service.
+- Services throw `AppError(code, status, message, fields?)`. One error handler turns every error into the response shape and hides internals.
+
+| Status | Codes |
+| --- | --- |
+| 400 | `VALIDATION_ERROR` |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `FORBIDDEN` |
+| 404 | `NOT_FOUND` (also used for someone else's data) |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE` |
+| 429 | `RATE_LIMITED` |
+| 500 | `INTERNAL` |
+
+## 5. Sign-in and access
+
+- Better Auth owns users, sessions and password hashes.
+- `requireSession` and `requireRole('admin')` run on the server. The whole `/admin` router uses both.
+- A disabled user is refused on every request and their sessions are revoked. The session cookie cache stays off so this takes effect at once.
+- Page redirects in Next.js are for convenience only. They are not the protection.
+
+## 6. Consistency patterns
+
+**Checkout (`POST /orders`)**
+
+1. If `(userId, idempotencyKey)` was seen, return that result.
+2. Load the cart. Reject if empty, if a product is unavailable or out of stock, or if a price differs (`CART_CHANGED`).
+3. Write a `payments` record: pending, with provider, amount, currency and a copy of the lines and address. A new attempt after a failure uses a new idempotency key.
+4. Call the provider. `requires_action` returns what the web panel needs; `failed` marks the record and keeps the cart; `completed` goes to step 5.
+5. `completeCheckout(paymentId)`: take the next order number (before the transaction; gaps are allowed). Then in one transaction: claim the payment with a filter `status: 'pending'` (if already completed, return the order); reduce stock with `stock >= quantity` and `archived: false`; create the order with its first `statusHistory` entry; remove the bought items from the cart. If stock is short, abort, then mark `refund_pending`, refund, and return `OUT_OF_STOCK`.
+
+**Webhooks (`POST /api/v1/payments/webhooks/:provider`)** read the raw body, so the route is mounted before the JSON parser. The adapter verifies the signature, then success calls the same `completeCheckout`. The event id is recorded under a unique index **in the same transaction** as the work it caused, never before, so a crash leaves the event free to be retried. Events may repeat or arrive out of order.
+
+`GET /api/v1/payments/:id` (owner only) lets the web app follow a payment that is still confirming.
+
+The response of `POST /orders` is `{ status: 'completed', order }` or `{ status: 'requires_action', paymentId, provider, clientData }`.
+
+Stock is not reserved while a shopper pays; the refund covers the rare clash. If reservation is needed later, it is added to these two functions.
+
+**Cancel:** in one transaction, change status with a filter `status: 'Placed'`. Restore stock only if that update matched.
+
+**Order status:** the allowed next status comes from one map in `shared`.
+
+**Cart review:** accepting a changed price sends `PUT /cart/items/:productId` again, which records the new price. Reading the cart never does.
+
+## 7. Web patterns
+
+- **Server Components by default.** Add `'use client'` only for interaction, and keep it on the smallest component.
+- **Reading:** Server Components call the API through one helper in `src/lib/api/`, forwarding the session cookie, with `cache: 'no-store'` for cart, order, account and admin data. Public catalogue reads may be cached for up to 60 seconds, because checkout checks price and stock again.
+- **Dates:** format only through the shared helper with an explicit time zone, so server and browser render the same text.
+- **Writing:** Client Components call `/api/v1/...` through the same helper, then refresh the route.
+- **State:** filters, search and page live in the address. No global state library. Adding a data-fetching or state library needs a decision in `DECISIONS.md`.
+- **Forms:** shadcn/ui form with React Hook Form and the shared Zod schema. Server field errors map back onto fields.
+- **Components:** `components/ui/` holds shadcn primitives, `components/` holds shared product components, and route folders hold what only that route uses.
+- **Styling:** tokens from `DESIGN.md` only.
+
+Server-side calls reach the API from the web server's address, not the visitor's. Sign-in and checkout are called from the browser, so their rate limits can see the visitor; confirm this on Render with `trust proxy`.
+
+## 8. Naming
+
+| Thing | Style | Example |
+| --- | --- | --- |
+| Files | kebab-case, with a role suffix in the API | `product-card.tsx`, `order.service.ts` |
+| React components and types | PascalCase | `ProductCard` |
+| Functions and variables | camelCase | `placeOrder` |
+| Constants | UPPER_SNAKE_CASE | `PAGE_SIZE` |
+| Collections | plural | `products` |
+| Routes | plural nouns | `/api/v1/orders/:id` |
+
+TypeScript strict mode, ES modules, no unexplained `any`.
+
+## 9. Testing
+
+| Level | Tool | Covers |
+| --- | --- | --- |
+| Unit | Vitest | Age, player, price, stock and status rules |
+| Integration | Vitest and Supertest against an in-memory replica set | Each endpoint: success, validation, access, conflicts |
+| End to end | Playwright | Shopper buying flow, admin adds a product, payment failure |
+
+Every bug fix adds a test that failed before the fix.
+
+## 10. Before merging
+
+- [ ] `RULES.md` holds, including the layer rules in section 3
+- [ ] New input has a shared schema
+- [ ] Owned data is filtered by user id; admin routes check the role
+- [ ] Stock or order changes are inside a transaction
+- [ ] Screens have loading, empty and error states, and work at phone width
+- [ ] No literal colours or fonts
+- [ ] Lint, type check, tests and build pass

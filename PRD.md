@@ -44,7 +44,7 @@ Every requirement is needed for version 1. All changes are saved in the database
 | CART-1 | Add, view, change, remove, clear | Cart persists across devices; quantity cannot exceed stock |
 | ADDR-1 | Add, list, edit, delete addresses | Only the owner can see or change them |
 | CHK-1 | Fake checkout with success or failure | Failure creates no order and keeps the cart |
-| CHK-2 | Place order | Stock drops, cart empties, one order even on a repeated click |
+| CHK-2 | Place order | Stock drops, cart empties, one order even on a repeated click or repeated payment confirmation; if stock ran out while paying, the payment is refunded and no order is made |
 | ORD-1 | Order history and detail | Shows own orders only, with prices paid |
 | ORD-2 | Cancel an order | Only while Placed; stock is restored once |
 | ADM-1 | Add and edit products with image | New product appears on the store and in filters |
@@ -53,13 +53,42 @@ Every requirement is needed for version 1. All changes are saved in the database
 | ADM-4 | List orders and update status | Only the next status in sequence is allowed |
 | ADM-5 | List, disable and enable customers | A disabled customer is signed out and cannot log in |
 
+### Added requirements
+
+| ID | Requirement | Accepted when |
+| --- | --- | --- |
+| HOME-1 | Home shows newest products and how it works | Both appear below the age and player pickers |
+| CAT-5 | Each category has its own address | `/category/:slug` lists that category with the same filters |
+| CAT-6 | Low stock notice | Product page says "Only N left" at 5 or fewer |
+| SEO-1 | Public pages can be found by search engines | Titles, descriptions, social image, product structured data, sitemap; private pages are not indexed |
+| INFO-1 | Privacy, terms, shipping and returns, contact | Each is reachable from the footer |
+| ADM-6 | Find admin records | Search and filters on products, search on customers, status filter on orders |
+| ACC-2 | Password change protects the account | Other sessions are signed out |
+| OPS-1 | Delivery and monitoring | CI and Git hooks, release tag, uptime check, error monitoring, analytics events without personal data, page performance budget |
+
+Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 44px touch targets.
+
 ## 4. Business rules
 
 - **Ages:** minimum age is 3, 5, 8 or 12, shown as Base Camp, Trail, Ridge and Summit.
 - **Age filter:** the chosen value is the child's age, so products with a minimum age at or below it match, closest first.
 - **Players filter:** a product matches when its player range overlaps the chosen range.
 - **Warning:** products with small parts show "Not for children under 3" on the card, product page and cart.
-- **Prices:** Indian rupees, stored as whole paise. The server calculates all totals. No tax or shipping charge.
+- **Prices:** stored as whole numbers in the currency's smallest unit, always with a currency code. Version 1 sells in Indian rupees only (paise). The server calculates all totals. No tax or shipping charge.
+- **Who can shop:** shoppers and admins.
+- **Pickers:** age is one of the four stages; players are 1, 2, 3 to 4, or 5 or more.
+- **Order of products:** closest minimum age first when an age is chosen, otherwise newest. No sort control.
+- **Out of stock:** shown with a label; cannot be added to the cart.
+- **Limits:** 10 of one product, 50 cart lines, 10 addresses.
+- **Order number:** `PP-` and six digits; gaps are allowed.
+- **Close account:** personal details are removed from the account; the account record stays so orders remain linked.
+- **Disabled customer:** told the account is disabled only after a correct password.
+- **Admin edits:** saving a product that changed meanwhile is refused.
+- **Freshness:** public catalogue pages may be up to 60 seconds old.
+- **Region:** English, India, rupees.
+- **Backups:** a scheduled export now; a paid database tier before real sales.
+- **Dates:** stored in UTC and shown in India time. Every record keeps when it was created and last updated.
+- **Payment:** a payment is recorded first, and the order is created only once payment succeeds, whether that is immediate or confirmed later by the provider.
 - **Cart changes:** if price or stock has changed, show it and require a review before ordering.
 - **Order status:** Placed, Packed, Shipped, Delivered. Cancelled is reachable only from Placed.
 - **History:** orders copy product names, prices and address, and are never deleted.
@@ -68,8 +97,8 @@ Every requirement is needed for version 1. All changes are saved in the database
 
 | Area | Screens |
 | --- | --- |
-| Public | Home with age and player pickers, product list, product page, about, sign up, log in |
-| Shopper | Cart, checkout, order confirmation, order history, order detail, addresses, account |
+| Public | Home with age and player pickers, product list, category pages, product page, about, privacy, terms, shipping and returns, contact, sign up, log in |
+| Shopper | Cart, checkout, payment confirming, order confirmation, order history, order detail, addresses, account |
 | Admin | Products list and form, categories, orders list and detail, customers |
 
 Every data screen has loading, empty and error states, and works at phone width.
@@ -80,14 +109,18 @@ Every data screen has loading, empty and error states, and works at phone width.
 | --- | --- | --- |
 | users | name, email, role, disabled | Unique email; managed by Better Auth, which also stores sessions and password hashes |
 | categories | name, slug | Unique name |
-| products | name, slug, description, categoryId, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, pricePaise, stock, imageUrl, hasSmallParts, archived | Unique slug; price above 0; stock 0 or more; minimums never exceed maximums |
-| carts | userId, items (productId, quantity, priceSeenPaise) | One cart per user; quantity 1 or more |
-| addresses | userId, name, phone, line, city, state, pin | 6-digit PIN |
-| orders | orderNumber, userId, items (productId, name, pricePaise, quantity), totalPaise, address, status, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user |
+| products | name, slug, brand, sku, countryOfOrigin, description, categoryId, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, priceMinor, currency, stock, imageKey, hasSmallParts, archived, version, updatedBy | Unique slug and sku; price above 0; stock 0 or more; minimums never exceed maximums |
+| carts | userId, items (productId, quantity, priceSeenMinor) | One cart per user; quantity 1 or more |
+| addresses | userId, name, phone, line, city, state, pin, country | 6-digit PIN |
+| orders | orderNumber, userId, items (productId, name, priceMinor, quantity), totalMinor, currency, address, status, statusHistory, paymentId, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user; one order per payment |
+| payments | userId, provider, providerRef, amountMinor, currency, status (pending, completed, failed, refund_pending, refunded), items, address, idempotencyKey, timestamps | Unique idempotency key per user |
+| webhookEvents | provider, eventId, paymentId, processedAt | Unique provider and eventId |
+
+Every collection also has createdAt and updatedAt. Field types, limits and indexes are in `DATA-MODEL.md`.
 
 ## 7. API
 
-REST under `/api/v1`. Sign-in and account endpoints come from Better Auth under `/api/auth`. Success returns `{ data, meta? }`; errors return `{ error: { code, message, fields? } }`.
+REST under `/api/v1`. `POST /orders` returns either the completed order or the next payment step. Sign-in and account endpoints come from Better Auth under `/api/auth`. Success returns `{ data, meta? }`; errors return `{ error: { code, message, fields? } }`.
 
 | Access | Endpoint | Purpose |
 | --- | --- | --- |
@@ -97,6 +130,8 @@ REST under `/api/v1`. Sign-in and account endpoints come from Better Auth under 
 | Shopper | `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id` | Manage addresses |
 | Shopper | `GET`, `POST /orders`; `GET /orders/:id` | History and checkout |
 | Shopper | `POST /orders/:id/cancel` | Cancel |
+| Shopper | `GET /payments/:id` | Check a payment that is still confirming |
+| Payment provider | `POST /payments/webhooks/:provider` | Signed payment confirmation; no sign-in, verified by signature |
 | Admin | `GET`, `POST /admin/products`; `GET`, `PATCH`, `DELETE /admin/products/:id` | Manage products |
 | Admin | `POST /admin/products/:id/restore` | Unarchive |
 | Admin | `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id` | Manage categories |
@@ -128,13 +163,14 @@ The browser calls Next.js, which forwards `/api` to Express. Express alone reads
 | --- | --- |
 | Repository | Bun workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/config` |
 | Web | Next.js 16, TypeScript, Tailwind CSS, shadcn/ui |
-| API | Express 5 in feature modules (routes, controller, service, model), run on Node.js |
+| API | Express 5 in feature modules (routes, controller, service, repository, model), run on Node.js |
+| Outside services | Payment, storage, sign-in, database and logging sit behind our own interfaces, so a provider can be added or replaced |
 | Data and sign-in | MongoDB Atlas, Mongoose, Better Auth with the admin plugin |
 | Images | Cloudflare R2 (suggested) |
 | Tests | Vitest, Supertest, Playwright |
 | Hosting | Render, two web services, free plan |
 
-The folder layout, environment settings and Render settings are in the Build plan tab.
+The folder layout, environment settings and Render settings are in the Build plan tab. Development standards are in `RULES.md`, and the code structure is in `ARCHITECTURE.md`.
 
 ## 10. Milestones
 
@@ -164,7 +200,8 @@ The seed data is the 32 products in the Product spec tab, four categories and on
 | --- | --- | --- |
 | Free Render services sleep | Slow first visit | Accept for the demo; upgrade before real customers |
 | No email service | Users cannot reset a forgotten password | Add email and reset in version 2 |
-| Fake payment | Store cannot take real money | Keep payment behind one service so a gateway can replace it |
+| Fake payment | Store cannot take real money | Keep payment behind a provider interface so gateways can be added side by side |
+| Stock is not held during payment | A buyer can be refunded if the last item sells first | Accept for version 1; add stock reservation if it happens often |
 | Toy safety rules | Real sales may need certification, such as BIS in India | Check before selling physical stock |
 
-**Assumed defaults to confirm:** 12 products per page, 8-character passwords, 2 MB images, rupee prices with no tax or shipping.
+**Confirmed defaults:** 12 products per page, 8-character passwords, 2 MB images, rupee prices with no tax or shipping.

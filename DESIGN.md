@@ -1,0 +1,189 @@
+# Play Peak design system and tokens
+
+**Status: proposed, 2026-12-14.** Direction "Cut-paper peak". It has not yet been confirmed or tried on a real screen. Once a preview is approved, change this line to "Confirmed". Any later change is made here first, then in code, and recorded in `DECISIONS.md`.
+
+`PRD.md` wins over this file on what the product does. This file wins on how it looks.
+
+## 1. Principles
+
+1. **"This fits my child."** Age, players, play time and small-parts safety are visible before anything else competes for attention.
+2. **Same fact, same place.** The fit facts sit in the same order and position on every card and product page.
+3. **Playful material, plain information.** Paper and press-down buttons give the character. Text, prices and warnings stay flat and clear.
+4. **One main action per screen.** Only one yellow button in a view.
+5. **Admin is a tool.** Same tokens, no paper texture, denser layout.
+
+## 2. Tokens
+
+This block is the only place colours, fonts, radii and shadows are written as literal values. It goes in `apps/web/src/app/globals.css`.
+
+```css
+:root {
+  /* base palette */
+  --pp-paper: #F7F5EC;
+  --pp-paper-2: #F0EDE0;
+  --pp-card: #FCFBF6;
+  --pp-ink: #12161C;
+  --pp-ink-soft: #565B63;
+  --pp-rule: #D7D4C9;
+  --pp-yellow: #F7D21A;
+  --pp-yellow-deep: #C9A000;
+  --pp-yellow-tint: #FAE8A3;
+  --pp-blue: #0064BE;
+  --pp-sky: #C6DFEF;
+  --pp-coral: #FF5E63;
+  --pp-pink-tint: #FFD6D1;
+  --pp-mint: #70E093;
+  --pp-green: #00713E;
+  --pp-red: #B32322;
+  --pp-disabled: #E3E1DA;
+
+  /* age stages */
+  --pp-stage-basecamp: #246E3A;
+  --pp-stage-trail: #A24E10;
+  --pp-stage-ridge: #125A98;
+  --pp-stage-summit: #6B3078;
+
+  /* shadcn/ui semantic mapping */
+  --background: var(--pp-paper);
+  --foreground: var(--pp-ink);
+  --card: var(--pp-card);
+  --card-foreground: var(--pp-ink);
+  --popover: var(--pp-card);
+  --popover-foreground: var(--pp-ink);
+  --primary: var(--pp-yellow);
+  --primary-foreground: var(--pp-ink);
+  --secondary: var(--pp-card);
+  --secondary-foreground: var(--pp-ink);
+  --muted: var(--pp-paper-2);
+  --muted-foreground: var(--pp-ink-soft);
+  --accent: var(--pp-paper-2);          /* shadcn "accent" is the hover surface */
+  --accent-foreground: var(--pp-ink);
+  --destructive: var(--pp-red);
+  --border: var(--pp-rule);
+  --input: var(--pp-ink-soft);
+  --ring: var(--pp-blue);
+
+  /* shape */
+  --radius: 14px;                        /* inputs */
+  --radius-control: 16px;                /* buttons, small tiles */
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  /* depth: light comes from the top left */
+  --shadow-card: 0 1px 2px rgb(18 22 28 / 0.06), 0 12px 28px -14px rgb(18 22 28 / 0.22);
+  --shadow-press: 0 5px 0 0 var(--pp-rule);
+  --shadow-press-primary: 0 5px 0 0 var(--pp-yellow-deep);
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* primary button only */
+}
+```
+
+Expose them to Tailwind with `@theme inline` (for example `--color-primary: var(--primary)`), so components use classes such as `bg-primary` and never hex values.
+
+### Which text goes on which colour
+
+| Surface | Allowed text |
+| --- | --- |
+| paper, paper-2, card | ink, ink-soft, blue (links), red (errors), green (success) |
+| yellow, yellow-tint, sky, pink-tint, disabled | ink or ink-soft (use ink on yellow) |
+| mint | ink only (ink-soft fails contrast) |
+| any age stage colour | card colour only |
+
+Every pair above that carries text meets WCAG AA (4.5 to 1). Never use yellow or coral as text on a light surface.
+
+## 3. Typography
+
+| Role | Font | Weight |
+| --- | --- | --- |
+| Headings, stage names, prices on product page | Baloo 2 | 600, 700 |
+| Everything else | Figtree | 400, 500, 600 |
+
+Both include the ₹ sign and tabular numbers. Load with `next/font` so they are self-hosted. No third font.
+
+| Token | Desktop | Phone | Line height | Use |
+| --- | --- | --- | --- | --- |
+| display | 56px | 38px | 1.05 | Home question |
+| h1 | 40px | 30px | 1.1 | Page title |
+| h2 | 28px | 24px | 1.2 | Section |
+| h3 | 20px | 19px | 1.3 | Card title |
+| body | 17px | 16px | 1.5 | Text |
+| small | 15px | 14px | 1.45 | Labels, captions |
+
+Rules: sentence case everywhere. No tracked capitals. No italic word inside a heading. Prices and quantities use `tabular-nums`.
+
+## 4. Spacing and layout
+
+- Base unit 4px. Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96.
+- Container: maximum 1200px, centred. Side padding 16px on phone, 24px on tablet, 32px on desktop.
+- Breakpoints: Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
+- Product grid: 2 columns on phone, 3 from `md`, 4 from `xl`. Gap 16px on phone, 24px above.
+- Filters: sidebar from `lg`, bottom sheet below.
+- Touch targets at least 44px. Primary buttons 52px tall, inputs 52px.
+
+## 5. Components
+
+Build on shadcn/ui and restyle with tokens. Do not create a second button, input or dialog.
+
+| Component | Rules |
+| --- | --- |
+| Button | `primary` (yellow, one per view), `secondary` (card), `ghost`, `destructive`. Primary and secondary have a 5px bottom edge that grows on hover and compresses when pressed |
+| Stage badge | Filled with the stage colour, always name plus age: "Base Camp 3+", "Trail 5+", "Ridge 8+", "Summit 12+" |
+| Product card | Square image shown whole (`object-contain`), name, price, then the fit block. The whole card links to the product |
+| Fit block | Stage badge, then labelled Players and Play time columns. Labels are visible words, not icons alone and not dot-separated strings |
+| Small-parts warning | Exact text "Not for children under 3". Pink-tint surface, ink text, coral border, warning icon. Same component on card, product page and cart |
+| Age picker | Four tiles rising in height, left to right, like a peak |
+| Players picker | Pill group; the chosen pill is ink with paper text |
+| Order status | Word plus tint: Placed (paper-2), Packed (sky), Shipped (yellow-tint), Delivered (mint), Cancelled (pink-tint) |
+| Out of stock | "Out of stock" label on a disabled surface; add to cart disabled |
+| Forms | Visible label above each field, error text below in red, never placeholder as label |
+| Feedback | Toast for success, inline message for errors that need action, confirm dialog for destructive actions |
+
+### States
+
+Every control has: default, hover, focus-visible, pressed, disabled, loading. Every data screen has: loading (skeleton in the final shape), empty (one sentence and one action), error (message and retry).
+
+Focus: 3px `--ring` outline with 2px offset, appearing instantly.
+
+## 6. Texture
+
+Paper grain and torn edges are allowed on page backgrounds, the home picker and large bands only, at most two bands per page. Never on product images, warnings, form fields, tables or admin screens.
+
+## 7. Motion
+
+- Animate `transform` and `opacity` only. Never `transition: all`.
+- Button press is the main motion. At most one entrance animation per page.
+- With `prefers-reduced-motion`, show the end state with no movement.
+- Content must be visible before JavaScript runs.
+
+## 8. Images and icons
+
+- Product images are square, on the card colour, never cropped through the box art.
+- Lifestyle photos: daylight, child's height, no faces looking at the camera. Stand-ins must be replaced before real sales.
+- Icons: Lucide (ships with shadcn/ui), 2px stroke. No emoji as icons.
+- Every image has alt text; product images use the product name.
+
+## 9. Voice
+
+Written to the grown-up, short and calm. Say what happened and what to do next.
+
+| Instead of | Write |
+| --- | --- |
+| "Error 409: stock conflict" | "Someone just bought the last one. Your cart is updated." |
+| "No results found" | "No games match. Try a wider player range." |
+| "Invalid credentials" | "That email or password isn't right." |
+
+Prices: `₹1,299`, Indian digit grouping, paise shown only when not zero.
+
+## 10. Never
+
+- Invented ratings, reviews, sales counts or "Bestseller" tags
+- Purple-to-blue gradients, glows, gradient text
+- A card inside a card
+- Small tracked capitals above headings
+- Literal colours or font names outside the token block
+
+Version 1 is light mode only.

@@ -1,0 +1,223 @@
+# Play Peak screens, journeys and responsive behaviour
+
+**Status: draft for review, 2026-12-14.** Covers Build plan steps 0.3 and 0.4. `PRD.md` wins on behaviour and `DESIGN.md` on looks.
+
+Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.md`, confirmed on 2026-12-14 and now in the PRD.
+
+## 1. Route map
+
+| Address | Screen | Who | Phase |
+| --- | --- | --- | --- |
+| `/` | Home | Anyone | 3 |
+| `/products` | Product list | Anyone | 3 |
+| `/category/[slug]` | Category list (Q16) | Anyone | 3 |
+| `/products/[slug]` | Product page | Anyone | 3 |
+| `/about` | About | Anyone | 3 |
+| `/privacy`, `/terms`, `/shipping-returns`, `/contact` | Information pages (A11) | Anyone | 6 |
+| `/sign-up`, `/log-in` | Sign up, log in | Signed out | 2 |
+| `/cart` | Cart | Signed in | 4 |
+| `/checkout` | Checkout | Signed in | 4 |
+| `/checkout/processing/[paymentId]` | Payment confirming | Owner | 4 |
+| `/checkout/confirmation/[orderId]` | Order confirmation | Owner | 4 |
+| `/orders`, `/orders/[id]` | History, detail | Owner | 4 |
+| `/addresses` | Addresses | Signed in | 4 |
+| `/account` | Account | Signed in | 5 |
+| `/admin` | Goes to `/admin/orders` | Admin | 5 |
+| `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | List, create, edit | Admin | 5 |
+| `/admin/categories` | Categories | Admin | 5 |
+| `/admin/orders`, `/admin/orders/[id]` | List, detail | Admin | 5 |
+| `/admin/customers` | Customers | Admin | 5 |
+
+### Access
+
+| Situation | Result |
+| --- | --- |
+| Visitor opens a signed-in page | `/log-in?next=…`, then back. `next` accepts only addresses on this site |
+| Signed-in user opens sign up or log in | Home |
+| Shopper opens an admin page | Not-found page; the API still answers 403 |
+| Someone else's order or payment | Not-found page |
+| Archived or unknown product | Not-found page with a link to the list |
+| Session ends while in use | Log in again, then return; typed form data is not promised |
+| Account disabled while in use | Signed out on the next action |
+
+An admin may also shop (Q20).
+
+## 2. Query parameters
+
+Used by `/products` and `/category/[slug]`. Every filter is in the address, so it can be shared and the back button works.
+
+| Parameter | Values | Notes |
+| --- | --- | --- |
+| `q` | text, up to 80 characters | Name search |
+| `age` | 3, 5, 8, 12 | Shown as the four stages (Q2) |
+| `playersMin`, `playersMax` | 1–1, 2–2, 3–4, or minimum 5 | Picker choices: 1, 2, 3 to 4, 5 or more (Q3) |
+| `category` | category slug | Not used on a category page |
+| `priceMin`, `priceMax` | whole rupees | Converted to paise for the API (Q4) |
+| `page` | 1 upwards | Changing a filter returns to page 1 |
+
+Invalid values are ignored and dropped from the address. A page past the end shows the empty state with a link to page 1. Order is closest minimum age first when an age is chosen, otherwise newest first; there is no sort control (Q9).
+
+## 3. Journeys
+
+**Shopper:** Home → choose age and players → list → product → add to cart → (log in if needed, returning to the product) → cart → checkout → choose or add address → pay → confirmation → order history.
+
+**Admin:** Log in → products → add product and image → check it on the store → orders → move Placed to Packed, Shipped, Delivered.
+
+### Failure paths
+
+| What happens | What the person sees | What the system does |
+| --- | --- | --- |
+| Payment fails | Message on checkout, "Try again" | No order; cart kept; the next attempt gets a new key |
+| Payment confirms later | "Confirming your payment" screen | Checks status; moves to confirmation or back to checkout |
+| Person leaves while confirming | Order appears in history once confirmed | Webhook completes it |
+| Stock runs out while paying | "That sold out while you were paying. You've been refunded." | Refund; no order |
+| Stock short before paying | Cart line says how many are left | Checkout blocked until reduced |
+| Price changed | Banner showing old and new price, "Accept new price" | Checkout blocked until accepted |
+| Product archived | Line marked "No longer available" | Checkout blocked until removed |
+| Pay pressed twice | Button busy after first press | One order |
+| Cancel after it was packed | "This order is already being packed" and the new status | Nothing changes |
+| Connection lost | Message with "Retry"; input kept | Safe to repeat |
+| Image upload fails | Error on the image field; rest of form kept | Product not saved |
+| Admin saves a product that changed meanwhile | "This product changed. Reload to see the latest." | Save refused, so a sale is not undone (Q22) |
+| Category in use is deleted | "Move its products first", with the count | Refused |
+
+## 4. Shared parts and states
+
+**Store header:** wordmark, search, "Shop", "About", cart with item count, account menu (or "Log in").
+**Store footer:** categories, About, information pages (A11).
+**Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, "View store", log out.
+
+Dates and times are shown in India time, such as `14 Dec 2026, 11:30 am`.
+
+Limits: 10 of one product, 50 cart lines, 10 addresses (Q25). The control is disabled at the limit and says why.
+
+Unless a screen says otherwise:
+
+| State | Behaviour |
+| --- | --- |
+| Loading | Skeleton in the shape of the content |
+| Empty | One sentence and one action |
+| Error | Short message and "Retry" |
+| Success | Toast, or the next screen |
+| Submitting | Button busy and disabled |
+
+## 5. Public screens
+
+### Home `/`
+- **Purpose:** get from "my child" to matching products.
+- **Content:** question "Who's playing?"; four age tiles; player pills; "Show games"; how it works in three short steps and newest products (A1); category links.
+- **Actions:** either picker is optional. "Show games" opens `/products` with the choices.
+- **States:** if newest products fail to load, the pickers still work.
+
+### Product list `/products` and `/category/[slug]`
+- **Purpose:** compare what fits.
+- **Content:** heading (category name and description on category pages); result count; active filter chips with "Clear all"; filters; grid of 12; pagination.
+- **Card:** image, name, price, stage badge, players, play time, small-parts warning, "Out of stock" when relevant (Q8).
+- **Actions:** filter, search, open a product, add to cart.
+- **Empty:** "No games match. Try a wider player range." and "Clear filters".
+
+### Product page `/products/[slug]`
+- **Content, in order:** breadcrumbs; image; name; price; stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link.
+- **Actions:** add to cart. A visitor is sent to log in and returns here.
+- **States:** out of stock disables the button; "Only N left" when 5 or fewer (A14); already in cart shows the quantity and a link to the cart.
+
+### Sign up and log in
+- **Sign up:** name, email, password (8 or more, with show/hide). Duplicate email: "An account with this email already exists."
+- **Log in:** email, password. Wrong details: "That email or password isn't right."
+- **Forgotten password:** no reset in version 1; a line links to contact (A11).
+- **Disabled account:** after a correct password, "This account is disabled." (Q21)
+
+### About and information pages
+Heading and text. Wording lives in `CONTENT.md`.
+
+### Not found and error
+Plain message, search box and a link home. The error page offers "Try again".
+
+## 6. Shopper screens
+
+### Cart `/cart`
+- **Content:** review banner if anything changed; lines (image, name, unit price, quantity stepper, line total, warning, remove); total; "No shipping charge"; "Check out"; "Clear cart".
+- **Actions:** change quantity (saved at once), remove with undo, clear after confirm.
+- **Empty:** "Your cart is empty." and "Browse games".
+
+### Checkout `/checkout`
+- **Content:** saved addresses with "Add new" opening inline; order summary; payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
+- **Rules:** needs an address; an empty or blocked cart returns to `/cart`.
+- **States:** paying (button busy, page stays); failure message above the button.
+
+### Payment confirming `/checkout/processing/[paymentId]`
+"Confirming your payment." Checks every few seconds. After one minute: "This is taking longer than usual. Your order will appear in your history once confirmed."
+
+### Confirmation `/checkout/confirmation/[orderId]`
+Order number, items, total, address, links to the order and to the store. Reloading does not order again.
+
+### Order history `/orders`
+Newest first, 12 per page: number, date, total, status. Empty: "No orders yet." and "Browse games".
+
+### Order detail `/orders/[id]`
+Status timeline with the time of each step; items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist.
+
+### Addresses `/addresses`
+List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".
+
+### Account `/account`
+Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept.
+
+## 7. Admin screens
+
+### Products `/admin/products`
+Table: image, name, category, price, stock, state. Search, category and archived filters (A2). Row actions: edit, delete or archive, restore. The delete confirm says which of the two will happen. Empty: "Add your first product".
+
+### Product form `/admin/products/new`, `/[id]`
+Fields: name, brand, SKU, country of origin, description, category, minimum age (3, 5, 8, 12), players min and max, play time min and max, price in rupees, stock, small parts, image. Errors sit under fields. Leaving with unsaved changes asks first. After saving, "View on store".
+
+### Categories `/admin/categories`
+List with product counts; add, rename in place, delete. Duplicate names refused.
+
+### Orders `/admin/orders`, `/[id]`
+Table: number, date, customer, total, status; filter by status (A2); "Load more" (Q24). Detail shows items, address, payment result and one button naming the next status. Delivered and Cancelled have none.
+
+### Customers `/admin/customers`
+Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and enable with confirm. An admin's own row has no disable action.
+
+## 8. Responsive behaviour
+
+**Supported:** widths from 320px; current and previous Chrome, Edge, Firefox and Safari; iOS Safari 16.4 or newer (Tailwind CSS 4 needs it). Phone is under 768px, tablet 768 to 1023, desktop 1024 and up.
+
+| Screen | Phone | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Header | Wordmark, cart, menu; search on its own row | Search inline, menu | All links shown |
+| Home | Age tiles 2 by 2; pills wrap | Tiles in one row | Peak shape, pickers and button above the fold |
+| Product list | 2 columns; filters in a bottom sheet with "Show N results" | 3 columns; sheet | Sidebar filters; 3 columns, 4 from 1280px |
+| Product page | Stacked; "Add to cart" stays at the bottom | Two columns | Two columns, details beside image |
+| Cart | Stacked lines; total and button pinned at the bottom | Same | Lines left, summary right |
+| Checkout | One column: address, summary, payment | Same | Form left, summary stays in view |
+| Orders | Cards | Table | Table |
+| Admin tables | Each row becomes a card | Table, fewer columns | Full table |
+| Admin forms | One column; save button pinned | One column | Two columns |
+
+**Everywhere**
+- No sideways scrolling at 320px.
+- Touch targets at least 44px, with space between them.
+- Nothing depends on hover.
+- Keyboards match the field: email, telephone, numeric for PIN and price, search.
+- Autocomplete names on sign-in and address fields.
+- Text stays usable at 200% zoom; landscape phones keep pinned bars from covering content.
+- Slow networks: text and layout first, images lazy loaded with fixed dimensions so nothing jumps.
+
+## 9. PRD coverage
+
+| Requirement | Screen |
+| --- | --- |
+| AUTH-1, AUTH-2 | Sign up, log in, header |
+| ACC-1 | Account |
+| CAT-1 to CAT-3 | Product list, header search |
+| CAT-4 | Product page |
+| CART-1 | Cart, card, product page |
+| ADDR-1 | Addresses, checkout |
+| CHK-1, CHK-2 | Checkout, confirming, confirmation |
+| ORD-1, ORD-2 | History, detail |
+| ADM-1, ADM-2 | Admin products and form |
+| ADM-3 | Categories |
+| ADM-4 | Admin orders |
+| ADM-5 | Customers |
