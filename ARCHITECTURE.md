@@ -65,7 +65,7 @@ Request path: `middleware → route → controller → service → repository �
 ### Ports
 
 - `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
-- `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `delete(key)`.
+- `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
 - `IdentityProvider`: current session, require role, revoke sessions, disable user. Better Auth's route mounting stays inside its adapter.
 - `Logger`: our levels and fields.
 

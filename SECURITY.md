@@ -1,0 +1,116 @@
+# Play Peak security, privacy and legal
+
+**Status: draft for review, 2026-12-14.** Build plan step 0.9. The legal notes are a checklist for a professional, not legal advice.
+
+## 1. Who can do what
+
+The API enforces this on every request. "Own" means filtered by the signed-in user id; anything else returns 404.
+
+| Endpoints | Visitor | Shopper | Admin | Disabled user |
+| --- | --- | --- | --- | --- |
+| Catalogue, health | Yes | Yes | Yes | As a visitor |
+| Sign up, log in | Yes | | | Refused at log in |
+| Cart, addresses, checkout | 401 | Own | Own | 401 |
+| Orders, payments | 401 | Own | Own | 401 |
+| Account | 401 | Own | Own | 401 |
+| `/admin/*` | 401 | 403 | Yes | 401 |
+| Payment webhooks | Valid signature only, whoever calls | | | |
+
+Disabling ends all sessions, so the next request is 401. An automated test walks every row.
+
+## 2. Threats and defences
+
+| Threat | Defence |
+| --- | --- |
+| Password guessing | Rate limits by visitor **and** by email (slows, never locks an account) |
+| Faked visitor address to dodge limits | The API is public, so set proxy trust exactly and test both through the web app and directly |
+| Reading another person's data | Every owned query includes the user id |
+| Making yourself admin | Role, user id and prices are dropped from all input |
+| Tampered price | Server reads prices; client values ignored |
+| Database query injection | Shared schemas accept only expected types; an object where text belongs is rejected; search text is escaped |
+| Script injection | React escaping; no raw HTML from data; structured data escaped |
+| Forged requests from another site | `SameSite=Lax`, JSON only, `Origin` checked |
+| Redirect to a hostile site | `next` must be a path on this site, starting with a single `/` |
+| Framing the site | `frame-ancestors 'none'` |
+| Hostile upload | See §3 |
+| Fake payment confirmation | Signature over the raw body; duplicate events ignored |
+| Free goods through the fake provider | The fake provider and `delayed` are switched off once a real provider is live |
+| Overselling, double orders | Conditional stock update, unique keys, transaction |
+| Leaked secrets | Secrets only in host settings; never in Git or browser code; rotate on any exposure |
+| Vulnerable packages | Lockfile, dependency audit in CI, updates reviewed |
+| Heavy requests | Size and page limits, query time limit, rate limits |
+| Misuse of the internal key | It only relaxes rate limits, grants no access, is compared in constant time and is never sent to browsers |
+
+**Headers:** HTTPS with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, and a Content Security Policy allowing only our own site and the image storage. Version 1 allows inline scripts, because per-request nonces force every page to render on demand ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)).
+
+**Sessions and passwords:** 7 days, renewed with use; ended on password change, disable and account closure. Passwords 8 to 128 characters, hashed by Better Auth.
+
+**Admin:** created by the seed from environment settings; change that password at first sign-in. Two-step sign-in is required before real sales. Admin changes are recorded (`updatedBy`, `statusHistory`, and a log line for delete and disable).
+
+## 3. Uploads
+
+- The server chooses the storage key (`products/<random id>.<ext>`) and accepts on save only keys it issued.
+- JPG, PNG or WebP, up to 2 MB. No SVG.
+- After upload the server checks the stored size **and reads the first bytes to confirm the real format**. The stored content type is only what the uploader claimed. Failures are deleted.
+- Images are public and served with `nosniff`.
+
+## 4. Personal data
+
+| Data | Why | Seen by | On account closure |
+| --- | --- | --- | --- |
+| Name, email | Account | Owner, admins | Removed |
+| Password hash, sessions | Sign-in | Nobody reads them | Removed |
+| Addresses (name, phone, address) | Delivery | Owner | Removed |
+| Cart | Shopping | Owner | Removed |
+| Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |
+| Logs (request id, user id, address of the visitor) | Running the service | Operators | Expire with the host |
+
+- **Nothing about the child is stored.** The age filter is in the page address only. Analytics must not record it against a person.
+- No card details ever reach our servers.
+- Logs never contain passwords, cookies, delivery addresses, phone numbers or emails.
+- How long orders are kept is for a professional to set; until then they are kept.
+- People can ask to see, correct or erase their data through the contact page; answer within a stated time.
+
+## 5. Incidents
+
+1. Contain: rotate secrets, end sessions, switch off the affected part.
+2. Find what was reached, using logs.
+3. Notify the people affected and the authorities within the legal deadlines.
+4. Fix, add a test, write down what happened.
+
+Name one responsible person before launch.
+
+## 6. Before real sales: check with a professional
+
+Version 1 takes no real money. These come from secondary sources or general knowledge and must be confirmed.
+
+- [ ] **Toy safety:** the Toys (Quality Control) Order requires BIS certification and the ISI mark for covered toys, and sources say it applies to online sellers ([India Briefing](https://www.india-briefing.com/news/bis-toy-certification-india-manufacturers-importers-guide-44957.html/)). Stock only certified toys.
+- [ ] **Data protection:** the DPDP Rules 2025 take full effect around May 2027 ([summary](https://www.sansalegal.com/post/how-to-comply-with-the-dpdp-act-2023-before-the-may-2027-enforcement-deadline)): notice and consent, breach notification, data requests. Under-18s need verifiable parental consent, so limit accounts to adults and collect nothing from children.
+- [ ] **E-commerce rules** (not verified here): seller details, grievance officer, country of origin, return and refund terms.
+- [ ] **Packaged goods labelling** (not verified here): maximum retail price, maker or importer.
+- [ ] **CERT-In incident reporting** (not verified here): I understand the deadline is as short as 6 hours.
+- [ ] GST and invoicing.
+
+## 7. Pages required
+
+| Page | Must say |
+| --- | --- |
+| Privacy | The table in §4, purposes, retention, rights, contact |
+| Terms | Accounts for adults (18+), prices, orders, cancellation |
+| Shipping and returns | What is offered; say plainly that version 1 ships nothing |
+| Contact | Email or form, grievance contact, response time |
+
+## 8. Accepted risks for version 1
+
+- No email, so addresses are not verified and passwords cannot be reset.
+- Sign up reveals that an email is already registered, as the PRD requires; rate limits slow misuse.
+- Inline scripts are allowed by the security policy.
+- Rate limit counters reset when the server restarts.
+
+## 9. Checks before launch
+
+- [ ] Access test passes for every row in §1
+- [ ] No secrets in Git history; audit clean or exceptions noted
+- [ ] Headers and cookies checked on the live site
+- [ ] Logs inspected for personal data
+- [ ] One backup restored

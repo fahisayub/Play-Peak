@@ -87,6 +87,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Admin edits:** saving a product that changed meanwhile is refused.
 - **Freshness:** public catalogue pages may be up to 60 seconds old.
 - **Region:** English, India, rupees.
+- **Sign-in:** lasts 7 days, renewed with use. Admins need two-step sign-in before real sales.
 - **Search engines:** the site is not indexed until it sells for real.
 - **Backups:** a scheduled export now; a paid database tier before real sales.
 - **Dates:** stored in UTC and shown in India time. Every record keeps when it was created and last updated.

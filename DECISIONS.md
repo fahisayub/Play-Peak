@@ -96,3 +96,5 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 34. **Done.** Wrote the working flow into `CLAUDE.md`, so each session follows the same steps.
 35. **Done.** Wrote `QUALITY.md` as a draft. **Proposed** inside it: the size, font, image and query limits, Lighthouse CI and axe checks, and a "Waking the shop up" message.
 36. **Confirmed.** `QUALITY.md` and its limits, as starting values to revisit after the first measurement.
+37. **Done.** Committed `QUALITY.md`, then wrote `SECURITY.md` as a draft. Fixed my earlier upload check in `API.md` and `ARCHITECTURE.md`: the stored content type only repeats what the uploader claimed, so the server reads the file's first bytes.
+38. **Confirmed.** Q32: inline scripts allowed in version 1's security policy. Q33: two-step admin sign-in is required before real sales, not in version 1. Q34: a sign-in lasts 7 days, renewed with use.

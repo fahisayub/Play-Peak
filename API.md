@@ -171,7 +171,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 ### Image upload
 1. Ask for a URL. Only JPG, PNG or WebP up to 2 MB; valid for 5 minutes.
 2. `PUT` the file straight to storage with the returned headers.
-3. Save the product with `key`. The server then **reads the stored file's size and type**, and deletes it and returns 400 if they are wrong.
+3. Save the product with `key`. The server accepts only keys it issued, **checks the stored size and reads the first bytes to confirm the format**, and deletes the file and returns 400 if either is wrong.
 
 Cloudflare R2 does not support form-`POST` uploads, the usual way to have storage enforce a size range ([R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)), so the server check is what counts.
 
