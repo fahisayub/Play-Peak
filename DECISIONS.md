@@ -89,4 +89,5 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
     - Q25: Limits: 10 of one product, 50 cart lines, 10 addresses: Accept
     - Q26: Backups, since the free database has none: Scheduled export now; paid tier before real sales
 29. **Confirmed.** Additions A1, A2 and A4 to A14 are kept, on the suggestion to keep all. A3 (sortable admin columns) is dropped on my recommendation, because it works badly with "Load more" paging. Say if you want any of this changed. Q1 and Q12 stay open.
-
+30. **Done.** Committed locally, then wrote `API.md` as a draft. Gaps it closed: no endpoint existed for closing an account; added cart count and payment providers; the image size limit needs a server check because R2 has no form-POST upload. Updated PRD sections 7 and 8, `ARCHITECTURE.md` and the build plan.
+31. **Confirmed.** Q27: rate limits as in `API.md`. Q28: the web server sends a secret key so its page requests are not rate limited as one visitor. Q29: the last admin cannot close their account.

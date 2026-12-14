@@ -1,0 +1,199 @@
+# Play Peak API specification
+
+**Status: draft for review, 2026-12-14.** Build plan step 0.6. Behaviour comes from `PRD.md`, fields and limits from `DATA-MODEL.md`. Exact schemas will live in `packages/shared`.
+
+## 1. Conventions
+
+- Base path `/api/v1`, plus `/api/auth` (Better Auth) and `/api/health`.
+- JSON in and out. Request bodies up to 100 KB. Unknown body fields are dropped.
+- Success: `{ "data": …, "meta": … }`. Error: `{ "error": { "code", "message", "fields"? } }`.
+- Sign-in is a secure, HTTP-only, `SameSite=Lax` cookie. Requests that change data must send `Content-Type: application/json` and an allowed `Origin`. Provider webhooks are exempt and checked by signature.
+- Amounts: `priceMinor` with `currency`. Dates: ISO 8601 UTC. Ids: strings; a malformed id is 404.
+- Access below: **P** anyone, **S** signed in (shopper or admin), **A** admin, **W** payment provider.
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Check the highlighted fields.",
+             "fields": { "pin": "Enter a 6-digit PIN." } } }
+```
+
+### Error codes
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | Bad input |
+| 401 | `UNAUTHENTICATED` | Signed out |
+| 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` | Wrong role, disabled |
+| 404 | `NOT_FOUND` | Missing, or not yours |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED` | Conflicts |
+| 429 | `RATE_LIMITED` | With `Retry-After` |
+| 500 | `INTERNAL` | No internal detail |
+
+### Rate limits
+
+| Endpoint | Limit |
+| --- | --- |
+| Sign in, sign up, change password, close account | 5 a minute per visitor |
+| `POST /orders` | 10 a minute per user |
+| Upload URL | 30 a minute per admin |
+| Public reads | 120 a minute per visitor |
+| Everything else signed in | 120 a minute per user |
+
+The web server renders pages by calling the API from one address. It sends a secret `X-Internal-Key` (`INTERNAL_API_KEY`) so its public reads are not limited as one visitor. The key never reaches the browser. `trust proxy` is set to the exact number of proxies, so visitors cannot fake their address.
+
+## 2. Sign-in (Better Auth)
+
+| Endpoint | Access | Body |
+| --- | --- | --- |
+| `POST /api/auth/sign-up/email` | P | name, email, password (8 or more). Any role sent is ignored |
+| `POST /api/auth/sign-in/email` | P | email, password |
+| `POST /api/auth/sign-out` | S | |
+| `GET /api/auth/get-session` | P | |
+| `POST /api/auth/update-user` | S | name |
+| `POST /api/auth/change-password` | S | currentPassword, newPassword, `revokeOtherSessions: true` |
+
+These paths and their response shapes belong to Better Auth; confirm them against the installed version. Only `apps/web/src/features/auth/` may know them, so the library can be replaced.
+
+## 3. Catalogue (P)
+
+### `GET /products`
+Query: `q` (up to 80), `age` (3, 5, 8, 12), `playersMin`, `playersMax`, `category` (slug), `priceMin`, `priceMax` (minor units), `page` (1), `pageSize` (12, max 48). Archived products never appear.
+
+```json
+{ "data": [ { "id": "…", "slug": "river-race", "name": "River Race",
+    "priceMinor": 69900, "currency": "INR", "imageUrl": "…", "minAge": 5,
+    "minPlayers": 2, "maxPlayers": 4, "playTimeMin": 20, "playTimeMax": 30,
+    "hasSmallParts": true, "inStock": true } ],
+  "meta": { "total": 14, "page": 1, "pageCount": 2 } }
+```
+
+### `GET /products/:slug`
+The list shape plus description, brand, sku, countryOfOrigin, stock, category `{ name, slug }` and updatedAt. Archived: 404.
+
+### `GET /categories`
+`[ { id, name, slug, description } ]`
+
+The home page's newest products use `GET /products?pageSize=4`. The sitemap reads the list page by page.
+
+## 4. Cart (S)
+
+| Endpoint | Body | Returns | Errors |
+| --- | --- | --- | --- |
+| `GET /cart` | | Cart | |
+| `GET /cart/count` | | `{ count }` for the header | |
+| `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
+| `DELETE /cart/items/:productId` | | Cart | |
+| `DELETE /cart` | | Empty cart | |
+
+`PUT` sets the quantity, so repeating it is safe, and it records the current price as seen.
+
+```json
+{ "data": { "items": [ { "productId": "…", "name": "River Race", "slug": "river-race",
+      "imageUrl": "…", "quantity": 2, "priceMinor": 69900, "priceSeenMinor": 64900,
+      "lineTotalMinor": 139800, "stock": 6, "hasSmallParts": true,
+      "problems": ["PRICE_CHANGED"] } ],
+    "totalMinor": 139800, "currency": "INR", "canCheckout": false } }
+```
+
+`problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`.
+
+## 5. Addresses (S)
+
+| Endpoint | Body | Errors |
+| --- | --- | --- |
+| `GET /addresses` | | |
+| `POST /addresses` | name, phone, line, city, state, pin, country | `LIMIT_REACHED` |
+| `PATCH /addresses/:id` | any of the above | `NOT_FOUND` |
+| `DELETE /addresses/:id` | | `NOT_FOUND` |
+
+## 6. Checkout, payments and orders
+
+### `GET /payment-providers` (S)
+`[ { "id": "fake", "label": "Test payment" } ]`, the providers that support this country and currency. The web app shows the matching panel.
+
+### `POST /orders` (S)
+
+```json
+{ "addressId": "…", "idempotencyKey": "uuid",
+  "payment": { "provider": "fake", "simulate": "success" } }
+```
+
+`simulate` is `success` or `failure`; `delayed` is accepted outside production for tests. Prices are never read from the request.
+
+| Result | Status | Body |
+| --- | --- | --- |
+| Paid at once | 201 | `{ "status": "completed", "order": … }` |
+| Needs another step | 202 | `{ "status": "requires_action", "paymentId", "provider", "clientData" }` |
+| Payment failed | 409 | `PAYMENT_FAILED`; cart kept |
+| Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE` |
+| Empty cart | 400 | `VALIDATION_ERROR` |
+
+Sending the same key again returns the first result (200 for a completed order). A new attempt after a failure needs a new key.
+
+### `GET /payments/:id` (S, owner)
+`{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`
+
+### `POST /payments/webhooks/:provider` (W)
+Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for an unknown or disabled provider; 500 so the provider retries.
+
+### Orders (S, owner)
+
+| Endpoint | Returns | Errors |
+| --- | --- | --- |
+| `GET /orders?page&pageSize` (12, max 50) | id, orderNumber, createdAt, totalMinor, currency, status | |
+| `GET /orders/:id` | items, address, total, status, statusHistory `{ status, at }` | `NOT_FOUND` |
+| `POST /orders/:id/cancel` | Order | `INVALID_STATE` unless Placed |
+
+## 7. Account (S)
+
+### `POST /account/close`
+`{ "password": "…" }`. Anonymises the account, removes cart and addresses, ends all sessions. Orders stay. The last admin account cannot be closed (`INVALID_STATE`).
+
+## 8. Admin (A)
+
+| Endpoint | Input | Returns and errors |
+| --- | --- | --- |
+| `GET /admin/products` | `q`, `category`, `archived`, `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
+| `POST /admin/products` | All product fields and `imageKey` | 201; `DUPLICATE` |
+| `GET /admin/products/:id` | | Full product |
+| `PATCH /admin/products/:id` | Changed fields and `version` | `STALE_VERSION`, `DUPLICATE` |
+| `DELETE /admin/products/:id` | | `{ "outcome": "deleted" | "archived" }` |
+| `POST /admin/products/:id/restore` | | Product |
+| `GET /admin/categories` | | With `productCount` |
+| `POST /admin/categories`, `PATCH /admin/categories/:id` | name, description | `DUPLICATE` |
+| `DELETE /admin/categories/:id` | | `CATEGORY_IN_USE` |
+| `GET /admin/orders` | `status`, `cursor`, `limit` (20, max 100) | Rows with customer name; `meta.nextCursor` |
+| `GET /admin/orders/:id` | | Order with payment result and history |
+| `PATCH /admin/orders/:id/status` | `{ "status": "packed" }` | `INVALID_STATE` unless it is the next status |
+| `GET /admin/customers` | `q`, `cursor`, `limit` | id, name, email, createdAt, disabled |
+| `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account |
+| `POST /admin/uploads` | `{ contentType, size }` | `{ uploadUrl, key, headers, expiresAt }` |
+
+### Image upload
+1. Ask for a URL. Only JPG, PNG or WebP up to 2 MB; valid for 5 minutes.
+2. `PUT` the file straight to storage with the returned headers.
+3. Save the product with `key`. The server then **reads the stored file's size and type**, and deletes it and returns 400 if they are wrong.
+
+Cloudflare R2 does not support form-`POST` uploads, the usual way to have storage enforce a size range ([R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)), so the server check is what counts.
+
+## 9. Health
+`GET /api/health` (P): `{ "status": "ok", "database": "ok" }`; 503 when the database cannot be reached. No versions or internal detail.
+
+## 10. Coverage
+
+| Requirement | Endpoints | Screen |
+| --- | --- | --- |
+| AUTH-1, AUTH-2 | §2 | Sign up, log in, header |
+| ACC-1, ACC-2 | update-user, change-password, `/account/close` | Account |
+| CAT-1 to CAT-3 | `GET /products`, `/categories` | Lists, search |
+| CAT-4 to CAT-6 | `GET /products/:slug`, `/categories` | Product, category |
+| HOME-1 | `GET /products?pageSize=4` | Home |
+| CART-1 | §4 | Cart, header |
+| ADDR-1 | §5 | Addresses, checkout |
+| CHK-1, CHK-2 | §6 | Checkout, confirming, confirmation |
+| ORD-1, ORD-2 | Orders | History, detail |
+| ADM-1, ADM-2, ADM-6 | Admin products, uploads | Admin products |
+| ADM-3 | Admin categories | Categories |
+| ADM-4 | Admin orders | Admin orders |
+| ADM-5 | Admin customers | Customers |
+
+SEO-1, INFO-1 and OPS-1 need no API endpoint beyond the above.

@@ -81,7 +81,8 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Out of stock:** shown with a label; cannot be added to the cart.
 - **Limits:** 10 of one product, 50 cart lines, 10 addresses.
 - **Order number:** `PP-` and six digits; gaps are allowed.
-- **Close account:** personal details are removed from the account; the account record stays so orders remain linked.
+- **Close account:** personal details are removed from the account; the account record stays so orders remain linked. The last admin cannot close their account.
+- **Rate limits:** sign-in, checkout, uploads and public reads are limited; the numbers are in `API.md`.
 - **Disabled customer:** told the account is disabled only after a correct password.
 - **Admin edits:** saving a product that changed meanwhile is refused.
 - **Freshness:** public catalogue pages may be up to 60 seconds old.
@@ -126,6 +127,9 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | --- | --- | --- |
 | Public | `GET /products`, `GET /products/:slug`, `GET /categories` | Browse; query: q, age, playersMin, playersMax, category, priceMin, priceMax, page |
 | Shopper | `GET /cart`, `DELETE /cart` | View or clear |
+| Shopper | `GET /cart/count` | Item count for the header |
+| Shopper | `GET /payment-providers` | Payment options available |
+| Shopper | `POST /account/close` | Close the account |
 | Shopper | `PUT /cart/items/:productId`, `DELETE /cart/items/:productId` | Set quantity or remove |
 | Shopper | `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id` | Manage addresses |
 | Shopper | `GET`, `POST /orders`; `GET /orders/:id` | History and checkout |
@@ -139,7 +143,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Admin | `GET /admin/customers`, `PATCH /admin/customers/:id` | List, disable, enable |
 | Admin | `POST /admin/uploads` | Short-lived image upload URL |
 
-`GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.
+Full requests, responses and limits are in `API.md`. `GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.
 
 ## 8. Quality and security
 
@@ -149,7 +153,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Input | Shared Zod schemas validate every request |
 | Passwords and sessions | At least 8 characters; secure, HTTP-only cookies |
 | Abuse | Rate limits on sign-in and checkout |
-| Uploads | JPG, PNG or WebP up to 2 MB, enforced by the upload rules |
+| Uploads | JPG, PNG or WebP up to 2 MB, limited by the signed upload and checked by the server afterwards |
 | Consistency | Checkout and cancellation each run in one transaction |
 | Speed | List and product requests under 500 ms for most calls, excluding free-plan wake-up |
 | Accessibility | Keyboard use, labelled fields, readable contrast, image alt text |

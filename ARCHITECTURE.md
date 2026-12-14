@@ -65,7 +65,7 @@ Request path: `middleware → route → controller → service → repository �
 ### Ports
 
 - `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
-- `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`.
+- `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `delete(key)`.
 - `IdentityProvider`: current session, require role, revoke sessions, disable user. Better Auth's route mounting stays inside its adapter.
 - `Logger`: our levels and fields.
 
@@ -89,9 +89,9 @@ The web app follows the same idea: one payment panel per provider in `features/c
 | --- | --- |
 | 400 | `VALIDATION_ERROR` |
 | 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN` |
+| 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` |
 | 404 | `NOT_FOUND` (also used for someone else's data) |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE` |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL` |
 
@@ -100,6 +100,8 @@ The web app follows the same idea: one payment panel per provider in `features/c
 - Better Auth owns users, sessions and password hashes.
 - `requireSession` and `requireRole('admin')` run on the server. The whole `/admin` router uses both.
 - A disabled user is refused on every request and their sessions are revoked. The session cookie cache stays off so this takes effect at once.
+- Requests that change data must be JSON from an allowed `Origin`.
+- In the web app only `features/auth/` knows Better Auth.
 - Page redirects in Next.js are for convenience only. They are not the protection.
 
 ## 6. Consistency patterns
