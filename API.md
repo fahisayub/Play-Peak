@@ -67,7 +67,7 @@ Query: `q` (up to 80), `age` (3, 5, 8, 12), `playersMin`, `playersMax`, `categor
 ```
 
 ### `GET /products/:slug`
-The list shape plus description, brand, sku, countryOfOrigin, stock, category `{ name, slug }` and updatedAt. Archived: 404.
+The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, stock, category `{ name, slug }` and updatedAt. Archived: 404.
 
 ### `GET /categories`
 `[ { id, name, slug, description } ]`

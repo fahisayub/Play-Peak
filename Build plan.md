@@ -77,7 +77,7 @@ play-peak/
 | --- | --- | --- |
 | Root directory | Repository root | Repository root |
 | Redeploy when these change | `apps/web`, `packages`, lockfile | `apps/api`, `packages`, lockfile |
-| Environment | `API_URL` (needed at build time), `INTERNAL_API_KEY` (server only) | `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*`, `INTERNAL_API_KEY` |
+| Environment | `API_URL` (needed at build time), `INTERNAL_API_KEY` (server only), `SITE_URL`, `SITE_INDEXABLE` | `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*`, `INTERNAL_API_KEY` |
 
 - Keep the root directory empty so both builds can reach `packages/shared`.
 - On the [free plan](https://render.com/docs/free), the web app must call the API's public address, so the API has to protect itself.

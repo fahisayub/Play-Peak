@@ -130,6 +130,7 @@ Stock is not reserved while a shopper pays; the refund covers the rare clash. If
 
 ## 7. Web patterns
 
+- **Real 404s:** product and category pages check existence before anything streams; no parent `loading.tsx` wraps them. Their skeletons sit inside the page, after the check.
 - **Server Components by default.** Add `'use client'` only for interaction, and keep it on the smallest component.
 - **Reading:** Server Components call the API through one helper in `src/lib/api/`, forwarding the session cookie, with `cache: 'no-store'` for cart, order, account and admin data. Public catalogue reads may be cached for up to 60 seconds, because checkout checks price and stock again.
 - **Dates:** format only through the shared helper with an explicit time zone, so server and browser render the same text.

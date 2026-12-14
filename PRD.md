@@ -87,6 +87,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Admin edits:** saving a product that changed meanwhile is refused.
 - **Freshness:** public catalogue pages may be up to 60 seconds old.
 - **Region:** English, India, rupees.
+- **Search engines:** the site is not indexed until it sells for real.
 - **Backups:** a scheduled export now; a paid database tier before real sales.
 - **Dates:** stored in UTC and shown in India time. Every record keeps when it was created and last updated.
 - **Payment:** a payment is recorded first, and the order is created only once payment succeeds, whether that is immediate or confirmed later by the provider.
@@ -110,7 +111,7 @@ Every data screen has loading, empty and error states, and works at phone width.
 | --- | --- | --- |
 | users | name, email, role, disabled | Unique email; managed by Better Auth, which also stores sessions and password hashes |
 | categories | name, slug | Unique name |
-| products | name, slug, brand, sku, countryOfOrigin, description, categoryId, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, priceMinor, currency, stock, imageKey, hasSmallParts, archived, version, updatedBy | Unique slug and sku; price above 0; stock 0 or more; minimums never exceed maximums |
+| products | name, slug, brand, sku, gtin (optional), countryOfOrigin, description, categoryId, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, priceMinor, currency, stock, imageKey, hasSmallParts, archived, version, updatedBy | Unique slug and sku; price above 0; stock 0 or more; minimums never exceed maximums |
 | carts | userId, items (productId, quantity, priceSeenMinor) | One cart per user; quantity 1 or more |
 | addresses | userId, name, phone, line, city, state, pin, country | 6-digit PIN |
 | orders | orderNumber, userId, items (productId, name, priceMinor, quantity), totalMinor, currency, address, status, statusHistory, paymentId, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user; one order per payment |

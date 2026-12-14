@@ -95,7 +95,7 @@ Unless a screen says otherwise:
 
 | State | Behaviour |
 | --- | --- |
-| Loading | Skeleton in the shape of the content |
+| Loading | Skeleton in the shape of the content. Product and category pages confirm the page exists first (`SEO.md`) |
 | Empty | One sentence and one action |
 | Error | Short message and "Retry" |
 | Success | Toast, or the next screen |
@@ -169,7 +169,7 @@ Edit name; email shown, not editable; change password (current and new); close a
 Table: image, name, category, price, stock, state. Search, category and archived filters (A2). Row actions: edit, delete or archive, restore. The delete confirm says which of the two will happen. Empty: "Add your first product".
 
 ### Product form `/admin/products/new`, `/[id]`
-Fields: name, brand, SKU, country of origin, description, category, minimum age (3, 5, 8, 12), players min and max, play time min and max, price in rupees, stock, small parts, image. Errors sit under fields. Leaving with unsaved changes asks first. After saving, "View on store".
+Fields: name, brand, SKU, barcode (optional), country of origin, description, category, minimum age (3, 5, 8, 12), players min and max, play time min and max, price in rupees, stock, small parts, image. Errors sit under fields. Leaving with unsaved changes asks first. After saving, "View on store".
 
 ### Categories `/admin/categories`
 List with product counts; add, rename in place, delete. Duplicate names refused.

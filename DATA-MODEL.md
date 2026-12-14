@@ -83,6 +83,7 @@ Better Auth also keeps session, account and verification collections. Confirm th
 | description | string | Up to 2000 |
 | brand | string | 1–60 |
 | sku | string | Unique, 1–40 |
+| gtin | string | Optional; 8, 12, 13 or 14 digits with a valid check digit; unique when present |
 | countryOfOrigin | string | ISO 3166 code, such as `IN` |
 | categoryId | ObjectId | Must exist |
 | minAge | number | 3, 5, 8 or 12 |
@@ -159,7 +160,7 @@ name, value. Used for order numbers.
 | --- | --- | --- |
 | users | email (unique) | Sign in |
 | categories | slug (unique); name (unique, case-insensitive collation) | Lookups, duplicates |
-| products | slug (unique); sku (unique) | Product page, duplicates |
+| products | slug (unique); sku (unique); gtin (unique when present) | Product page, duplicates |
 | products | archived, createdAt, _id | Default list |
 | products | archived, categoryId, createdAt, _id | Category list and delete check |
 | products | archived, minAge, _id | Age filter and ordering |
