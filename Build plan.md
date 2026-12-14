@@ -174,6 +174,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 ### 0.10 Analytics, testing and operations (`TEST-PLAN.md`, `OPERATIONS.md`)
 
 - [ ] Events to measure: search, filter, product view, add to cart, checkout, order. No personal data in them **(beyond PRD)**
+- [x] Choose the tools: Google Analytics, Microsoft Clarity and Sentry on free plans, each swappable; Render free plan (Q35 to Q37)
 - [ ] A test case for every PRD requirement and every item in the definition of done
 - [ ] Environments, environment variables, secrets, deploy, rollback, backups, logging, monitoring and who is told when something breaks
 
@@ -189,6 +190,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [ ] MongoDB: Atlas for production; a local or in-memory replica set for development and tests, so they do not share the free tier's limits
 - [ ] Cloudflare R2 bucket (or any S3-compatible bucket) with an access key, public read for product images, and a CORS rule for the web address
 - [ ] Render account connected to the repository
+- [ ] Google Analytics property, Microsoft Clarity project and Sentry account (free plans)
 - [ ] Node.js LTS and Bun installed locally
 - [ ] Domain name decided, or accept the free `onrender.com` addresses for version 1
 - [ ] Brand assets: logo or wordmark, and the tagline "Every age has a new peak"
@@ -311,7 +313,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 **2.4 Database**
 
 - [ ] A repository (interface and Mongo version) per module, and `runInTransaction`
-- [ ] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in and logging
+- [ ] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in, logging and error reporting
 - [ ] Mongoose models for `payments`, `webhookEvents`,
   categories, products, carts, addresses, orders and a `counters` collection, matching PRD section 6
 - [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, minAge in 3/5/8/12, min not above max for players and play time, 6-digit PIN
@@ -507,7 +509,8 @@ Requirements: ADM-1 to ADM-5, ACC-1.
 - [ ] Confirm cookies are secure and HTTP-only, and rate limits see real visitor addresses behind Render
 - [ ] Logs checked for leaked passwords, cookies and addresses
 - [ ] Backups: a scheduled database export (the free Atlas tier has none) or a paid tier, and one restore tried
-- [ ] Uptime check on `/api/health` and error monitoring set up
+- [ ] Sentry connected to web and API; one daily health check, no frequent uptime pings (`OPERATIONS.md` §4, §6)
+- [ ] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7)
 - [ ] Upgrade Next.js after the 15 December 2026 security release
 - [ ] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
 
@@ -529,7 +532,7 @@ Requirements: ADM-1 to ADM-5, ACC-1.
 
 - [ ] Production environment variables set on Render, production Atlas database, production bucket
 - [ ] Run the seed against production once, then change the admin password
-- [ ] Deploy through a preview first, then promote
+- [ ] Deploy only after checks pass, then smoke test (`OPERATIONS.md` §3)
 - [ ] Smoke test the live site: sign up, buy, admin ships the order
 - [ ] Write down the rollback steps and test one rollback
 - [ ] Tag the release (`v1.0.0`)
@@ -602,7 +605,7 @@ Use this on every pull request and again before release.
 
 **Release and operations**
 
-- [ ] Preview deployment tested before production
+- [ ] Checks pass before deploy; smoke test after
 - [ ] Errors are logged and monitored, without passwords or addresses
 - [ ] Database backups set up and one restore tried
 - [ ] A way to roll back to the last good deployment
@@ -626,6 +629,7 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 | ADM-3 | Phase 5, Categories |
 | ADM-4 | Phase 5, Orders |
 | ADM-5 | Phase 5, Customers |
+| PRIV-1 | Phase 6, Security and operations |
 | Section 5 screens | Phase 1 (design), then built in Phases 3 to 5 |
 | Section 6 data model | Phase 2.4 |
 | Section 7 API | Phases 2 to 5, one block per area |

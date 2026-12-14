@@ -44,7 +44,7 @@ apps/api/src/
       payment.port.ts        our interface and types
       payment.registry.ts    which providers are enabled
       providers/fake/        later: providers/razorpay/, providers/stripe/
-    storage/  auth/  logging/  database/
+    storage/  auth/  logging/  error-reporting/  database/
   composition.ts             chooses adapters and wires everything
 ```
 
@@ -68,8 +68,11 @@ Request path: `middleware → route → controller → service → repository �
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
 - `IdentityProvider`: current session, require role, revoke sessions, disable user. Better Auth's route mounting stays inside its adapter.
 - `Logger`: our levels and fields.
+- `ErrorReporter`: `report(error, context)`. The context carries the request id and no personal data.
 
 The web app follows the same idea: one payment panel per provider in `features/checkout/providers/<id>/`, picked from a registry by the id the API returns.
+
+Analytics and browser error reporting are web adapters in `src/lib/analytics/providers/<id>/` and `src/lib/errors/`. Feature code calls only `track(event, details)` and our error reporter, never a vendor's script or SDK. Several analytics providers can run at once; settings choose them.
 
 ## 4. API conventions
 

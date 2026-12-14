@@ -39,7 +39,7 @@ A **port** is an interface we own, written in our words. An **adapter** is the o
 | Image storage | Cloudflare R2 | S3, others | Yes |
 | Database access | Mongoose | Another store | Yes, repositories |
 | Sign-in | Better Auth | Another library or service | Yes |
-| Logging, error tracking, analytics | pino, to be chosen | Others | Yes |
+| Logging, error tracking, analytics | pino, Sentry, Google Analytics, Clarity | Others | Yes |
 | Email, SMS | Not in version 1 | Any | When added |
 | Next.js, Express, React, Zod | | | **No** |
 

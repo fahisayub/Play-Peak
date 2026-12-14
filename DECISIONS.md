@@ -34,6 +34,7 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 | A12 | Analytics events |
 | A13 | Page performance budget |
 | A14 | "Only N left" on the product page when stock is 5 or fewer |
+| A15 | Accept or Decline banner for analytics |
 
 ## Log
 
@@ -98,3 +99,7 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 36. **Confirmed.** `QUALITY.md` and its limits, as starting values to revisit after the first measurement.
 37. **Done.** Committed `QUALITY.md`, then wrote `SECURITY.md` as a draft. Fixed my earlier upload check in `API.md` and `ARCHITECTURE.md`: the stored content type only repeats what the uploader claimed, so the server reads the file's first bytes.
 38. **Confirmed.** Q32: inline scripts allowed in version 1's security policy. Q33: two-step admin sign-in is required before real sales, not in version 1. Q34: a sign-in lasts 7 days, renewed with use.
+39. **Done.** Committed `SECURITY.md`, then wrote `TEST-PLAN.md` and `OPERATIONS.md` as drafts. Free-plan limits changed the build plan: no preview deployment and no frequent uptime pings.
+40. **Confirmed.** Q35: Google Analytics and Microsoft Clarity, not our own event logging. Q36: Sentry free plan. Q37: Render free plan now, paid later if needed. Every tool must be removable and replaceable.
+41. **Done.** Put Q35 to Q37 into the documents. Added an `ErrorReporter` port and web analytics adapters. Rules added by me to keep the existing privacy promise: Clarity off on private pages, `age` and `q` removed from analytics addresses, no personal data to any tool. The OPS-1 uptime check is now one check a day. Analytics scripts are left out of the 180 KB JavaScript figure. **Proposed:** consent banner (Q38).
+42. **Confirmed.** Q38: a small Accept or Decline banner; no analytics before Accept. Added to `PRD.md` as PRIV-1 and to the documents it affects. Committed Q35 to Q38 with `TEST-PLAN.md` and `OPERATIONS.md`.

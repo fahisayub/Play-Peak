@@ -1,0 +1,100 @@
+# Play Peak operations
+
+**Status: draft for review, 2026-12-14.** Build plan step 0.10.
+
+## 1. Environments
+
+| | Local | CI | Production |
+| --- | --- | --- | --- |
+| Database | Local replica set | In memory | Atlas |
+| Images | Development bucket | Fake adapter | Public bucket |
+| Payment | Fake | Fake | Fake (version 1) |
+| Search engines | Off | Off | Off until real sales |
+| Analytics and error monitoring | Off | Off | On |
+
+There is no staging server in version 1.
+
+## 2. Settings
+
+| Name | App | Secret |
+| --- | --- | --- |
+| `MONGODB_URI` | API | Yes |
+| `BETTER_AUTH_SECRET` | API | Yes |
+| `BETTER_AUTH_URL` | API | No |
+| `S3_*` (endpoint, bucket, keys) | API | Keys yes |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed only | Yes |
+| `INTERNAL_API_KEY` | Both, server only | Yes |
+| `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE` | Web | No |
+| `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE` | API (`TIME_ZONE` both) | No |
+| `SENTRY_DSN` | API | No |
+| `NEXT_PUBLIC_SENTRY_DSN` (needed at build) | Web | No |
+| `NEXT_PUBLIC_ANALYTICS_PROVIDERS`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` (needed at build) | Web | No |
+
+Each app validates its settings at start and stops with the missing name. `.env.example` lists all, with no values. Leaving an analytics or Sentry setting empty switches that tool off; web settings take effect at the next build.
+
+## 3. Deploy
+
+1. Changes reach `main` through a pull request with green checks.
+2. Render deploys only after checks pass.
+3. Run any migration from a trusted machine **before** code that needs it. Migrations only add; removal comes a release later.
+4. Deploy the API, then the web app.
+5. Smoke test: health, home, a product, log in, and a test order.
+
+The free plan has no shell, so the seed and migrations run from a trusted machine with an explicit production flag.
+
+**Roll back:** redeploy the previous version in Render (the free plan keeps the last two) or revert the commit. Data is not rolled back, which is why migrations only add.
+
+## 4. Free plan limits
+
+- Services sleep after 15 minutes without traffic and take about a minute to wake.
+- All free services share 750 hours a month, then are suspended. Two services cannot both stay awake.
+- **Do not add a monitor that pings every few minutes.** It would use up the hours.
+- No persistent disk.
+- Version 1 runs on the free plans; upgrade if needed (Q37). Render says not to use free instances for production ([Render free plan docs](https://render.com/docs/free)), so look at this again before real sales.
+- The uptime check in OPS-1 is one health check a day, run by the backup job.
+
+## 5. Backups
+
+- A daily scheduled GitHub Actions job exports the database, **encrypts** it, and stores it in a **private** bucket, separate from product images.
+- Keep 7 daily and 4 weekly copies. A failed run sends an email.
+- The job uses a read-only database user. It runs from changing addresses, so Atlas must allow any address; use long random passwords.
+- Restore into an empty database before launch, then every three months.
+- Images are not in the export. Keep the originals.
+
+## 6. Logs, errors and alerts
+
+- Structured logs with a request id passed from web to API. No passwords, cookies, addresses, phone numbers or emails.
+- Errors go to Sentry's free plan through the `ErrorReporter` port, from web and API (Q36). The free plan is for one user and 5,000 errors a month; errors past that are dropped.
+- Send errors only: no session replay or tracing, and no request bodies, cookies, headers, emails or visitor addresses.
+- Watch: errors, failed payments, `refund_pending` payments, rate limit hits, database size and failed backups.
+- Name the person who receives alerts.
+- A payment stuck in `refund_pending` is retried by a script in the daily job.
+
+## 7. Analytics (Q35)
+
+**Tools:** Google Analytics for visits and the shopping funnel, Microsoft Clarity for recordings and heatmaps. Both are free. Nothing is stored in our database.
+
+**Events:** `search`, `filter`, `product_view`, `add_to_cart`, `checkout_start`, `order_placed`. Feature code calls `track(event, details)` in our own `Analytics` port; each adapter translates to its tool's names.
+
+**Plug and play:** `NEXT_PUBLIC_ANALYTICS_PROVIDERS` lists what is on, for example `ga4,clarity`. To add a tool, write one adapter and register it. To remove one, delete its folder, its registry line and its settings.
+
+**Privacy rules**
+- No user id, name, email, phone, address, order number or search text is sent.
+- The age filter is sent only as an age stage, such as Trail. `age` and `q` are removed from page addresses before Google Analytics gets them.
+- Clarity runs only on home, list, category, product, cart and information pages, with strict masking. Never on sign-in, checkout, account, order or admin pages.
+- Neither runs on admin pages. Record ids are removed from account and order addresses before Google Analytics gets them.
+- **Consent (PRIV-1):** a small banner with Accept and Decline. Neither tool loads before Accept. The choice is kept in the browser, and "Cookie settings" in the footer reopens the banner. Declining after accepting removes the tools' cookies and reloads the page.
+- Clarity must not be used on sites aimed at under-18s ([Clarity setup](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup)). Play Peak is aimed at parents; keep the wording that way.
+
+**Limits:** visitors who decline or block trackers are not counted, so take order and revenue totals from the database.
+
+## 8. When something breaks
+
+| Symptom | First step |
+| --- | --- |
+| Site slow on first visit | Expected while asleep |
+| Site suspended | Check free hours used |
+| Health reports database down | Atlas status, connection limit, paused cluster |
+| Orders missing after payment | Pending payments and webhook delivery in the provider's dashboard; replay |
+| Bad release | Roll back (§3) |
+| Leaked secret | Rotate, end sessions, follow `SECURITY.md` §5 |

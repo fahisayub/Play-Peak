@@ -85,6 +85,8 @@ Invalid values are ignored and dropped from the address. A page past the end sho
 
 **Store header:** wordmark, search, "Shop", "About", cart with item count, account menu (or "Log in").
 **Store footer:** categories, About, information pages (A11).
+
+**Consent banner (PRIV-1):** small, at the bottom of public pages until answered, with Accept and Decline equally prominent. It never blocks shopping or covers the page's main action. "Cookie settings" in the footer opens it again.
 **Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, "View store", log out.
 
 Dates and times are shown in India time, such as `14 Dec 2026, 11:30 am`.
@@ -221,3 +223,4 @@ Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and e
 | ADM-3 | Categories |
 | ADM-4 | Admin orders |
 | ADM-5 | Customers |
+| PRIV-1 | Consent banner and footer link |

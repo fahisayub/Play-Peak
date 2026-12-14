@@ -65,6 +65,7 @@ Every requirement is needed for version 1. All changes are saved in the database
 | ADM-6 | Find admin records | Search and filters on products, search on customers, status filter on orders |
 | ACC-2 | Password change protects the account | Other sessions are signed out |
 | OPS-1 | Delivery and monitoring | CI and Git hooks, release tag, uptime check, error monitoring, analytics events without personal data, page performance budget |
+| PRIV-1 | Consent for analytics | A small banner offers Accept and Decline; no analytics loads until Accept; the shop works fully either way; the choice can be changed from the footer |
 
 Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 44px touch targets.
 

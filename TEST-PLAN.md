@@ -1,0 +1,67 @@
+# Play Peak test plan
+
+**Status: draft for review, 2026-12-14.** Build plan step 0.10. A requirement is done when its cases pass.
+
+## 1. Levels and tools
+
+| Level | Tool | Covers | Runs |
+| --- | --- | --- | --- |
+| Unit | Vitest | Rules and helpers, with fake ports | Every pull request |
+| Contract | Vitest | One suite every adapter of a port must pass | Every pull request |
+| Integration | Vitest, Supertest, in-memory replica set | Endpoints, repositories, transactions | Every pull request |
+| End to end | Playwright, with axe | Journeys and accessibility | Every pull request |
+| Speed | Lighthouse CI | Home, list, product | Every pull request |
+| Manual | Phone, keyboard, screen reader | `QUALITY.md` §4 | Each phase |
+
+Tests never use production data or a real payment provider. Each test creates what it needs. The clock is controllable.
+
+## 2. Cases by requirement
+
+"E2E" also means an integration test covers the rules.
+
+| ID | Cases | Level |
+| --- | --- | --- |
+| AUTH-1 | Sign up works; duplicate email refused; short password refused; a sent role is ignored | E2E |
+| AUTH-2 | Log in and out; wrong email and wrong password give the same message; signed-out requests get 401 | E2E |
+| ACC-1 | Edit name; change password; close account removes details and keeps orders; last admin refused | Integration |
+| ACC-2 | Other sessions end after a password change | Integration |
+| CAT-1 | 12 a page; no repeats or gaps across pages; archived hidden; out of stock labelled | Integration |
+| CAT-2 | Partial and mixed-case search; special characters; empty result message | Integration |
+| CAT-3 | Each filter and combinations; age 8 with 2 to 4 players; address restores filters; clear all | E2E |
+| CAT-4 | Every field and the small-parts warning shown | E2E |
+| CAT-5 | Category address lists only that category; unknown returns 404 | Integration |
+| CAT-6 | "Only N left" at 5, not at 6 | Unit |
+| HOME-1 | Pickers lead to the right list; newest products shown | E2E |
+| CART-1 | Add, change, remove, clear; limits 10 and 50; never above stock; persists on a second device | E2E |
+| ADDR-1 | Add, edit, delete; limit 10; another user's address returns 404 | Integration |
+| CHK-1 | Failure creates no order and keeps the cart; retry with a new key succeeds | E2E |
+| CHK-2 | Stock drops, cart empties; same key twice gives one order; price change blocks | E2E |
+| ORD-1 | Own orders only; prices stay as paid after a product edit; history times shown | E2E |
+| ORD-2 | Cancel while Placed restores stock once; twice and after Packed refused | Integration |
+| ADM-1 | Create with image; appears on store within 60 seconds; stale save refused | E2E |
+| ADM-2 | Never-ordered deleted with its image; ordered archived; restore | Integration |
+| ADM-3 | Duplicate name refused; delete refused while used, including by archived products | Integration |
+| ADM-4 | Each next step works; skips and reversals refused | Integration |
+| ADM-5 | Disable ends sessions and blocks login; own account refused | Integration |
+| ADM-6 | Search, filters and "Load more" with no repeats | Integration |
+| SEO-1 | Metadata, canonical, structured data, sitemap, `noindex` switch, filter rules, real 404 | E2E |
+| INFO-1 | Four pages reachable from the footer | E2E |
+| PRIV-1 | No analytics request before Accept or after Decline; shop works either way; choice remembered and changeable | E2E |
+| OPS-1 | CI blocks a failing change; events, page addresses and error reports carry no personal data; no analytics before accept; Clarity absent from private pages; each tool switches off by setting | CI, Integration, E2E |
+
+## 3. Cases that cut across
+
+| Area | Cases |
+| --- | --- |
+| Concurrency | Two buyers, one item: one order, the other refused or refunded. Webhook and request completing together: one order |
+| Delayed payment | Success later; duplicate event; events out of order; bad signature; crash before commit then retry; stock gone gives a refund; refund failure stays `refund_pending` |
+| Access | Every row of `SECURITY.md` §1; direct calls to the API with forged headers |
+| Dates | Orders just before and after midnight in India; server in another zone shows the same text |
+| Money | Totals in whole paise; `₹1,29,900` grouping |
+| Uploads | Too big, wrong type, renamed file, key not issued by the server |
+| Vendors down | Database, storage or payment unavailable gives a clear error and no partial data |
+| Limits | Oversized body, page size above the maximum, rate limit with `Retry-After` |
+
+## 4. Definition of done (PRD §11)
+
+Run all seven checks on the live site and record the date and result of each. A release needs: all automated checks green, manual checks done, and no open defect that loses money, data or access.

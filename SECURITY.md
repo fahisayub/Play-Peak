@@ -41,7 +41,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Heavy requests | Size and page limits, query time limit, rate limits |
 | Misuse of the internal key | It only relaxes rate limits, grants no access, is compared in constant time and is never sent to browsers |
 
-**Headers:** HTTPS with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, and a Content Security Policy allowing only our own site and the image storage. Version 1 allows inline scripts, because per-request nonces force every page to render on demand ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)).
+**Headers:** HTTPS with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, and a Content Security Policy allowing only our own site, the image storage and the addresses of the analytics and error tools that are switched on. Each adapter lists its own addresses, so removing a tool removes them. Version 1 allows inline scripts, because per-request nonces force every page to render on demand ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)).
 
 **Sessions and passwords:** 7 days, renewed with use; ended on password change, disable and account closure. Passwords 8 to 128 characters, hashed by Better Auth.
 
@@ -64,9 +64,13 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Cart | Shopping | Owner | Removed |
 | Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |
 | Logs (request id, user id, address of the visitor) | Running the service | Operators | Expire with the host |
+| Page visits, clicks and recordings (Google Analytics, Microsoft Clarity) | Improving the shop | Operators, Google, Microsoft | Not linked to accounts; kept by the tool |
+| Error reports (Sentry) | Fixing faults | Operators, Sentry | Expire with the tool's plan |
 
 - **Nothing about the child is stored.** The age filter is in the page address only. Analytics must not record it against a person.
 - No card details ever reach our servers.
+- Analytics and error tools receive no name, email, phone, address, user id, order number or search text. The full rules are in `OPERATIONS.md` §6 and §7.
+- Analytics loads only after the visitor accepts the banner (PRIV-1).
 - Logs never contain passwords, cookies, delivery addresses, phone numbers or emails.
 - How long orders are kept is for a professional to set; until then they are kept.
 - People can ask to see, correct or erase their data through the contact page; answer within a stated time.
@@ -95,7 +99,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 
 | Page | Must say |
 | --- | --- |
-| Privacy | The table in §4, purposes, retention, rights, contact |
+| Privacy | The table in §4, purposes, retention, rights, contact; name Google, Microsoft and Sentry and say how to decline |
 | Terms | Accounts for adults (18+), prices, orders, cancellation |
 | Shipping and returns | What is offered; say plainly that version 1 ships nothing |
 | Contact | Email or form, grievance contact, response time |
@@ -105,6 +109,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 - No email, so addresses are not verified and passwords cannot be reset.
 - Sign up reveals that an email is already registered, as the PRD requires; rate limits slow misuse.
 - Inline scripts are allowed by the security policy.
+- Clarity recordings can show the age filter a visitor chose, tied to an anonymous browser id. Clarity hides address parameters only on request to its support ([Clarity FAQ](https://learn.microsoft.com/en-us/clarity/faq)); ask for `age` and `q`.
 - Rate limit counters reset when the server restarts.
 
 ## 9. Checks before launch
@@ -113,4 +118,5 @@ Version 1 takes no real money. These come from secondary sources or general know
 - [ ] No secrets in Git history; audit clean or exceptions noted
 - [ ] Headers and cookies checked on the live site
 - [ ] Logs inspected for personal data
+- [ ] One Clarity recording, one analytics report and one Sentry error inspected for personal data
 - [ ] One backup restored

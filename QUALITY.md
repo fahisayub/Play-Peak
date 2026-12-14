@@ -52,6 +52,8 @@ Measured on a mid-range phone on a 4G connection, with servers already awake.
 | API list and product requests | 95% under 500ms |
 | Database queries for a list page | 3 or fewer |
 
+Analytics scripts load only after the visitor accepts and the page is usable, so the JavaScript figure does not count them. Error reporting is counted.
+
 The first three are Google's Core Web Vitals, judged at the 75th percentile of visits. The size and query limits are starting values; adjust them after the first real measurement.
 
 ## 3. How to stay inside it

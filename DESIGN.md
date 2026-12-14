@@ -141,6 +141,7 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | Out of stock | "Out of stock" label on a disabled surface; add to cart disabled |
 | Forms | Visible label above each field, error text below in red, never placeholder as label |
 | Feedback | Toast for success, inline message for errors that need action, confirm dialog for destructive actions |
+| Consent banner | Small bar at the bottom, not a dialog; Accept and Decline share one button style and size |
 
 ### States
 
