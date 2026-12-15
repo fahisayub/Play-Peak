@@ -29,6 +29,6 @@ Work one phase, and one document or feature, at a time.
 2. Draft. Check facts about vendors and limits against current documentation.
 3. Raise open points as numbered questions in `DECISIONS.md`, each with a recommendation.
 4. When the user decides, mark it Confirmed and update **every** file it affects.
-5. Commit locally when the user says so. Never push without being asked.
-6. Ask before starting the next document, feature or phase.
+5. When a phase is done, commit it locally, then start the next phase without asking (standing instruction from the user, 2026-12-15, until they say stop). Never push without being asked.
+6. Stop at once when the user says stop. Ask only when blocked, for example by a step that needs the user's own accounts or `.env` values.
 

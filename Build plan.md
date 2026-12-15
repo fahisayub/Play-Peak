@@ -210,66 +210,68 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 
 **1.1 Brand and design system**
 
-- [ ] Brand direction: personality (playful, trustworthy, parent-friendly), what the "peak / mountain" idea looks like, logo or wordmark
-- [ ] Colour palette: primary, neutral, success, warning, error, and one colour per age stage (Base Camp, Trail, Ridge, Summit). Check contrast meets WCAG AA
-- [ ] Typography: heading and body fonts, size scale, line heights
-- [ ] Spacing, radius, shadow and breakpoint scale (phone, tablet, desktop)
-- [ ] Icon set and the illustration or photo style for product images (same crop and ratio for every image)
-- [ ] Write it all into `DESIGN.md` and turn it into Tailwind theme tokens and shadcn/ui theme variables
-- [ ] Voice and microcopy rules: friendly and short, never alarming, plain words for errors
+- [x] Brand direction: personality (playful, trustworthy, parent-friendly), what the "peak / mountain" idea looks like, logo or wordmark
+- [x] Colour palette: primary, neutral, success, warning, error, and one colour per age stage (Base Camp, Trail, Ridge, Summit). Check contrast meets WCAG AA
+- [x] Typography: heading and body fonts, size scale, line heights
+- [x] Spacing, radius, shadow and breakpoint scale (phone, tablet, desktop)
+- [x] Icon set and the illustration or photo style for product images (same crop and ratio for every image)
+- [x] Write it all into `DESIGN.md` (done). Turning it into Tailwind theme tokens and shadcn/ui variables is task 2.8
+- [x] Voice and microcopy rules: friendly and short, never alarming, plain words for errors
 
 **1.2 Reusable components** (design each in default, hover, focus, disabled, loading and error states)
 
-- [ ] Header with search, cart count and account menu; mobile menu; footer
-- [ ] Age stage badge (Base Camp, Trail, Ridge, Summit) and the age picker
-- [ ] Players picker
-- [ ] Product card: image, name, price, rating, stage badge, players, play time, out-of-stock label, small-parts warning
-- [ ] Star rating (shown and chosen) and review row
-- [ ] Small-parts warning: one wording, "Not for children under 3", one visual treatment reused on card, product page and cart
-- [ ] Filter panel (sidebar on desktop, sheet on phone) with active filter chips and "Clear all"
-- [ ] Pagination
-- [ ] Quantity stepper (respects stock limit)
-- [ ] Buttons, inputs, selects, form field with label and error text, toast, dialog, confirm dialog
-- [ ] Order status badge and a status timeline (Placed, Packed, Shipped, Delivered, Cancelled)
-- [ ] Data table for admin (row actions, mobile collapse)
-- [ ] Skeleton loaders, empty states, inline error with retry, full-page error, 404
+- [x] Header with search, cart count and account menu; mobile menu; footer
+- [x] Age stage badge (Base Camp, Trail, Ridge, Summit) and the age picker
+- [x] Players picker
+- [x] Product card: image, name, price, rating, stage badge, players, play time, out-of-stock label, small-parts warning
+- [x] Star rating (shown and chosen) and review row
+- [x] Small-parts warning: one wording, "Not for children under 3", one visual treatment reused on card, product page and cart
+- [x] Filter panel (sidebar on desktop, sheet on phone) with active filter chips and "Clear all"
+- [x] Pagination
+- [x] Quantity stepper (respects stock limit)
+- [x] Buttons, inputs, selects, form field with label and error text, toast, dialog, confirm dialog
+- [x] Order status badge and a status timeline (Placed, Packed, Shipped, Delivered, Cancelled)
+- [x] Data table for admin (row actions, mobile collapse)
+- [x] Skeleton loaders, empty states, inline error with retry, full-page error, 404
 
 **1.3 Public screens**
 
-- [ ] Home: tagline, age and players pickers as the main action, featured or newest products, how-it-works strip
-- [ ] Product list: results count, filters, grid, pagination, empty result message
-- [ ] Product page: image, name, price, stage and age, players, play time, stock, small-parts warning, add to cart, login prompt for visitors, reviews
-- [ ] About page
-- [ ] Sign up and log in (one general error for wrong details, duplicate email message on sign up)
+- [x] Home: tagline, age and players pickers as the main action, featured or newest products, how-it-works strip
+- [x] Product list: results count, filters, grid, pagination, empty result message
+- [x] Product page: image, name, price, stage and age, players, play time, stock, small-parts warning, add to cart, login prompt for visitors, reviews
+- [x] About page
+- [x] Sign up and log in (one general error for wrong details, duplicate email message on sign up)
 
 **1.4 Shopper screens**
 
-- [ ] Cart: lines, quantity change, remove, clear, totals, small-parts warning, "price or stock changed" review banner, unavailable (archived or out of stock) lines
-- [ ] Checkout: choose or add address, order summary, fake payment panel with a clear "simulate success / simulate failure" control, pay button with loading state
-- [ ] Payment failure state (cart kept, message, retry)
-- [ ] Order confirmation
-- [ ] Order history list and order detail (prices paid, copied address, status timeline, cancel button only while Placed)
-- [ ] Addresses: list, add and edit form (name, phone, line, city, state, 6-digit PIN), delete confirm
-- [ ] Account: edit name, change password, close account with a strong confirm
-- [ ] Write, edit and delete a review, with its waiting, published and not published states
+- [x] Cart: lines, quantity change, remove, clear, totals, small-parts warning, "price or stock changed" review banner, unavailable (archived or out of stock) lines
+- [x] Checkout: choose or add address, order summary, fake payment panel with a clear "simulate success / simulate failure" control, pay button with loading state
+- [x] Payment failure state (cart kept, message, retry)
+- [x] Order confirmation
+- [x] Order history list and order detail (prices paid, copied address, status timeline, cancel button only while Placed)
+- [x] Addresses: list, add and edit form (name, phone, line, city, state, 6-digit PIN), delete confirm
+- [x] Account: edit name, change password, close account with a strong confirm
+- [x] Write, edit and delete a review, with its waiting, published and not published states
 
 **1.5 Admin screens**
 
-- [ ] Admin shell: sidebar or top nav, clear "admin" marker so it never looks like the store
-- [ ] Products list: search, filter, archived toggle, row actions (edit, delete or archive, restore)
-- [ ] Product form: all fields, image upload with preview, validation messages, small-parts toggle
-- [ ] Categories: list with inline add, rename, delete (and the "in use" refusal message)
-- [ ] Orders list (filter by status) and order detail with a single "move to next status" action
-- [ ] Customers list with disable or enable and a confirm dialog
-- [ ] Reviews queue with publish and reject
+- [x] Admin shell: sidebar or top nav, clear "admin" marker so it never looks like the store
+- [x] Products list: search, filter, archived toggle, row actions (edit, delete or archive, restore)
+- [x] Product form: all fields, image upload with preview, validation messages, small-parts toggle
+- [x] Categories: list with inline add, rename, delete (and the "in use" refusal message)
+- [x] Orders list (filter by status) and order detail with a single "move to next status" action
+- [x] Customers list with disable or enable and a confirm dialog
+- [x] Reviews queue with publish and reject
 
 **1.6 Design review and hand-off**
 
-- [ ] Walk the shopper journey and the admin journey (PRD section 2) on the designs end to end
-- [ ] Check every PRD section 3 requirement has a screen, and every screen has loading, empty and error states
-- [ ] Accessibility pass on the designs: contrast, focus order, labels, alt text plan, touch targets of at least 44 px
-- [ ] Review the designs with `/plan-design-review`, then lock them
-- [ ] Export or link the final designs from the repository README
+- [x] Walk the shopper journey and the admin journey (PRD section 2) on the designs end to end
+- [x] Check every PRD section 3 requirement has a screen, and every screen has loading, empty and error states
+- [x] Accessibility pass on the designs: contrast, focus order, labels, alt text plan, touch targets of at least 44 px
+- [x] `/plan-design-review` skipped on your decision (Q51); the designs were checked in the browser instead and are locked with the preview approvals (entries 54, 66 to 71)
+- [x] The previews contain pictures that belong to their makers, so they stay outside the public repository, in `~/.gstack/projects/playpeak/designs/` (`preview-20261215`, `phase1-public-20261215`, `phase1-shopper-admin-20261215`). The repository's record of the design is `DESIGN.md` and `SCREENS.md`; the README (task 2.1) points to them
+
+**Result (2026-12-15):** the three preview pages are checked at 375, 768 and 1280 wide. An automated pass over every screen found no touch target under 44px, no unlabelled field and no picture without alt text.
 
 **Done when:** all screens in PRD section 5 exist at phone and desktop width, with all states, and the design system is written down and agreed.
 
@@ -349,6 +351,14 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [ ] Confirm `/api/health` works through the web address
 - [ ] Check that sign-in rate limits see the real visitor address, through the web address and directly to the API; set `trust proxy` to the exact number of proxies (eng review A5)
 - [ ] Measure the first request through the `/api` rewrite when both services are asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `OPERATIONS.md` §4 (eng review A7)
+
+**2.8 Web foundation (design tokens and shared layout)**
+
+- [ ] Next.js 16 app in `apps/web` with TypeScript strict, Tailwind v4 and shadcn/ui; Baloo 2 and Figtree through `next/font`
+- [ ] `DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it
+- [ ] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback
+- [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry
+- [ ] Full-page error and 404 pages as in `SCREENS.md`
 
 **Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
 

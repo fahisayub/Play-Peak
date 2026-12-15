@@ -87,7 +87,7 @@ Invalid values are ignored and dropped from the address. A page past the end sho
 ## 4. Shared parts and states
 
 **Store header:** wordmark, search, "Shop", "About", cart with item count, account menu (or "Log in").
-**Store footer:** categories, About, information pages (A11).
+**Store footer:** an ink band with a torn-paper top edge, light text and yellow focus rings. Brand column (logo, "Every age has a new peak", one line on what the shop is), then three link columns: Shop by age (the four stages, each with a yellow peak that grows from Base Camp to Summit), Shop by kind (the four categories) and Help and information (About, Shipping and returns, Contact, Privacy, Terms, Cookie settings). A bottom line holds the demo line and the makers' line. Links are at least 44px tall. Tablet: the brand column on its own row, then three columns. Phone: two columns, with Help and information below in two columns (A11).
 
 **Consent banner (PRIV-1):** small, at the bottom of public pages until answered, with Accept and Decline equally prominent. It never blocks shopping or covers the page's main action. "Cookie settings" in the footer opens it again.
 **Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, Reviews, "View store", log out.
@@ -100,7 +100,7 @@ Unless a screen says otherwise:
 
 | State | Behaviour |
 | --- | --- |
-| Loading | Skeleton in the shape of the content. Product and category pages confirm the page exists first (`SEO.md`) |
+| Loading | Skeleton in the shape of the content, outlined so it shows on paper, fading between full and half opacity (still under reduced motion). Product and category pages confirm the page exists first (`SEO.md`) |
 | Empty | One sentence and one action |
 | Error | Short message and "Retry" |
 | Success | Toast, or the next screen |
@@ -144,6 +144,7 @@ Plain message, search box and a link home. The error page offers "Try again".
 
 ### Cart `/cart`
 - **Content:** review banner if anything changed; lines (image, name, unit price, quantity stepper, line total, warning, remove); total; "No shipping charge"; "Check out"; "Clear cart".
+- **Unavailable lines:** a game that is out of stock or archived stays in the list, dimmed, with "Out of stock" and "This game is not available now. Remove it to check out." It is not counted in the total and "Check out" stays off until it is removed.
 - **Actions:** change quantity (saved at once), remove with undo, clear after confirm.
 - **Empty:** "Your cart is empty." and "Browse games".
 
@@ -171,6 +172,8 @@ List with edit and delete. Fields: name, phone (10 digits, A4), address line, ci
 Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept and reviews are removed.
 
 ## 7. Admin screens
+
+**Admin shell:** a yellow band under the header on every admin page says "Admin", "You are managing the shop. Shoppers can't see these pages." and links to "View store", so it never looks like the store. Tabs below the heading: Products, Categories, Orders, Customers, Reviews. A shopper who opens an admin address sees "You can't open this page"; a visitor is sent to log in.
 
 ### Products `/admin/products`
 Table: image, name, category, price, stock, state. Search, category and archived filters (A2). Row actions: edit, delete or archive, restore. The delete confirm says which of the two will happen. Empty: "Add your first product".
