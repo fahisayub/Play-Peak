@@ -180,7 +180,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 ### 0.11 Design and architecture
 
-- [ ] Approve or change the **look** in `DESIGN.md` ("Cut-paper peak", currently proposed), ideally from a preview page.
+- [x] Approve or change the **look** in `DESIGN.md` ("Cut-paper peak", approved from the preview page on 2026-12-15).
 - [x] Accept or change the **technical choices** in `ARCHITECTURE.md` that the PRD does not cover: payment and image-storage adapters, Server Components by default, no global state library, React Hook Form, in-memory replica set for tests, extra error codes, light mode only, Lucide icons.
 - [x] Keep or drop the **additions beyond the PRD** (A1 to A9 in `DECISIONS.md`).
 

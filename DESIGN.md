@@ -1,6 +1,6 @@
 # Play Peak design system and tokens
 
-**Status: proposed, 2026-12-14.** Direction "Cut-paper peak". It has not yet been confirmed or tried on a real screen. Once a preview is approved, change this line to "Confirmed". Any later change is made here first, then in code, and recorded in `DECISIONS.md`.
+**Status: confirmed, 2026-12-15.** Direction "Cut-paper peak", approved from the preview page. Any later change is made here first, then in code, and recorded in `DECISIONS.md`.
 
 `PRD.md` wins over this file on what the product does. This file wins on how it looks.
 
@@ -73,10 +73,13 @@ This block is the only place colours, fonts, radii and shadows are written as li
   --shadow-card: 0 1px 2px rgb(18 22 28 / 0.06), 0 12px 28px -14px rgb(18 22 28 / 0.22);
   --shadow-press: 0 5px 0 0 var(--pp-rule);
   --shadow-press-primary: 0 5px 0 0 var(--pp-yellow-deep);
+  --drop-tile: drop-shadow(0 8px 10px rgb(18 22 28 / 0.14)); /* home age tiles */
+  --pp-scrim: rgb(18 22 28 / 0.45); /* dim layer behind the phone filter sheet */
 
   /* motion */
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* primary button only */
 }
@@ -137,11 +140,11 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | Small-parts warning | Exact text "Not for children under 3". Pink-tint surface, ink text, coral border, warning icon. Same component on card, product page and cart |
 | Age picker | Four tiles rising in height, left to right, like a peak |
 | Players picker | Pill group; the chosen pill is ink with paper text |
-| Order status | Word plus tint: Placed (paper-2), Packed (sky), Shipped (yellow-tint), Delivered (mint), Cancelled (pink-tint) |
+| Order status | Word plus tint and a thin `--pp-rule` border: Placed (paper-2), Packed (sky), Shipped (yellow-tint), Delivered (mint), Cancelled (pink-tint) |
 | Out of stock | "Out of stock" label on a disabled surface; add to cart disabled |
 | Forms | Visible label above each field, error text below in red, never placeholder as label |
 | Feedback | Toast for success, inline message for errors that need action, confirm dialog for destructive actions |
-| Rating | Five stars in ink, filled or outline, always with the number and count in words, such as "4.5 out of 5, 12 reviews" (short form on cards: "4.5 (12)") |
+| Rating | Five stars in ink, filled, half or outline (rounded to the nearest half), always with the number and count in words, such as "4.5 out of 5, 12 reviews" (short form on cards: "4.5 (12)") |
 | Review | Stars, title, text, then first name and date. Plain rows with a divider; no avatars, no cards inside cards |
 | Consent banner | Small bar at the bottom, not a dialog; Accept and Decline share one button style and size |
 
@@ -158,13 +161,28 @@ Paper grain and torn edges are allowed on page backgrounds, the home picker and 
 ## 7. Motion
 
 - Animate `transform` and `opacity` only. Never `transition: all`.
-- Button press is the main motion. At most one entrance animation per page.
-- With `prefers-reduced-motion`, show the end state with no movement.
+- Button press is still the main motion. Everything else is short (120 to 320 ms), eases out, and says what changed.
+- A table of what moves:
+
+| Moment | Motion |
+| --- | --- |
+| Going to another page | Old page fades out in 120 ms, new page rises 14 px and fades in over 320 ms. The header stays still. Browsers without View Transitions skip the fade-out. |
+| Changing a filter on the same page | Only the cards move: each rises and fades in, 40 ms apart, up to 12 |
+| Card hover (pointer devices only) | Card lifts 4 px; picture grows 5% |
+| Age tile or player pill chosen | A small springy settle |
+| Add to cart | Button pops, cart count bumps, a message slides up from the bottom and leaves after 2.2 s |
+| Quantity changed | The number bumps |
+| Product picture changed | The picture fades out and back in over 280 ms |
+| Phone filter sheet | Slides up from the bottom over a dim layer; closes with the layer, the Escape key or the button |
+| Cookie banner | Rises in after 0.6 s; slides down and fades when answered |
+
+- Nothing moves on its own after it has arrived: no loops, no parallax, no scroll-driven effects.
+- With `prefers-reduced-motion`, show the end state with no movement and no page fade.
 - Content must be visible before JavaScript runs.
 
 ## 8. Images and icons
 
-- Product images are square, on the card colour, never cropped through the box art.
+- Product images are square, on the card colour, never cropped through the box art. On a phone the product page frame is 4:3, so price and stage stay above the pinned button; the picture is still shown whole.
 - Lifestyle photos: daylight, child's height, no faces looking at the camera. Stand-ins must be replaced before real sales.
 - Icons: Lucide (ships with shadcn/ui), 2px stroke. No emoji as icons.
 - Every image has alt text; product images use the product name.
@@ -176,7 +194,7 @@ Written to the grown-up, short and calm. Say what happened and what to do next.
 | Instead of | Write |
 | --- | --- |
 | "Error 409: stock conflict" | "Someone just bought the last one. Your cart is updated." |
-| "No results found" | "No games match. Try a wider player range." |
+| "No results found" | "We don't have a game for exactly this yet." then the closest games |
 | "Invalid credentials" | "That email or password isn't right." |
 
 Prices: `₹1,299`, Indian digit grouping, paise shown only when not zero.

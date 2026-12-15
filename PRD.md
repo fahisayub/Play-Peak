@@ -203,6 +203,7 @@ The seed data is the 32 products in the Product spec tab, four categories and on
 
 - [ ] Every requirement in section 3 passes its acceptance check.
 - [ ] Filtering to age 8+ and 2 to 4 players shows only matching products.
+- [ ] Every age and players choice shows at least one product. If none match, the closest games are shown under clear headings (Q43).
 - [ ] Small-parts products show the warning.
 - [ ] Two buyers for the last item produce exactly one order.
 - [ ] A shopper is refused on every admin endpoint.

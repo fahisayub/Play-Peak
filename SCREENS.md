@@ -119,7 +119,7 @@ Unless a screen says otherwise:
 - **Content:** heading (category name and description on category pages); result count; active filter chips with "Clear all"; filters; grid of 12; pagination.
 - **Card:** image, name, price, stage badge, players, play time, small-parts warning, "Out of stock" when relevant (Q8), and the rating with its count once there is one (Q42).
 - **Actions:** filter, search, open a product, add to cart.
-- **Empty:** "No games match. Try a wider player range." and "Clear filters".
+- **Empty:** "We don't have a game for exactly this yet." and "Clear filters", then up to three games under each heading that applies: "For this age, with fewer players" (the chosen age or younger, most players first) and "For this many players, made for older children" (older stage, youngest first; each card still shows its stage and warning). Other filters stay applied. A shopper is never left with a blank page after choosing an age and players (Q43).
 
 ### Product page `/products/[slug]`
 - **Content, in order:** breadcrumbs; main image with thumbnails; name; price; stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link; reviews.
