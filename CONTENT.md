@@ -102,6 +102,8 @@ This version of Play Peak ships nothing, so there is nothing to return. Shipping
 - **Image alt text:** the product name, then what the picture shows, such as "River Race, box and board".
 - **Age:** the number on the box. Never lower.
 
+**Image list.** `seed/products.json` lists every picture with its file, alt text, size and source address. Format, size and alt-text rules are in `QUALITY.md` and `DESIGN.md` §8. The pictures belong to their makers (`product-spec.md`); get permission or use our own before real sales.
+
 ## 10. Reviews
 
 - **Heading:** Reviews

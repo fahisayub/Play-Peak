@@ -112,71 +112,71 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 ### 0.2 Content and product data (`product-spec.md`, `CONTENT.md`)
 
-- [ ] The 33 products with every field, and the 4 categories with a short description each
-- [ ] Writing rules for product names, descriptions and image alt text
-- [ ] Copy for home, about, empty states, errors, confirmations and form messages
-- [ ] Image list with size, ratio, format and source or licence for each
+- [x] The 33 products with every field, and the 4 categories with a short description each
+- [x] Writing rules for product names, descriptions and image alt text
+- [x] Copy for home, about, empty states, errors, confirmations and form messages
+- [x] Image list with size, ratio, format and source or licence for each
 
 ### 0.3 Screens and journeys (`SCREENS.md`)
 
-- [ ] Route map: every address, who can open it, and what happens otherwise
-- [ ] Shopper and admin journeys, including failure paths (payment fails, stock runs out, price changes, session expires, account disabled)
-- [ ] For each screen: purpose, content in order, actions, loading, empty, error and success states
-- [ ] Query parameters for search, filters and pages
+- [x] Route map: every address, who can open it, and what happens otherwise
+- [x] Shopper and admin journeys, including failure paths (payment fails, stock runs out, price changes, session expires, account disabled)
+- [x] For each screen: purpose, content in order, actions, loading, empty, error and success states
+- [x] Query parameters for search, filters and pages
 
 ### 0.4 Responsive behaviour (section in `SCREENS.md`)
 
-- [ ] Supported widths (from 320px), browsers and devices
-- [ ] For each screen, what changes on phone, tablet and desktop: navigation, filters, product grid, cart, checkout, admin tables and forms
-- [ ] Touch targets, on-screen keyboard types, landscape, zoom to 200%, slow network
+- [x] Supported widths (from 320px), browsers and devices
+- [x] For each screen, what changes on phone, tablet and desktop: navigation, filters, product grid, cart, checkout, admin tables and forms
+- [x] Touch targets, on-screen keyboard types, landscape, zoom to 200%, slow network
 
 ### 0.5 Data model (`DATA-MODEL.md`)
 
-- [ ] Every collection and field with type, required, default, limits and validation, including Better Auth's collections and `counters`
-- [ ] Relationships diagram
-- [ ] Indexes, each tied to the query that needs it
-- [ ] Rules for delete, archive, close account and what orders copy
-- [ ] Seed data plan and how the schema changes after launch
+- [x] Every collection and field with type, required, default, limits and validation, including Better Auth's collections and `counters`
+- [x] Relationships diagram
+- [x] Indexes, each tied to the query that needs it
+- [x] Rules for delete, archive, close account and what orders copy
+- [x] Seed data plan and how the schema changes after launch
 
 ### 0.6 API specification (`API.md`)
 
-- [ ] Every endpoint in PRD section 7, plus `/api/health` and the sign-in endpoints used
-- [ ] For each: access, parameters, request and response examples, validation, status and error codes
-- [ ] Pagination, sorting order, rate limit numbers and idempotency
-- [ ] Every PRD requirement maps to an endpoint, and every endpoint to a screen
+- [x] Every endpoint in PRD section 7, plus `/api/health` and the sign-in endpoints used
+- [x] For each: access, parameters, request and response examples, validation, status and error codes
+- [x] Pagination, sorting order, rate limit numbers and idempotency
+- [x] Every PRD requirement maps to an endpoint, and every endpoint to a screen
 
 ### 0.7 SEO (`SEO.md`) **(beyond PRD)**
 
-- [ ] Address structure and slug rules, including what happens when a product is renamed or archived
-- [ ] For each public page type (home, list, category, product, about): title, meta description, heading structure, canonical address, social preview
-- [ ] Product page: structured data for product, price in INR and availability, plus breadcrumbs. Rating only once a product has a published review
-- [ ] Filtered and searched list addresses: which are indexed and which point to the main list
-- [ ] `noindex` for cart, checkout, account, orders, sign-in and admin
-- [ ] Sitemap, `robots.txt`, 404 and redirect behaviour
-- [ ] Server-rendered content, internal links, image alt text and file names
-- [ ] Note that free hosting sleeping can hurt crawling
+- [x] Address structure and slug rules, including what happens when a product is renamed or archived
+- [x] For each public page type (home, list, category, product, about): title, meta description, heading structure, canonical address, social preview
+- [x] Product page: structured data for product, price in INR and availability, plus breadcrumbs. Rating only once a product has a published review
+- [x] Filtered and searched list addresses: which are indexed and which point to the main list
+- [x] `noindex` for cart, checkout, account, orders, sign-in and admin
+- [x] Sitemap, `robots.txt`, 404 and redirect behaviour
+- [x] Server-rendered content, internal links, image alt text and file names
+- [x] Note that free hosting sleeping can hurt crawling
 
 ### 0.8 Accessibility and performance (`QUALITY.md`)
 
-- [ ] WCAG 2.2 AA checklist: keyboard, focus, labels, contrast, screen reader messages, reduced motion
-- [ ] Performance budget: largest content under 2.5s, response to input under 200ms, layout shift under 0.1, page weight and font limits **(beyond PRD)**
-- [ ] API list and product requests under 500ms for most calls (PRD section 8)
-- [ ] Image sizing and caching rules
+- [x] WCAG 2.2 AA checklist: keyboard, focus, labels, contrast, screen reader messages, reduced motion
+- [x] Performance budget: largest content under 2.5s, response to input under 200ms, layout shift under 0.1, page weight and font limits **(beyond PRD)**
+- [x] API list and product requests under 500ms for most calls (PRD section 8)
+- [x] Image sizing and caching rules
 
 ### 0.9 Security, privacy and legal (`SECURITY.md`)
 
-- [ ] Access table: every endpoint against visitor, shopper, admin and disabled user
-- [ ] Threats and their defences, starting from "Things to take care of" below
-- [ ] Personal data: what is stored, why, how long, who sees it, what closing an account removes. Collect nothing about the child
-- [ ] Pages for privacy policy, terms, shipping and returns, and contact **(beyond PRD)**
-- [ ] Before real sales, check with a professional: toy safety certification such as BIS, data protection law, and e-commerce disclosure rules in India
+- [x] Access table: every endpoint against visitor, shopper, admin and disabled user
+- [x] Threats and their defences, starting from "Things to take care of" below
+- [x] Personal data: what is stored, why, how long, who sees it, what closing an account removes. Collect nothing about the child
+- [x] Pages for privacy policy, terms, shipping and returns, and contact **(beyond PRD)**
+- [x] Before real sales, check with a professional: toy safety certification such as BIS, data protection law, and e-commerce disclosure rules in India
 
 ### 0.10 Analytics, testing and operations (`TEST-PLAN.md`, `OPERATIONS.md`)
 
-- [ ] Events to measure: search, filter, product view, add to cart, checkout, order. No personal data in them **(beyond PRD)**
+- [x] Events to measure: search, filter, product view, add to cart, checkout, order. No personal data in them **(beyond PRD)**
 - [x] Choose the tools: Google Analytics, Microsoft Clarity and Sentry on free plans, each swappable; Render free plan (Q35 to Q37)
-- [ ] A test case for every PRD requirement and every item in the definition of done
-- [ ] Environments, environment variables, secrets, deploy, rollback, backups, logging, monitoring and who is told when something breaks
+- [x] A test case for every PRD requirement and every item in the definition of done
+- [x] Environments, environment variables, secrets, deploy, rollback, backups, logging, monitoring and who is told when something breaks
 
 ### 0.11 Design and architecture
 
@@ -201,8 +201,8 @@ Steps for each item are in `SETUP.md`; the settings are listed in `.env.example`
 ### Sign-off
 
 - [ ] Agree `RULES.md` and `ENGINEERING-REPORT.md`
-- [ ] Payment design in `DATA-MODEL.md` and `API.md`: `payments` and `webhookEvents` collections, currency on amounts, webhook route, `requires_action` response
-- [ ] Check every document against `PRD.md`, and update the PRD for each addition you keep
+- [x] Payment design in `DATA-MODEL.md` and `API.md`: `payments` and `webhookEvents` collections, currency on amounts, webhook route, `requires_action` response
+- [x] Check every document against `PRD.md`, and update the PRD for each addition you keep
 - [ ] Run `/plan-eng-review` and `/plan-design-review` on the documents and settle what they raise
 - [ ] You approve Phase 0
 
@@ -332,9 +332,9 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [ ] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
 - [ ] Duplicate email refused with a clear message
 - [ ] Log in and log out; wrong email or password returns one general error (AUTH-2)
-- [ ] Secure, HTTP-only, same-site cookies; confirm they work through the Next.js `/api` forward
+- [ ] Secure, HTTP-only, same-site cookies; sign-in lasts 7 days and renews with use; confirm they work through the Next.js `/api` forward
 - [ ] Rate limit on sign-in
-- [ ] Middleware: `requireSession`, `requireRole('admin')`; a disabled user is refused everywhere
+- [ ] Middleware: `requireSession`, `requireRole('admin')`; a disabled user is refused everywhere, and is told the account is disabled only after a correct password
 - [ ] Next.js rewrite of `/api/*` to `API_URL`
 - [ ] Web: sign up page, log in page, log out, session-aware header, redirect rules for shopper-only and admin-only pages
 
@@ -357,7 +357,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 ## Phase 3. Browse and find (PRD milestone 2)
 
-Requirements: CAT-1, CAT-2, CAT-3, CAT-4.
+Requirements: CAT-1 to CAT-6, HOME-1, SEO-1, INFO-1 (and PRIV-1 for the footer link).
 
 **Design check:** re-open the Phase 1 screens for home, list and product page; build the shared components (card, badges, pickers, pagination, skeletons) from the design system first.
 
@@ -375,14 +375,17 @@ Requirements: CAT-1, CAT-2, CAT-3, CAT-4.
 
 **Web**
 
-- [ ] Home page with age and players pickers that go to the product list with the right query
+- [ ] Home page with age and players pickers that go to the product list with the right query, then newest products and the how-it-works strip below them (HOME-1)
 - [ ] Product list page: grid, results count, loading skeleton, empty message, error with retry (CAT-1, CAT-2)
 - [ ] Out-of-stock label on cards (CAT-1)
 - [ ] Small-parts warning on cards and product page
 - [ ] Search box in the header, debounced, query held in the address
 - [ ] Filter panel for age, players, category and price; every filter held in the page address, shareable, back button works, "Clear all" (CAT-3)
 - [ ] Pagination keeps the filters
-- [ ] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt)
+- [ ] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt); "Only N left" at 5 or fewer in stock (CAT-6)
+- [ ] Category pages at `/category/:slug` with the same filters, from the `category` query (CAT-5)
+- [ ] Empty result after choosing an age and players: "We don't have a game for exactly this yet" and the closest games under two headings, never a blank page (`SCREENS.md`, Q43)
+- [ ] Privacy, terms, shipping and returns, and contact pages from `CONTENT.md`, linked from the footer together with "Cookie settings" (INFO-1, PRIV-1)
 - [ ] Everything in `SEO.md` for home, list, category and product pages: metadata, canonical, structured data, sitemap, `robots.txt`, `noindex` on private pages
 - [ ] About page
 
@@ -398,6 +401,7 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 
 **Cart**
 
+- [ ] `GET /cart/count` returns the item count for the header
 - [ ] `GET /cart` returns lines with current price, stock, availability and a `changed` flag when price or stock differs from `priceSeenMinor`
 - [ ] `PUT /cart/items/:productId` sets quantity (add and change); quantity 1 or more and never above stock; refuse archived products (409)
 - [ ] `DELETE /cart/items/:productId` and `DELETE /cart` (remove and clear)
@@ -417,8 +421,10 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 **Checkout and orders**
 
 - [ ] `PaymentProvider` port, registry and fake provider that can answer `completed`, `requires_action` or `failed`, so the delayed path is tested before any real gateway
+- [ ] `GET /payment-providers` lists the providers that support the country and currency; `GET /payments/:id` (owner only) reports a payment that is still confirming
 - [ ] Webhook route with raw body, signature check and duplicate-event protection
-- [ ] Payment panel registry in the web app
+- [ ] Payment panel registry in the web app, and the "payment confirming" screen that follows a pending payment until it completes or fails
+- [ ] A refund that fails is left as `refund_pending` and retried by the daily job (`OPERATIONS.md` §6)
 - [ ] `POST /orders` accepts the address id, the idempotency key and the fake payment choice; ignores any price sent by the browser
 - [ ] Failure path: payment failure creates no order, no stock change, cart kept (CHK-1)
 - [ ] `completeCheckout` in one transaction, safe to run twice: reduce stock only where `stock >= quantity`, copy product names, prices and address into the order, compute the total on the server, remove bought items from the cart, refund and return 409 if stock ran out (CHK-2)
@@ -437,7 +443,7 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 
 ## Phase 5. Manage (PRD milestone 4)
 
-Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
+Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Design check:** re-open every admin screen and the account page.
 
@@ -456,6 +462,7 @@ Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
 - [ ] `DELETE /admin/products/:id`: remove if it was never ordered, otherwise archive; the response says which happened (ADM-2)
 - [ ] `POST /admin/products/:id/restore` unarchives (ADM-2)
 - [ ] Archived products show in admin with an Archived label and a restore action
+- [ ] Admin products list: search by name or SKU, filters for category and archived (ADM-6)
 - [ ] Tests: create appears in list, filter works with the new product, delete vs archive, restore
 
 **Categories (ADM-3)**
@@ -492,7 +499,7 @@ Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
 **Account (ACC-1)**
 
 - [ ] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
-- [ ] Close account: confirm with password, apply the decision from Phase 0, remove the person's reviews and update ratings, sign out; orders are kept
+- [ ] `POST /account/close`: confirm with password, apply the decision from Phase 0, remove the person's reviews and update ratings, sign out; orders are kept; the last admin is refused
 - [ ] Web account page with the three actions
 - [ ] Tests: closed account cannot log in, its orders still load for the admin
 
@@ -526,7 +533,8 @@ Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
 - [ ] Backups: a scheduled database export (the free Atlas tier has none) or a paid tier, and one restore tried
 - [ ] Sentry connected to web and API; one daily health check, no frequent uptime pings (`OPERATIONS.md` §4, §6)
 - [ ] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7)
-- [ ] Upgrade Next.js after the 15 December 2026 security release
+- [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch
+- [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
 - [ ] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
 
 **Tests**
@@ -538,6 +546,7 @@ Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
 - [ ] Run every Definition of done check from the PRD (section 11) against the live site, ticking each one:
   - [ ] Every requirement in PRD section 3 passes its acceptance check
   - [ ] Age 8+ and 2 to 4 players shows only matching products
+  - [ ] A choice of age and players with no match shows the closest games, not a blank page
   - [ ] Small-parts products show the warning (card, product page, cart)
   - [ ] Two buyers for the last item produce exactly one order
   - [ ] A shopper is refused on every admin endpoint
@@ -636,7 +645,8 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 | --- | --- |
 | AUTH-1, AUTH-2 | Phase 2.5 |
 | ACC-1 | Phase 5, Account |
-| CAT-1 to CAT-4 | Phase 3 |
+| CAT-1 to CAT-6 | Phase 3 (CAT-5 category pages, CAT-6 "Only N left") |
+| HOME-1, SEO-1, INFO-1 | Phase 3 |
 | CART-1 | Phase 4, Cart |
 | ADDR-1 | Phase 4, Addresses |
 | CHK-1, CHK-2 | Phase 4, Checkout and orders |
@@ -645,8 +655,11 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 | ADM-3 | Phase 5, Categories |
 | ADM-4 | Phase 5, Orders |
 | ADM-5 | Phase 5, Customers |
+| ADM-6 | Phase 5, Products (and the filters on Orders and Customers) |
+| ACC-2 | Phase 5, Account |
 | REV-1 to REV-3 | Phase 5, Reviews |
-| PRIV-1 | Phase 6, Security and operations |
+| PRIV-1 | Phase 3 (footer link), Phase 6, Security and operations |
+| OPS-1 | Phase 2.1 (CI, hooks), Phase 6 (release tag, health check, Sentry, analytics, performance budget) |
 | Section 5 screens | Phase 1 (design), then built in Phases 3 to 5 |
 | Section 6 data model | Phase 2.4 |
 | Section 7 API | Phases 2 to 5, one block per area |

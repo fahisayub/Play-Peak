@@ -1,6 +1,6 @@
 # Play Peak PRD
 
-The single reference for building version 1. Where another tab differs, this one wins.
+The single reference for building version 1. Where another document differs, this one wins.
 
 ## 1. Overview
 
@@ -185,19 +185,19 @@ The browser calls Next.js, which forwards `/api` to Express. Express alone reads
 | Tests | Vitest, Supertest, Playwright |
 | Hosting | Render, two web services, free plan |
 
-The folder layout, environment settings and Render settings are in the Build plan tab. Development standards are in `RULES.md`, and the code structure is in `ARCHITECTURE.md`.
+The folder layout, environment settings and Render settings are in `Build plan.md`. Development standards are in `RULES.md`, and the code structure is in `ARCHITECTURE.md`.
 
 ## 10. Milestones
 
 | Milestone | Covers | Done when |
 | --- | --- | --- |
-| 1. Foundation | Monorepo, database, AUTH, seed, first deploy | Login works through `/api` on Render |
-| 2. Browse and find | CAT-1 to CAT-4 | Filters give correct results on seed data |
+| 1. Foundation | Monorepo, database, AUTH, seed, first deploy, CI and hooks (OPS-1) | Login works through `/api` on Render |
+| 2. Browse and find | CAT-1 to CAT-6, HOME-1, SEO-1, INFO-1 | Filters give correct results on seed data |
 | 3. Buy | CART, ADDR, CHK, ORD | An order reduces stock and appears in history |
-| 4. Manage | ADM-1 to ADM-5, ACC-1, REV-1 to REV-3 | Every admin and account action works |
-| 5. Ship | Quality, tests, deployment | All checks below pass on the live site |
+| 4. Manage | ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3 | Every admin and account action works |
+| 5. Ship | PRIV-1, OPS-1, quality, tests, deployment | All checks below pass on the live site |
 
-The seed data is the 33 products in the Product spec tab, four categories and one admin.
+The seed data is the 33 products in `product-spec.md`, four categories and one admin.
 
 ## 11. Definition of done
 

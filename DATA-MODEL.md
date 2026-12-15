@@ -231,7 +231,7 @@ Add an index only with the query it serves. Check new queries with `explain` and
 - Products that were ordered are archived, others deleted with their image. Categories are deleted only when empty.
 - Closing an account anonymises the user and removes cart, addresses and reviews. Orders and payments keep their copies; `SECURITY.md` must say for how long.
 - Schema changes after launch use numbered scripts in `scripts/migrations/`, recorded in a `migrations` collection.
-- The free Atlas tier cannot enable backups, has 512 MB of storage and about 100 operations a second ([limits, mirrored docs](https://github.com/Personabo-Technologies/MongoDB-Atlas-Docs/blob/master/reference_free-shared-limitations.md), [pricing](https://www.mongodb.com/pricing)). Confirm the current figures when creating the cluster.
+- The free Atlas tier cannot enable backups, has 512 MB of storage and about 100 operations a second ([free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), checked 2026-12-15: backups are only a private preview, 100 operations a second, and a cluster with no connections for 30 days is paused; the daily backup job keeps it active). Confirm the current figures when creating the cluster.
 
 ## 8. Reviews
 
