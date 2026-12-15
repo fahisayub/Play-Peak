@@ -42,11 +42,11 @@ play-peak/
   apps/
     web/                 Next.js
       src/app/(store)/   list, product, cart, checkout, orders, account
-      src/app/admin/     products, categories, orders, customers
+      src/app/admin/     products, categories, orders, customers, reviews
     api/                 Express
       src/modules/
         products/        routes, controller, service, model
-        categories/  cart/  addresses/  orders/  users/  uploads/
+        categories/  cart/  addresses/  orders/  users/  uploads/  reviews/
       src/auth/          Better Auth setup
       src/middleware/    session, role, validation, errors
       src/config/        env, database, storage
@@ -95,7 +95,7 @@ Nothing is built until this phase is signed off. Its output is a set of document
 
 Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
-- [ ] **Product data is missing.** PRD section 10 says the seed is "the 32 products in the Product spec tab", but that tab is not in this folder. Create `product-spec.md` (or a CSV) with, for each of the 32 products: name, category, minAge, min/max players, min/max play time, price in rupees, stock, small parts yes/no, short description, image file. Spread them so every age stage, every category, small-parts and out-of-stock cases all have examples. This is the input for the seed, the tests and the design mock-ups.
+- [x] **Product list.** `product-spec.md` and `seed/products.json` hold 32 real products with their makers' pictures (2026-12-14). Stock is sample data; fields marked estimated need checking against the packaging.
 - [x] Decide the **age picker** wording. The PRD says the filter value is the child's age and products at or below it match, closest first. Recommended: the picker offers the four stages (Base Camp 3+, Trail 5+, Ridge 8+, Summit 12+) and sends 3, 5, 8 or 12 as the age. Confirm this is what you want, or whether parents type an exact age.
 - [x] Decide the **players picker** options. Recommended: 1, 2, 3 to 4, 5 or more, each mapped to a `playersMin` and `playersMax` range.
 - [x] Decide **price filter units**. Recommended: the UI uses rupees, the API takes paise, and the conversion happens in one shared helper.
@@ -149,7 +149,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 - [ ] Address structure and slug rules, including what happens when a product is renamed or archived
 - [ ] For each public page type (home, list, category, product, about): title, meta description, heading structure, canonical address, social preview
-- [ ] Product page: structured data for product, price in INR and availability, plus breadcrumbs. No ratings or reviews, since version 1 has none
+- [ ] Product page: structured data for product, price in INR and availability, plus breadcrumbs. Rating only once a product has a published review
 - [ ] Filtered and searched list addresses: which are indexed and which point to the main list
 - [ ] `noindex` for cart, checkout, account, orders, sign-in and admin
 - [ ] Sitemap, `robots.txt`, 404 and redirect behaviour
@@ -194,7 +194,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [ ] Node.js LTS and Bun installed locally
 - [ ] Domain name decided, or accept the free `onrender.com` addresses for version 1
 - [ ] Brand assets: logo or wordmark, and the tagline "Every age has a new peak"
-- [ ] Product photography or illustrations for the 32 products (placeholder images are fine to start, real ones needed before launch)
+- [ ] Before real sales: permission for the makers' pictures, or our own photos
 
 ### Sign-off
 
@@ -227,7 +227,8 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [ ] Header with search, cart count and account menu; mobile menu; footer
 - [ ] Age stage badge (Base Camp, Trail, Ridge, Summit) and the age picker
 - [ ] Players picker
-- [ ] Product card: image, name, price, stage badge, players, play time, out-of-stock label, small-parts warning
+- [ ] Product card: image, name, price, rating, stage badge, players, play time, out-of-stock label, small-parts warning
+- [ ] Star rating (shown and chosen) and review row
 - [ ] Small-parts warning: one wording, "Not for children under 3", one visual treatment reused on card, product page and cart
 - [ ] Filter panel (sidebar on desktop, sheet on phone) with active filter chips and "Clear all"
 - [ ] Pagination
@@ -241,7 +242,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 
 - [ ] Home: tagline, age and players pickers as the main action, featured or newest products, how-it-works strip
 - [ ] Product list: results count, filters, grid, pagination, empty result message
-- [ ] Product page: image, name, price, stage and age, players, play time, stock, small-parts warning, add to cart, login prompt for visitors
+- [ ] Product page: image, name, price, stage and age, players, play time, stock, small-parts warning, add to cart, login prompt for visitors, reviews
 - [ ] About page
 - [ ] Sign up and log in (one general error for wrong details, duplicate email message on sign up)
 
@@ -254,6 +255,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [ ] Order history list and order detail (prices paid, copied address, status timeline, cancel button only while Placed)
 - [ ] Addresses: list, add and edit form (name, phone, line, city, state, 6-digit PIN), delete confirm
 - [ ] Account: edit name, change password, close account with a strong confirm
+- [ ] Write, edit and delete a review, with its waiting, published and not published states
 
 **1.5 Admin screens**
 
@@ -263,6 +265,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [ ] Categories: list with inline add, rename, delete (and the "in use" refusal message)
 - [ ] Orders list (filter by status) and order detail with a single "move to next status" action
 - [ ] Customers list with disable or enable and a confirm dialog
+- [ ] Reviews queue with publish and reject
 
 **1.6 Design review and hand-off**
 
@@ -315,9 +318,9 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [ ] A repository (interface and Mongo version) per module, and `runInTransaction`
 - [ ] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in, logging and error reporting
 - [ ] Mongoose models for `payments`, `webhookEvents`,
-  categories, products, carts, addresses, orders and a `counters` collection, matching PRD section 6
-- [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, minAge in 3/5/8/12, min not above max for players and play time, 6-digit PIN
-- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived); text or name index for search; unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`
+  categories, products, carts, addresses, orders, reviews and a `counters` collection, matching PRD section 6
+- [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, boxAge 1 to 12 with minAge derived as 3/5/8/12, 1 to 6 images, min not above max for players and play time, 6-digit PIN
+- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived); text or name index for search; unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
 - [ ] Order number counter helper
 - [ ] Timestamp plugin, shared date formatter with time zone, migration runner
 
@@ -335,7 +338,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.6 Seed**
 
-- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 32 products from the product spec, images already uploaded
+- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 32 products from `seed/products.json`, uploading the files in `seed/images/`; no reviews
 - [ ] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
 - [ ] Add a small set of test users and orders for local use only
 
@@ -432,7 +435,7 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 
 ## Phase 5. Manage (PRD milestone 4)
 
-Requirements: ADM-1 to ADM-5, ACC-1.
+Requirements: ADM-1 to ADM-5, ACC-1, REV-1 to REV-3.
 
 **Design check:** re-open every admin screen and the account page.
 
@@ -474,19 +477,29 @@ Requirements: ADM-1 to ADM-5, ACC-1.
 - [ ] Web customers screen with confirm dialogs
 - [ ] Tests: disabled user cannot log in or use an existing session, self-disable refused
 
+**Reviews (REV-1 to REV-3)**
+
+- [ ] `reviews` module: model, repository and service; delivered-purchase check through `orders`
+- [ ] `GET /products/:slug/reviews`; `GET`, `PUT`, `DELETE /reviews/mine/:productId`, rate limited
+- [ ] `GET /admin/reviews`, `PATCH /admin/reviews/:id` with the version check
+- [ ] Rating totals on the product changed in the same transaction as the review's status
+- [ ] Web: reviews and your-review form on the product page, rating on cards, "Write a review" on delivered orders, admin queue
+- [ ] Rating structured data only when there is a published review (`SEO.md`)
+- [ ] Tests: not delivered refused, one per product, edit and delete update totals, publish twice counts once, edited version refused
+
 **Account (ACC-1)**
 
 - [ ] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
-- [ ] Close account: confirm with password, apply the decision from Phase 0, sign out; orders are kept
+- [ ] Close account: confirm with password, apply the decision from Phase 0, remove the person's reviews and update ratings, sign out; orders are kept
 - [ ] Web account page with the three actions
 - [ ] Tests: closed account cannot log in, its orders still load for the admin
 
 **Access control sweep**
 
 - [ ] A test that walks every `/admin` endpoint and confirms a signed-out user gets 401 and a shopper gets 403
-- [ ] A test that confirms a shopper cannot read or change another shopper's cart, addresses or orders
+- [ ] A test that confirms a shopper cannot read or change another shopper's cart, addresses, orders or reviews
 
-**Done when (PRD):** every admin and account action works; a new admin product appears on the store; a shopper is refused on every admin endpoint.
+**Done when (PRD):** every admin and account action works; a new admin product appears on the store; a shopper is refused on every admin endpoint; only approved reviews of delivered purchases appear.
 
 ---
 
@@ -519,6 +532,7 @@ Requirements: ADM-1 to ADM-5, ACC-1.
 - [ ] Playwright test: sign up, filter by age and players, add to cart, add an address, pay, check stock dropped and the order is in history
 - [ ] Playwright test: admin adds a product with an image and it appears on the store
 - [ ] Playwright test: payment failure keeps the cart
+- [ ] Playwright test: order delivered, shopper reviews, admin publishes, the review and rating appear
 - [ ] Run every Definition of done check from the PRD (section 11) against the live site, ticking each one:
   - [ ] Every requirement in PRD section 3 passes its acceptance check
   - [ ] Age 8+ and 2 to 4 players shows only matching products
@@ -629,6 +643,7 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 | ADM-3 | Phase 5, Categories |
 | ADM-4 | Phase 5, Orders |
 | ADM-5 | Phase 5, Customers |
+| REV-1 to REV-3 | Phase 5, Reviews |
 | PRIV-1 | Phase 6, Security and operations |
 | Section 5 screens | Phase 1 (design), then built in Phases 3 to 5 |
 | Section 6 data model | Phase 2.4 |
@@ -640,4 +655,4 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 
 ## Out of scope for version 1
 
-Real payments, password reset by email, email notifications, reviews, wishlists, coupons, returns, courier tracking and recommendations (PRD section 1). If a task above starts to need one of these, stop and add it to a version 2 list instead.
+Real payments, password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations (PRD section 1). If a task above starts to need one of these, stop and add it to a version 2 list instead.

@@ -68,6 +68,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - Send errors only: no session replay or tracing, and no request bodies, cookies, headers, emails or visitor addresses.
 - Watch: errors, failed payments, `refund_pending` payments, rate limit hits, database size and failed backups.
 - Name the person who receives alerts.
+- Name the person who checks reviews, and aim to decide each within 2 days.
 - A payment stuck in `refund_pending` is retried by a script in the daily job.
 
 ## 7. Analytics (Q35)
@@ -79,7 +80,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 **Plug and play:** `NEXT_PUBLIC_ANALYTICS_PROVIDERS` lists what is on, for example `ga4,clarity`. To add a tool, write one adapter and register it. To remove one, delete its folder, its registry line and its settings.
 
 **Privacy rules**
-- No user id, name, email, phone, address, order number or search text is sent.
+- No user id, name, email, phone, address, order number, search text or review words are sent. Clarity's strict masking covers the review form and published reviews.
 - The age filter is sent only as an age stage, such as Trail. `age` and `q` are removed from page addresses before Google Analytics gets them.
 - Clarity runs only on home, list, category, product, cart and information pages, with strict masking. Never on sign-in, checkout, account, order or admin pages.
 - Neither runs on admin pages. Record ids are removed from account and order addresses before Google Analytics gets them.

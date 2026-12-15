@@ -23,7 +23,7 @@ Tests never use production data or a real payment provider. Each test creates wh
 | --- | --- | --- |
 | AUTH-1 | Sign up works; duplicate email refused; short password refused; a sent role is ignored | E2E |
 | AUTH-2 | Log in and out; wrong email and wrong password give the same message; signed-out requests get 401 | E2E |
-| ACC-1 | Edit name; change password; close account removes details and keeps orders; last admin refused | Integration |
+| ACC-1 | Edit name; change password; close account removes details and reviews, updates ratings and keeps orders; last admin refused | Integration |
 | ACC-2 | Other sessions end after a password change | Integration |
 | CAT-1 | 12 a page; no repeats or gaps across pages; archived hidden; out of stock labelled | Integration |
 | CAT-2 | Partial and mixed-case search; special characters; empty result message | Integration |
@@ -38,7 +38,7 @@ Tests never use production data or a real payment provider. Each test creates wh
 | CHK-2 | Stock drops, cart empties; same key twice gives one order; price change blocks | E2E |
 | ORD-1 | Own orders only; prices stay as paid after a product edit; history times shown | E2E |
 | ORD-2 | Cancel while Placed restores stock once; twice and after Packed refused | Integration |
-| ADM-1 | Create with image; appears on store within 60 seconds; stale save refused | E2E |
+| ADM-1 | Create with images; appears on store within 60 seconds; stale save refused; box ages 4, 6 and 10 give stages 5, 8 and 12 | Unit, E2E |
 | ADM-2 | Never-ordered deleted with its image; ordered archived; restore | Integration |
 | ADM-3 | Duplicate name refused; delete refused while used, including by archived products | Integration |
 | ADM-4 | Each next step works; skips and reversals refused | Integration |
@@ -48,12 +48,15 @@ Tests never use production data or a real payment provider. Each test creates wh
 | INFO-1 | Four pages reachable from the footer | E2E |
 | PRIV-1 | No analytics request before Accept or after Decline; shop works either way; choice remembered and changeable | E2E |
 | OPS-1 | CI blocks a failing change; events, page addresses and error reports carry no personal data; no analytics before accept; Clarity absent from private pages; each tool switches off by setting | CI, Integration, E2E |
+| REV-1 | Only published reviews show; average and count match them; none shows "No reviews yet" and no rating markup | Integration, E2E |
+| REV-2 | Refused before delivery and for another person's order; one per product; edit returns it to waiting and lowers the totals; delete; script text shown as plain text | Integration, E2E |
+| REV-3 | Publish, reject and take down; a shopper is refused; publishing an edited version is refused | Integration |
 
 ## 3. Cases that cut across
 
 | Area | Cases |
 | --- | --- |
-| Concurrency | Two buyers, one item: one order, the other refused or refunded. Webhook and request completing together: one order |
+| Concurrency | Two buyers, one item: one order, the other refused or refunded. Webhook and request completing together: one order. Publishing one review twice counts it once |
 | Delayed payment | Success later; duplicate event; events out of order; bad signature; crash before commit then retry; stock gone gives a refund; refund failure stays `refund_pending` |
 | Access | Every row of `SECURITY.md` §1; direct calls to the API with forged headers |
 | Dates | Orders just before and after midnight in India; server in another zone shows the same text |

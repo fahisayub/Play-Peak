@@ -132,7 +132,7 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | --- | --- |
 | Button | `primary` (yellow, one per view), `secondary` (card), `ghost`, `destructive`. Primary and secondary have a 5px bottom edge that grows on hover and compresses when pressed |
 | Stage badge | Filled with the stage colour, always name plus age: "Base Camp 3+", "Trail 5+", "Ridge 8+", "Summit 12+" |
-| Product card | Square image shown whole (`object-contain`), name, price, then the fit block. The whole card links to the product |
+| Product card | Square image shown whole (`object-contain`), name, price, rating once there is one, then the fit block. The whole card links to the product |
 | Fit block | Stage badge, then labelled Players and Play time columns. Labels are visible words, not icons alone and not dot-separated strings |
 | Small-parts warning | Exact text "Not for children under 3". Pink-tint surface, ink text, coral border, warning icon. Same component on card, product page and cart |
 | Age picker | Four tiles rising in height, left to right, like a peak |
@@ -141,6 +141,8 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | Out of stock | "Out of stock" label on a disabled surface; add to cart disabled |
 | Forms | Visible label above each field, error text below in red, never placeholder as label |
 | Feedback | Toast for success, inline message for errors that need action, confirm dialog for destructive actions |
+| Rating | Five stars in ink, filled or outline, always with the number and count in words, such as "4.5 out of 5, 12 reviews" (short form on cards: "4.5 (12)") |
+| Review | Stars, title, text, then first name and date. Plain rows with a divider; no avatars, no cards inside cards |
 | Consent banner | Small bar at the bottom, not a dialog; Accept and Decline share one button style and size |
 
 ### States

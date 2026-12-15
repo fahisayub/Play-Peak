@@ -15,6 +15,7 @@
 - [ ] One `<h1>`, headings in order, landmarks for header, main and footer
 - [ ] Buttons for actions, links for places
 - [ ] Age tiles and player pills behave as radio groups
+- [ ] Choosing a star rating is a radio group; shown ratings are read as words
 - [ ] Icon-only buttons have a spoken name; the cart count is read with its meaning
 - [ ] Alt text on images; decorative texture is hidden from screen readers
 - [ ] Admin tables have real headers, also when shown as cards

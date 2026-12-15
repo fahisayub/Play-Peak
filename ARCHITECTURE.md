@@ -94,7 +94,7 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 | 401 | `UNAUTHENTICATED` |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` |
 | 404 | `NOT_FOUND` (also used for someone else's data) |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED` |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL` |
 
@@ -126,6 +126,8 @@ The response of `POST /orders` is `{ status: 'completed', order }` or `{ status:
 Stock is not reserved while a shopper pays; the refund covers the rare clash. If reservation is needed later, it is added to these two functions.
 
 **Cancel:** in one transaction, change status with a filter `status: 'Placed'`. Restore stock only if that update matched.
+
+**Reviews:** the `reviews` module asks `orders` whether a delivered order exists and asks `products` to change the rating totals, both through their `index.ts`. Change the review's status with a filter on its current status and version, and change the totals in the same transaction only if that matched.
 
 **Order status:** the allowed next status comes from one map in `shared`.
 

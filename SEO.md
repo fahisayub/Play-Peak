@@ -31,7 +31,7 @@ One `<h1>` per page. Aim for titles up to 60 characters and descriptions up to 1
 | Home | Play Peak: toys and board games by age | Find toys and games by your child's age and number of players. | Who's playing? |
 | List | All toys and board games \| Play Peak | Fixed sentence | All games and toys |
 | Category | {Category} for every age \| Play Peak | Category description | {Category} |
-| Product | {Name}, ages {minAge}+ \| Play Peak | {Ages, players, play time}. Then the start of the description | {Name} |
+| Product | {Name}, ages {boxAge}+ \| Play Peak | {Ages, players, play time}. Then the start of the description | {Name} |
 | About, information | {Page} \| Play Peak | One written sentence each | {Page} |
 
 Every public page has a canonical link to itself and Open Graph tags (title, description, address, image). Products use their photo; other pages use one 1200×630 brand image. Page 2 and later add "page N" to the title and point the canonical at themselves.
@@ -76,7 +76,8 @@ JSON-LD in the server's HTML, on product pages:
 ```
 
 - The values must match what the page shows.
-- **No ratings or reviews**: version 1 has none.
+- **Rating:** add `aggregateRating` (average and count) only when the product has a published review, matching what the page shows. Never invent one.
+- The first 10 published reviews are in the server's HTML.
 - No shipping or return details until real policies exist.
 - Text from the database is escaped (`<` as `<`) so a product name cannot break out of the script tag.
 - Also: `BreadcrumbList` (Home, category, product) on product and category pages; `Organization` and `WebSite` on home.

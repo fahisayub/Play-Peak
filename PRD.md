@@ -14,19 +14,19 @@ Play Peak is an online toy and board game store where parents shop by a child's 
 - An admin can run the whole catalogue without a developer.
 - Age, players, play time and small-parts safety are visible before buying.
 
-**Not in version 1:** real payments, password reset by email, email notifications, reviews, wishlists, coupons, returns, courier tracking and recommendations.
+**Not in version 1:** real payments, password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations.
 
 ## 2. Users and journeys
 
 | Role | Can do | Cannot do |
 | --- | --- | --- |
 | Visitor | Browse, search, filter, view products, sign up | Use a cart or order |
-| Shopper | All visitor actions, plus cart, addresses, orders and own account | See others' data or admin screens |
-| Admin | Manage products, categories, order status and customers | Disable their own account |
+| Shopper | All visitor actions, plus cart, addresses, orders, own account and reviews of delivered products | See others' data or admin screens |
+| Admin | Manage products, categories, order status, customers and reviews | Disable their own account |
 
-**Shopper journey:** choose age and players, open a product, add to cart, enter an address, pay (simulated), see the order in history.
+**Shopper journey:** choose age and players, open a product, add to cart, enter an address, pay (simulated), see the order in history, and review the product once delivered.
 
-**Admin journey:** log in, add a product with an image, set stock, see it on the store, move incoming orders through to Delivered.
+**Admin journey:** log in, add a product with an image, set stock, see it on the store, move incoming orders through to Delivered, approve new reviews.
 
 ## 3. Functional requirements
 
@@ -66,6 +66,9 @@ Every requirement is needed for version 1. All changes are saved in the database
 | ACC-2 | Password change protects the account | Other sessions are signed out |
 | OPS-1 | Delivery and monitoring | CI and Git hooks, release tag, uptime check, error monitoring, analytics events without personal data, page performance budget |
 | PRIV-1 | Consent for analytics | A small banner offers Accept and Decline; no analytics loads until Accept; the shop works fully either way; the choice can be changed from the footer |
+| REV-1 | Read reviews | A product page shows the average rating, the number of reviews and the published reviews, or "No reviews yet"; cards show the rating once there is one |
+| REV-2 | Write a review | Only a shopper with a delivered order for the product can give 1 to 5 stars with optional words, then change or delete it; one per product |
+| REV-3 | Check reviews | A review shows only after an admin publishes it; an admin can reject or take one down but never change its words |
 
 Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 44px touch targets.
 
@@ -94,6 +97,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Dates:** stored in UTC and shown in India time. Every record keeps when it was created and last updated.
 - **Payment:** a payment is recorded first, and the order is created only once payment succeeds, whether that is immediate or confirmed later by the provider.
 - **Cart changes:** if price or stock has changed, show it and require a review before ordering.
+- **Reviews:** shown with the writer's first name. Never rejected for a low rating, and never made up or copied, including in sample data.
 - **Order status:** Placed, Packed, Shipped, Delivered. Cancelled is reachable only from Placed.
 - **History:** orders copy product names, prices and address, and are never deleted.
 
@@ -103,7 +107,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 | --- | --- |
 | Public | Home with age and player pickers, product list, category pages, product page, about, privacy, terms, shipping and returns, contact, sign up, log in |
 | Shopper | Cart, checkout, payment confirming, order confirmation, order history, order detail, addresses, account |
-| Admin | Products list and form, categories, orders list and detail, customers |
+| Admin | Products list and form, categories, orders list and detail, customers, reviews |
 
 Every data screen has loading, empty and error states, and works at phone width.
 
@@ -113,11 +117,12 @@ Every data screen has loading, empty and error states, and works at phone width.
 | --- | --- | --- |
 | users | name, email, role, disabled | Unique email; managed by Better Auth, which also stores sessions and password hashes |
 | categories | name, slug | Unique name |
-| products | name, slug, brand, sku, gtin (optional), countryOfOrigin, description, categoryId, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, priceMinor, currency, stock, imageKey, hasSmallParts, archived, version, updatedBy | Unique slug and sku; price above 0; stock 0 or more; minimums never exceed maximums |
+| products | name, slug, brand, sku, gtin (optional), countryOfOrigin, description, categoryId, boxAge, minAge, minPlayers, maxPlayers, playTimeMin, playTimeMax, priceMinor, currency, stock, images (up to 6), hasSmallParts, ratingCount, ratingSum, archived, version, updatedBy | Unique slug and sku; price above 0; stock 0 or more; minimums never exceed maximums |
 | carts | userId, items (productId, quantity, priceSeenMinor) | One cart per user; quantity 1 or more |
 | addresses | userId, name, phone, line, city, state, pin, country | 6-digit PIN |
-| orders | orderNumber, userId, items (productId, name, priceMinor, quantity), totalMinor, currency, address, status, statusHistory, paymentId, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user; one order per payment |
+| orders | orderNumber, userId, items (productId, sku, name, priceMinor, quantity), totalMinor, currency, address, status, statusHistory, paymentId, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user; one order per payment |
 | payments | userId, provider, providerRef, amountMinor, currency, status (pending, completed, failed, refund_pending, refunded), items, address, idempotencyKey, timestamps | Unique idempotency key per user |
+| reviews | productId, userId, orderId, rating, title, body, authorName, status, version, moderatedBy, moderatedAt | One per user per product; only for a delivered order |
 | webhookEvents | provider, eventId, paymentId, processedAt | Unique provider and eventId |
 
 Every collection also has createdAt and updatedAt. Field types, limits and indexes are in `DATA-MODEL.md`.
@@ -129,6 +134,8 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Access | Endpoint | Purpose |
 | --- | --- | --- |
 | Public | `GET /products`, `GET /products/:slug`, `GET /categories` | Browse; query: q, age, playersMin, playersMax, category, priceMin, priceMax, page |
+| Public | `GET /products/:slug/reviews` | Published reviews |
+| Shopper | `GET`, `PUT`, `DELETE /reviews/mine/:productId` | Own review of a product |
 | Shopper | `GET /cart`, `DELETE /cart` | View or clear |
 | Shopper | `GET /cart/count` | Item count for the header |
 | Shopper | `GET /payment-providers` | Payment options available |
@@ -144,6 +151,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Admin | `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id` | Manage categories |
 | Admin | `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` | Manage orders |
 | Admin | `GET /admin/customers`, `PATCH /admin/customers/:id` | List, disable, enable |
+| Admin | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Publish or reject reviews |
 | Admin | `POST /admin/uploads` | Short-lived image upload URL |
 
 Full requests, responses and limits are in `API.md`. `GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.
@@ -186,7 +194,7 @@ The folder layout, environment settings and Render settings are in the Build pla
 | 1. Foundation | Monorepo, database, AUTH, seed, first deploy | Login works through `/api` on Render |
 | 2. Browse and find | CAT-1 to CAT-4 | Filters give correct results on seed data |
 | 3. Buy | CART, ADDR, CHK, ORD | An order reduces stock and appears in history |
-| 4. Manage | ADM-1 to ADM-5, ACC-1 | Every admin and account action works |
+| 4. Manage | ADM-1 to ADM-5, ACC-1, REV-1 to REV-3 | Every admin and account action works |
 | 5. Ship | Quality, tests, deployment | All checks below pass on the live site |
 
 The seed data is the 32 products in the Product spec tab, four categories and one admin.

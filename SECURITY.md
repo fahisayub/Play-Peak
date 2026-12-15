@@ -9,6 +9,8 @@ The API enforces this on every request. "Own" means filtered by the signed-in us
 | Endpoints | Visitor | Shopper | Admin | Disabled user |
 | --- | --- | --- | --- | --- |
 | Catalogue, health | Yes | Yes | Yes | As a visitor |
+| Published reviews | Yes | Yes | Yes | As a visitor |
+| Write, edit, delete a review | 401 | Own, delivered purchases | Own, delivered purchases | 401 |
 | Sign up, log in | Yes | | | Refused at log in |
 | Cart, addresses, checkout | 401 | Own | Own | 401 |
 | Orders, payments | 401 | Own | Own | 401 |
@@ -36,6 +38,9 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Fake payment confirmation | Signature over the raw body; duplicate events ignored |
 | Free goods through the fake provider | The fake provider and `delayed` are switched off once a real provider is live |
 | Overselling, double orders | Conditional stock update, unique keys, transaction |
+| Fake or paid reviews | Delivered purchases only, one per product, checked by an admin |
+| Publishing words the admin never saw | Version check when publishing |
+| Personal details or abuse in a review | The form warns; plain text only; nothing shows before an admin publishes it |
 | Leaked secrets | Secrets only in host settings; never in Git or browser code; rotate on any exposure |
 | Vulnerable packages | Lockfile, dependency audit in CI, updates reviewed |
 | Heavy requests | Size and page limits, query time limit, rate limits |
@@ -63,6 +68,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Addresses (name, phone, address) | Delivery | Owner | Removed |
 | Cart | Shopping | Owner | Removed |
 | Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |
+| Reviews (stars, words, first name) | Help other parents choose | Everyone once published; writer and admins before | Removed |
 | Logs (request id, user id, address of the visitor) | Running the service | Operators | Expire with the host |
 | Page visits, clicks and recordings (Google Analytics, Microsoft Clarity) | Improving the shop | Operators, Google, Microsoft | Not linked to accounts; kept by the tool |
 | Error reports (Sentry) | Fixing faults | Operators, Sentry | Expire with the tool's plan |
@@ -89,6 +95,7 @@ Name one responsible person before launch.
 Version 1 takes no real money. These come from secondary sources or general knowledge and must be confirmed.
 
 - [ ] **Toy safety:** the Toys (Quality Control) Order requires BIS certification and the ISI mark for covered toys, and sources say it applies to online sellers ([India Briefing](https://www.india-briefing.com/news/bis-toy-certification-india-manufacturers-importers-guide-44957.html/)). Stock only certified toys.
+- [ ] **Online reviews:** [IS 19000:2022](https://pib.gov.in/PressReleasePage.aspx?PRID=1882828) covers how reviews are collected, checked and published. It began as voluntary; a [2026 BIS scheme document](https://www.bis.gov.in/wp-content/uploads/2026/02/scheme-online-review-Feb-26.pdf) reads as if publishers must follow it. Not confirmed either way, and I have not read the standard itself.
 - [ ] **Data protection:** the DPDP Rules 2025 take full effect around May 2027 ([summary](https://www.sansalegal.com/post/how-to-comply-with-the-dpdp-act-2023-before-the-may-2027-enforcement-deadline)): notice and consent, breach notification, data requests. Under-18s need verifiable parental consent, so limit accounts to adults and collect nothing from children.
 - [ ] **E-commerce rules** (not verified here): seller details, grievance officer, country of origin, return and refund terms.
 - [ ] **Packaged goods labelling** (not verified here): maximum retail price, maker or importer.
@@ -100,7 +107,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 | Page | Must say |
 | --- | --- |
 | Privacy | The table in §4, purposes, retention, rights, contact; name Google, Microsoft and Sentry and say how to decline |
-| Terms | Accounts for adults (18+), prices, orders, cancellation |
+| Terms | Accounts for adults (18+), prices, orders, cancellation, review rules |
 | Shipping and returns | What is offered; say plainly that version 1 ships nothing |
 | Contact | Email or form, grievance contact, response time |
 
@@ -109,6 +116,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 - No email, so addresses are not verified and passwords cannot be reset.
 - Sign up reveals that an email is already registered, as the PRD requires; rate limits slow misuse.
 - Inline scripts are allowed by the security policy.
+- Seed products use their makers' names and pictures without written permission. The demo is not indexed; get permission or use our own photos before real sales.
 - Clarity recordings can show the age filter a visitor chose, tied to an anonymous browser id. Clarity hides address parameters only on request to its support ([Clarity FAQ](https://learn.microsoft.com/en-us/clarity/faq)); ask for `age` and `q`.
 - Rate limit counters reset when the server restarts.
 

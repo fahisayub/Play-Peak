@@ -1,0 +1,1713 @@
+{
+  "checkedOn": "2026-12-14",
+  "products": [
+    {
+      "sku": "BG-001",
+      "slug": "princess-race",
+      "name": "The Princess Race",
+      "brand": "Chalk and Chuckles",
+      "category": "board-games",
+      "description": "Roll the die and race your princess to the castle. Some moves only work if your token is drawn to the magnetic unicorn, so remembering which side is which matters.",
+      "boxAge": 4,
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "playTimeMin": 15,
+      "playTimeMax": 20,
+      "priceMinor": 79900,
+      "currency": "INR",
+      "stock": 18,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/princess-race-1.jpg",
+          "alt": "The Princess Race, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesPrincessRaceBoardGameAges4-8Years.jpg?v=1716278584"
+        },
+        {
+          "file": "images/princess-race-2.jpg",
+          "alt": "The Princess Race, two children playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/PrincessRaceMemoryGame.jpg?v=1716278703"
+        },
+        {
+          "file": "images/princess-race-3.jpg",
+          "alt": "The Princess Race, the magnetic token",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesPrincessRaceMagneticGame.jpg?v=1716278703"
+        },
+        {
+          "file": "images/princess-race-4.jpg",
+          "alt": "The Princess Race, how to play",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesPrincessRaceBoardGame.jpg?v=1716278703"
+        }
+      ],
+      "estimated": [
+        "playTime"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/princess-race",
+        "listedAs": "Princess Race Board Game",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-002",
+      "slug": "dig-up",
+      "name": "Dig Up",
+      "brand": "Chalk and Chuckles",
+      "category": "board-games",
+      "description": "Spin, then trace a path through the maze boards to collect the food on your order card. Boards flip after every turn, so you have to keep track of where the paths go.",
+      "boxAge": 6,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 10,
+      "playTimeMax": 20,
+      "priceMinor": 49900,
+      "currency": "INR",
+      "stock": 12,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/dig-up-1.jpg",
+          "alt": "Dig Up, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/products/Digupbox.jpg?v=1658833305"
+        },
+        {
+          "file": "images/dig-up-2.jpg",
+          "alt": "Dig Up, boards and cards",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/products/Digup03.png?v=1658833306"
+        },
+        {
+          "file": "images/dig-up-3.jpg",
+          "alt": "Dig Up, full set",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/products/Digup01.png?v=1658833307"
+        },
+        {
+          "file": "images/dig-up-4.jpg",
+          "alt": "Dig Up, the two-board version",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/products/Digup02.png?v=1658833308"
+        }
+      ],
+      "estimated": [
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/dig-up",
+        "listedAs": "Dig Up",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-003",
+      "slug": "ballaroo",
+      "name": "Ballaroo",
+      "brand": "Chalk and Chuckles",
+      "category": "board-games",
+      "description": "Three logic games in one box, played with foam balls: a push-down strategy game, ball sudoku and a sorting puzzle. Includes more than 30 challenges.",
+      "boxAge": 4,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 15,
+      "playTimeMax": 30,
+      "priceMinor": 129900,
+      "currency": "INR",
+      "stock": 9,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/ballaroo-1.jpg",
+          "alt": "Ballaroo, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesBallaroo3-in-1LogicGames_Puzzles.jpg?v=1713610379"
+        },
+        {
+          "file": "images/ballaroo-2.jpg",
+          "alt": "Ballaroo, the three games",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesBallaroo3STEMGAMES.jpg?v=1713610439"
+        },
+        {
+          "file": "images/ballaroo-3.jpg",
+          "alt": "Ballaroo, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesBallarooBrainGameBoxContains.jpg?v=1713610580"
+        },
+        {
+          "file": "images/ballaroo-4.jpg",
+          "alt": "Ballaroo, children playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesBallarooFunGameForKids.jpg?v=1713610658"
+        }
+      ],
+      "estimated": [
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/ballaroo",
+        "listedAs": "Ballaroo",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-004",
+      "slug": "jenga-classic",
+      "name": "Jenga Classic",
+      "brand": "Hasbro",
+      "category": "board-games",
+      "description": "Pull a wooden block from the tower and place it on top without bringing it down. Quick to set up and easy to learn.",
+      "boxAge": 6,
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "playTimeMin": 10,
+      "playTimeMax": 20,
+      "priceMinor": 129900,
+      "currency": "INR",
+      "stock": 25,
+      "hasSmallParts": false,
+      "images": [
+        {
+          "file": "images/jenga-classic-1.jpg",
+          "alt": "Jenga Classic, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/products/Hasbro-Gaming-Classic-Jenga-Game-Hardwood-Block-Stacking-Tower-Game-Family-Games-Hasbro-Toycra.jpg?v=1651683729"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/hasbro-gaming-classic-jenga-game-hardwood-block-stacking-tower-game",
+        "listedAs": "Hasbro Gaming Classic Jenga Game, Hardwood Block Stacking Tower Game",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-005",
+      "slug": "monopoly",
+      "name": "Monopoly",
+      "brand": "Hasbro",
+      "category": "board-games",
+      "description": "The property trading game: buy, rent, trade and try to be the last player with money. This edition comes with six tokens.",
+      "boxAge": 8,
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "playTimeMin": 60,
+      "playTimeMax": 180,
+      "priceMinor": 129900,
+      "currency": "INR",
+      "stock": 15,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/monopoly-1.jpg",
+          "alt": "Monopoly, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/products/Hasbro-Monopoly-Board-Game-Family-Games-Hasbro-Toycra.jpg?v=1660729988"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/hasbro-monopoly-board-game",
+        "listedAs": "Hasbro Monopoly Board Game",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-006",
+      "slug": "full-plate",
+      "name": "Full Plate",
+      "brand": "Shumee",
+      "category": "board-games",
+      "description": "A puzzle board game about food groups. Collect food tokens to fill your plate, with boards printed on both sides.",
+      "boxAge": 3,
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "playTimeMin": 10,
+      "playTimeMax": 15,
+      "priceMinor": 50300,
+      "currency": "INR",
+      "stock": 20,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/full-plate-1.jpg",
+          "alt": "Full Plate, a child with the game",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/fullplate.jpg?v=1770374813"
+        },
+        {
+          "file": "images/full-plate-2.jpg",
+          "alt": "Full Plate, box and boards",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/1_7.jpg?v=1770374813"
+        },
+        {
+          "file": "images/full-plate-3.jpg",
+          "alt": "Full Plate, playing at a table",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/2_10.jpg?v=1770374813"
+        },
+        {
+          "file": "images/full-plate-4.jpg",
+          "alt": "Full Plate, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/3_7.jpg?v=1770374813"
+        }
+      ],
+      "estimated": [
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/full-plate-learning-game-for-toddlers",
+        "listedAs": "Double-Sided Board Game For Toddlers (3+ Years)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-007",
+      "slug": "elemental-blast",
+      "name": "Elemental Blast",
+      "brand": "Chalk and Chuckles",
+      "category": "board-games",
+      "description": "A fast card game built on the periodic table. Match the top card by group, period, element type or atomic number, and be first to empty your hand.",
+      "boxAge": 8,
+      "minPlayers": 2,
+      "maxPlayers": 10,
+      "playTimeMin": 15,
+      "playTimeMax": 30,
+      "priceMinor": 59900,
+      "currency": "INR",
+      "stock": 22,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/elemental-blast-1.jpg",
+          "alt": "Elemental Blast, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ElementalblastBox.jpg?v=1729838865"
+        },
+        {
+          "file": "images/elemental-blast-2.jpg",
+          "alt": "Elemental Blast, children playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/Elementalblast3.jpg?v=1729838928"
+        },
+        {
+          "file": "images/elemental-blast-3.jpg",
+          "alt": "Elemental Blast, a hand of cards",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/Elementalblast4.jpg?v=1729838928"
+        },
+        {
+          "file": "images/elemental-blast-4.jpg",
+          "alt": "Elemental Blast, how to play",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/Elementalblast5.jpg?v=1729838928"
+        }
+      ],
+      "estimated": [
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/elemental-blast-card-game",
+        "listedAs": "Elemental Blast-Card Game",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "BG-008",
+      "slug": "catan",
+      "name": "Catan",
+      "brand": "Funskool",
+      "category": "board-games",
+      "description": "Collect wood, brick, sheep, wheat and ore, trade with the other players and build roads and settlements. The first to reach the winning score takes the game.",
+      "boxAge": 10,
+      "minPlayers": 3,
+      "maxPlayers": 4,
+      "playTimeMin": 60,
+      "playTimeMax": 90,
+      "priceMinor": 349900,
+      "currency": "INR",
+      "stock": 3,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/catan-1.jpg",
+          "alt": "Catan, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Funskool-Catan-Trade-Build-Settle-Board-Game-Board-Games-Funskool-Toycra.jpg?v=1721749945"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/funskool-catan-trade-build-settle-board-game",
+        "listedAs": "Funskool Catan Trade Build Settle Board Game",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-001",
+      "slug": "fruit-puzzles",
+      "name": "Fruit Puzzle, set of 6",
+      "brand": "Shumee",
+      "category": "puzzles",
+      "description": "Six small fruit jigsaws that pair a picture with a number from one to six. A gentle first puzzle, packed in a carry box.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 5,
+      "playTimeMax": 15,
+      "priceMinor": 35900,
+      "currency": "INR",
+      "stock": 30,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/fruit-puzzles-1.jpg",
+          "alt": "Fruit Puzzle, set of 6, box and pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/products/4_17ebc013-922a-43b7-b02f-061e2f5728cc.png?v=1770374705"
+        },
+        {
+          "file": "images/fruit-puzzles-2.jpg",
+          "alt": "Fruit Puzzle, set of 6, box on a plain background",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/fruit-puzzles-set-of-6-puzzles-educational-gifting-game-set-for-girls-and-boys-for-ages-3-4-5-6.jpg?v=1770374705"
+        },
+        {
+          "file": "images/fruit-puzzles-3.jpg",
+          "alt": "Fruit Puzzle, set of 6, the finished puzzles",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/1_90308ab4-4453-400e-b836-49f6b35c7d80.png?v=1757301912"
+        },
+        {
+          "file": "images/fruit-puzzles-4.jpg",
+          "alt": "Fruit Puzzle, set of 6, pieces close up",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/2_21fc5631-a01c-41bb-8174-35c12b3bbd47.png?v=1757301912"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/puzzles-for-toddlers-fruit",
+        "listedAs": "Fruit puzzle - Set Of 6 Puzzles - (3 Years+)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-002",
+      "slug": "dino-floor-puzzle",
+      "name": "Dinosaur Jumbo Floor Puzzle, 48 pieces",
+      "brand": "Shumee",
+      "category": "puzzles",
+      "description": "Forty-eight large pieces that make a prehistoric scene about 60 cm wide. Comes with dinosaur fact cards.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 20,
+      "playTimeMax": 40,
+      "priceMinor": 79900,
+      "currency": "INR",
+      "stock": 14,
+      "hasSmallParts": false,
+      "images": [
+        {
+          "file": "images/dino-floor-puzzle-1.jpg",
+          "alt": "Dinosaur Jumbo Floor Puzzle, 48 pieces, a child building it",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/dinopuzzleimagestransp.png?v=1783361512"
+        },
+        {
+          "file": "images/dino-floor-puzzle-2.jpg",
+          "alt": "Dinosaur Jumbo Floor Puzzle, 48 pieces, a parent and child",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/dinopuzzlewebsiteimages5.png?v=1783361513"
+        },
+        {
+          "file": "images/dino-floor-puzzle-3.jpg",
+          "alt": "Dinosaur Jumbo Floor Puzzle, 48 pieces, a child holding the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/dinopuzzlewebsiteimages2.png?v=1783361512"
+        },
+        {
+          "file": "images/dino-floor-puzzle-4.jpg",
+          "alt": "Dinosaur Jumbo Floor Puzzle, 48 pieces, size guide",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/dinopuzzlewebsiteimages3.png?v=1783361512"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/dino-jumbo-floor-puzzle",
+        "listedAs": "Dinosaur Jumbo Floor Puzzle for Kids – 48 Pieces (3+ Years)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-003",
+      "slug": "my-first-world-map",
+      "name": "My First World Map, 24 pieces",
+      "brand": "Frank",
+      "category": "puzzles",
+      "description": "A 24-piece floor puzzle of the world, with the names of the continents and oceans.",
+      "boxAge": 4,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 15,
+      "playTimeMax": 30,
+      "priceMinor": 39500,
+      "currency": "INR",
+      "stock": 16,
+      "hasSmallParts": false,
+      "images": [
+        {
+          "file": "images/my-first-world-map-1.jpg",
+          "alt": "My First World Map, 24 pieces, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-My-First-World-Map-24-Pcs-Early-Learning-Puzzles-Learning-Education-Frank-Toycra.jpg?v=1785878545"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/frank-my-first-world-map-24-pcs-early-learning-puzzles",
+        "listedAs": "Frank My First World Map 24 Pcs– Early Learning Puzzles",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-004",
+      "slug": "indiascape-map-puzzle",
+      "name": "Indiascape India Map Puzzle, 30 pieces",
+      "brand": "Shumee",
+      "category": "puzzles",
+      "description": "A 30-piece floor puzzle map of India with picture trivia cards for games once the map is built.",
+      "boxAge": 4,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 20,
+      "playTimeMax": 40,
+      "priceMinor": 56100,
+      "currency": "INR",
+      "stock": 17,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/indiascape-map-puzzle-1.jpg",
+          "alt": "Indiascape India Map Puzzle, 30 pieces, a child with the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Indiascapemappuzzle.jpg?v=1770114583"
+        },
+        {
+          "file": "images/indiascape-map-puzzle-2.jpg",
+          "alt": "Indiascape India Map Puzzle, 30 pieces, a child building it",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/indiascaoepuzzle.jpg?v=1770114583"
+        },
+        {
+          "file": "images/indiascape-map-puzzle-3.jpg",
+          "alt": "Indiascape India Map Puzzle, 30 pieces, box and cards",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/puzzle-and-card-game-indoor-play-toys-for-kids1.jpg?v=1770114583"
+        },
+        {
+          "file": "images/indiascape-map-puzzle-4.jpg",
+          "alt": "Indiascape India Map Puzzle, 30 pieces, the finished map",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/puzzle-and-card-game-indoor-play-toys-for-kids5.jpg?v=1770114583"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/indiascape-learning-set-memory-cards-activity-book-and-puzzle-5-years",
+        "listedAs": "India Map Puzzle Set - 30 Pieces & 35 Trivia Cards (4+ Years)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-005",
+      "slug": "mapology-india",
+      "name": "Mapology India with Flags and Flashcards",
+      "brand": "Imagimake",
+      "category": "puzzles",
+      "description": "Build India from state-shaped foam pieces and plant a flag on each. Flashcards with hidden facts teach capitals and history.",
+      "boxAge": 8,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 20,
+      "playTimeMax": 40,
+      "priceMinor": 69900,
+      "currency": "INR",
+      "stock": 21,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/mapology-india-1.jpg",
+          "alt": "Mapology India with Flags and Flashcards, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/09_800907eb-b965-429f-bc66-a43b8d960cad.jpg?v=1753083048"
+        },
+        {
+          "file": "images/mapology-india-2.jpg",
+          "alt": "Mapology India with Flags and Flashcards, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/02_71c792f1-240b-45d9-b675-f9527fd92e76.jpg?v=1753083048"
+        },
+        {
+          "file": "images/mapology-india-3.jpg",
+          "alt": "Mapology India with Flags and Flashcards, a family playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/06_6ede1607-8642-4f9d-8cf4-e23092ce7f09.jpg?v=1753083048"
+        },
+        {
+          "file": "images/mapology-india-4.jpg",
+          "alt": "Mapology India with Flags and Flashcards, the reveal cards",
+          "width": 1200,
+          "height": 1199,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/04_9fd52ff5-cb06-48ba-89c2-8fac5a041234.jpg?v=1753083048"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://imagimake.com/products/mapology-india-map-with-flash-card",
+        "listedAs": "Mapology India With Flags and Flash Card",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-006",
+      "slug": "mapology-usa-physical-features",
+      "name": "Mapology Physical Features of USA",
+      "brand": "Imagimake",
+      "category": "puzzles",
+      "description": "Solve a map jigsaw, then add raised mountains, volcanoes and plateaus to show the land of the United States.",
+      "boxAge": 8,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 30,
+      "playTimeMax": 45,
+      "priceMinor": 84900,
+      "currency": "INR",
+      "stock": 7,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/mapology-usa-physical-features-1.jpg",
+          "alt": "Mapology Physical Features of USA, box and pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/01_db493677-3e5f-481a-96f4-bdcb65ebcd68.jpg?v=1753082983"
+        },
+        {
+          "file": "images/mapology-usa-physical-features-2.jpg",
+          "alt": "Mapology Physical Features of USA, what is in the box",
+          "width": 1200,
+          "height": 1199,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/02_a0c7ac78-2be9-47f5-a297-5cfc32047497.jpg?v=1753082984"
+        },
+        {
+          "file": "images/mapology-usa-physical-features-3.jpg",
+          "alt": "Mapology Physical Features of USA, building the map",
+          "width": 1200,
+          "height": 1199,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/03_1ae810a5-a1de-4b15-b974-87e480459680.jpg?v=1753082984"
+        },
+        {
+          "file": "images/mapology-usa-physical-features-4.jpg",
+          "alt": "Mapology Physical Features of USA, name pegs",
+          "width": 1200,
+          "height": 1199,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/04_4fa4c49a-7609-4ca8-a432-bdac5169268b.jpg?v=1753082984"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://imagimake.com/products/mapology-physical-features-usa-puzzle",
+        "listedAs": "Mapology Physical Features USA Puzzle",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-007",
+      "slug": "taj-mahal-500",
+      "name": "Taj Mahal Jigsaw, 500 pieces",
+      "brand": "Frank",
+      "category": "puzzles",
+      "description": "A 500-piece jigsaw of the Taj Mahal, 46 by 34.5 cm when finished, with four sorting trays and a reference poster.",
+      "boxAge": 10,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 90,
+      "playTimeMax": 180,
+      "priceMinor": 79500,
+      "currency": "INR",
+      "stock": 11,
+      "hasSmallParts": true,
+      "gtin": "8901137339013",
+      "images": [
+        {
+          "file": "images/taj-mahal-500-1.jpg",
+          "alt": "Taj Mahal Jigsaw, 500 pieces, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-Taj-Mahal-500-Piece-Jigsaw-Puzzle-Puzzles-Frank-Toycra.jpg?v=1785878619"
+        },
+        {
+          "file": "images/taj-mahal-500-2.jpg",
+          "alt": "Taj Mahal Jigsaw, 500 pieces, the finished puzzle",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-Taj-Mahal-500-Piece-Jigsaw-Puzzle-Puzzles-Frank-Toycra-2.jpg?v=1785878620"
+        },
+        {
+          "file": "images/taj-mahal-500-3.jpg",
+          "alt": "Taj Mahal Jigsaw, 500 pieces, sorting trays",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-Taj-Mahal-500-Piece-Jigsaw-Puzzle-Puzzles-Frank-Toycra-3.jpg?v=1785878622"
+        },
+        {
+          "file": "images/taj-mahal-500-4.jpg",
+          "alt": "Taj Mahal Jigsaw, 500 pieces, puzzle size",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-Taj-Mahal-500-Piece-Jigsaw-Puzzle-Puzzles-Frank-Toycra-4.jpg?v=1785878624"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/frank-taj-mahal-500-piece-jigsaw-puzzle",
+        "listedAs": "Frank Taj Mahal 500 Piece Jigsaw Puzzle",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "PZ-008",
+      "slug": "tower-bridge-500",
+      "name": "Tower Bridge Jigsaw, 500 pieces",
+      "brand": "Frank",
+      "category": "puzzles",
+      "description": "A 500-piece jigsaw of London's Tower Bridge at night, with sorting trays and a reference poster.",
+      "boxAge": 10,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "playTimeMin": 90,
+      "playTimeMax": 180,
+      "priceMinor": 79500,
+      "currency": "INR",
+      "stock": 0,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/tower-bridge-500-1.jpg",
+          "alt": "Tower Bridge Jigsaw, 500 pieces, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Frank-Tower-Bridge-500-Piece-Jigsaw-Puzzle-Puzzles-Frank-Toycra.jpg?v=1783488813"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/frank-tower-bridge-500-piece-jigsaw-puzzle",
+        "listedAs": "Frank Tower Bridge 500 Piece Jigsaw Puzzle",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-001",
+      "slug": "math-genius",
+      "name": "Math Genius",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Fold the fingers on two card hands to count, add and subtract up to ten. Comes with challenge cards that get harder in steps.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 10,
+      "playTimeMax": 20,
+      "priceMinor": 64900,
+      "currency": "INR",
+      "stock": 19,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/math-genius-1.jpg",
+          "alt": "Math Genius, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/1_643d7778-65d4-417a-9eec-fa3bafef8d9a.png?v=1762768590"
+        },
+        {
+          "file": "images/math-genius-2.jpg",
+          "alt": "Math Genius, what is included",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/math-genius-catalog-2.png?v=1794581729"
+        },
+        {
+          "file": "images/math-genius-3.jpg",
+          "alt": "Math Genius, a child playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/2_6076d208-a712-4911-85cd-cce93a160f84.png?v=1762768590"
+        },
+        {
+          "file": "images/math-genius-4.jpg",
+          "alt": "Math Genius, how to play",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/math-genius-catalog-4.jpg?v=1794581729"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/math-genius",
+        "listedAs": "Math Learning Game | Ages 3-6 years | Count, Add, Subtract",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-002",
+      "slug": "magic-of-science",
+      "name": "Magic of Science Kit",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Simple experiments with colour, air pressure, magnets and light that look like magic, with step-by-step instructions.",
+      "boxAge": 4,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 30,
+      "playTimeMax": 60,
+      "priceMinor": 89900,
+      "currency": "INR",
+      "stock": 13,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/magic-of-science-1.jpg",
+          "alt": "Magic of Science Kit, box",
+          "width": 1059,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/1230_-_Box_Dummy_-_Front.png?v=1780870503"
+        },
+        {
+          "file": "images/magic-of-science-2.jpg",
+          "alt": "Magic of Science Kit, experiments",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/2_fd745d32-16e9-4b85-8b8c-5c46f1e1efd1.jpg?v=1740515032"
+        },
+        {
+          "file": "images/magic-of-science-3.jpg",
+          "alt": "Magic of Science Kit, more experiments",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/3_3bc6e7db-b51c-4c79-977c-fa581a80c8a0.jpg?v=1740515032"
+        },
+        {
+          "file": "images/magic-of-science-4.jpg",
+          "alt": "Magic of Science Kit, science or magic",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/4_44e8fa6f-a420-442a-b591-15b0fbec1818.jpg?v=1740515032"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/magic-of-science",
+        "listedAs": "Magic of Science Kit | 4-8 years | DIY Science Experiments",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-003",
+      "slug": "logix-marblz",
+      "name": "Logix Marblz",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Set the path bars as a challenge card shows, release the marbles and see if they reach the finish. 24 challenges and free play.",
+      "boxAge": 5,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 10,
+      "playTimeMax": 30,
+      "priceMinor": 79900,
+      "currency": "INR",
+      "stock": 24,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/logix-marblz-1.jpg",
+          "alt": "Logix Marblz, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/B0H8YCZPMQ.MAIN.jpg?v=1790675881"
+        },
+        {
+          "file": "images/logix-marblz-2.jpg",
+          "alt": "Logix Marblz, a child playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/B0H8YCZPMQ.PT01.jpg?v=1790675881"
+        },
+        {
+          "file": "images/logix-marblz-3.jpg",
+          "alt": "Logix Marblz, how to play",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/B0H8YCZPMQ.PT02.jpg?v=1790675881"
+        },
+        {
+          "file": "images/logix-marblz-4.jpg",
+          "alt": "Logix Marblz, solving a challenge",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/B0H8YCZPMQ.PT03.jpg?v=1790675881"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/logix-marblz",
+        "listedAs": "Logix Marblz | Ages 5-10 Years",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-004",
+      "slug": "hydraulic-crane",
+      "name": "Hydraulic Crane",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Build a wooden crane that grabs, lifts and turns using water-filled syringes.",
+      "boxAge": 8,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 60,
+      "playTimeMax": 120,
+      "priceMinor": 116800,
+      "currency": "INR",
+      "stock": 10,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/hydraulic-crane-1.jpg",
+          "alt": "Hydraulic Crane, box",
+          "width": 1200,
+          "height": 1013,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/1018_-_Box_Front.png?v=1781510771"
+        },
+        {
+          "file": "images/hydraulic-crane-2.jpg",
+          "alt": "Hydraulic Crane, children using the crane",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/products/2_6.jpg?v=1740515096"
+        },
+        {
+          "file": "images/hydraulic-crane-3.jpg",
+          "alt": "Hydraulic Crane, lift, grab and move",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/products/3_6.jpg?v=1740515096"
+        },
+        {
+          "file": "images/hydraulic-crane-4.jpg",
+          "alt": "Hydraulic Crane, a parent and child",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/products/4_6.jpg?v=1740515096"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/hydraulic-crane",
+        "listedAs": "Hydraulic Crane | 8-14 years | DIY STEM Construction Toy",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-005",
+      "slug": "microscope",
+      "name": "Microscope, 100x",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Build a working microscope with up to 100 times magnification and an LED light, then look at cloth, leaves and paper. Takes about two hours to build.",
+      "boxAge": 8,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 90,
+      "playTimeMax": 120,
+      "priceMinor": 127900,
+      "currency": "INR",
+      "stock": 5,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/microscope-1.jpg",
+          "alt": "Microscope, 100x, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/microscope-v2-catalog-1.jpg?v=1796214082"
+        },
+        {
+          "file": "images/microscope-2.jpg",
+          "alt": "Microscope, 100x, a child looking through it",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/microscope-v2-catalog-2.jpg?v=1796214082"
+        },
+        {
+          "file": "images/microscope-3.jpg",
+          "alt": "Microscope, 100x, what magnification shows",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/microscope-v2-catalog-3.jpg?v=1796214082"
+        },
+        {
+          "file": "images/microscope-4.jpg",
+          "alt": "Microscope, 100x, building it",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/microscope-v2-catalog-4.jpg?v=1796214082"
+        }
+      ],
+      "estimated": [
+        "players"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/microscope-v2",
+        "listedAs": "Microscope V2 | Ages 8-14 years | 100X Zoom with LED Light",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-006",
+      "slug": "robotic-arm",
+      "name": "Robotic Arm",
+      "brand": "Smartivity",
+      "category": "building-science",
+      "description": "Build a hand-held grabber with a bending neck and a claw, worked by two triggers.",
+      "boxAge": 8,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 60,
+      "playTimeMax": 120,
+      "priceMinor": 79900,
+      "currency": "INR",
+      "stock": 8,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/robotic-arm-1.jpg",
+          "alt": "Robotic Arm, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/1_1a1bb13d-74cb-48b5-b72d-46a9c2e180fd.jpg?v=1762779624"
+        },
+        {
+          "file": "images/robotic-arm-2.jpg",
+          "alt": "Robotic Arm, children using the arm",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/robotic-arm-catalog-2.jpg?v=1794582099"
+        },
+        {
+          "file": "images/robotic-arm-3.jpg",
+          "alt": "Robotic Arm, how it works",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/robotic-arm-catalog-3.jpg?v=1794582099"
+        },
+        {
+          "file": "images/robotic-arm-4.jpg",
+          "alt": "Robotic Arm, building it",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0410/5994/2559/files/robotic-arm-catalog-4.jpg?v=1794582099"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://smartivity.in/products/robotic-arm",
+        "listedAs": "Robotic Arm | 8 - 14 years | DIY STEM Construction Toy",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-007",
+      "slug": "lego-durrr-burger",
+      "name": "LEGO Fortnite Durrr Burger 77070",
+      "brand": "LEGO",
+      "category": "building-science",
+      "description": "A 193-piece display model of the Durrr Burger from Fortnite.",
+      "boxAge": 9,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 30,
+      "playTimeMax": 60,
+      "priceMinor": 199900,
+      "currency": "INR",
+      "stock": 12,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/lego-durrr-burger-1.jpg",
+          "alt": "LEGO Fortnite Durrr Burger 77070, box and model",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-77070-Fortnite-Durrr-Burger-193-Pcs-Construction-LEGO-Toycra.webp?v=1796163114"
+        },
+        {
+          "file": "images/lego-durrr-burger-2.jpg",
+          "alt": "LEGO Fortnite Durrr Burger 77070, back of the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-77070-Fortnite-Durrr-Burger-193-Pcs-Construction-LEGO-Toycra-2.webp?v=1796163116"
+        },
+        {
+          "file": "images/lego-durrr-burger-3.jpg",
+          "alt": "LEGO Fortnite Durrr Burger 77070, model, front",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-77070-Fortnite-Durrr-Burger-193-Pcs-Construction-LEGO-Toycra-3.webp?v=1796163118"
+        },
+        {
+          "file": "images/lego-durrr-burger-4.jpg",
+          "alt": "LEGO Fortnite Durrr Burger 77070, model, side",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-77070-Fortnite-Durrr-Burger-193-Pcs-Construction-LEGO-Toycra-4.webp?v=1796163119"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/lego-77070-fortnite-durrr-burger-193-pcs",
+        "listedAs": "Lego 77070 Fortnite Durrr Burger (193 Pcs)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "ST-008",
+      "slug": "lego-comic-and-game-store",
+      "name": "LEGO Friends Comic Book and Game Store 42674",
+      "brand": "LEGO",
+      "category": "building-science",
+      "description": "A 1005-piece shop with an upstairs games area, four mini-dolls and accessories.",
+      "boxAge": 9,
+      "minPlayers": 1,
+      "maxPlayers": 3,
+      "playTimeMin": 180,
+      "playTimeMax": 300,
+      "priceMinor": 999900,
+      "currency": "INR",
+      "stock": 2,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/lego-comic-and-game-store-1.jpg",
+          "alt": "LEGO Friends Comic Book and Game Store 42674, box and model",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-42674-Friends-Comic-Book-and-Game-Store-1005-Pcs-Construction-LEGO-Toycra.webp?v=1796163246"
+        },
+        {
+          "file": "images/lego-comic-and-game-store-2.jpg",
+          "alt": "LEGO Friends Comic Book and Game Store 42674, back of the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-42674-Friends-Comic-Book-and-Game-Store-1005-Pcs-Construction-LEGO-Toycra-2.webp?v=1796163247"
+        },
+        {
+          "file": "images/lego-comic-and-game-store-3.jpg",
+          "alt": "LEGO Friends Comic Book and Game Store 42674, the finished shop",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-42674-Friends-Comic-Book-and-Game-Store-1005-Pcs-Construction-LEGO-Toycra-3.webp?v=1796163248"
+        },
+        {
+          "file": "images/lego-comic-and-game-store-4.jpg",
+          "alt": "LEGO Friends Comic Book and Game Store 42674, inside the shop",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/Lego-42674-Friends-Comic-Book-and-Game-Store-1005-Pcs-Construction-LEGO-Toycra-4.avif?v=1796163251"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/lego-42674-friends-comic-book-and-game-store-1005-pcs",
+        "listedAs": "Lego 42674 Friends Comic Book and Game Store (1005 Pcs)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-001",
+      "slug": "wooden-kitchen-set",
+      "name": "Wooden Kitchen Set",
+      "brand": "Shumee",
+      "category": "art-pretend-play",
+      "description": "A wooden stove top with pans, utensils and vegetables for pretend cooking.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 3,
+      "playTimeMin": 15,
+      "playTimeMax": 45,
+      "priceMinor": 134900,
+      "currency": "INR",
+      "stock": 15,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/wooden-kitchen-set-1.jpg",
+          "alt": "Wooden Kitchen Set, a child cooking",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/cookingsset.jpg?v=1770110097"
+        },
+        {
+          "file": "images/wooden-kitchen-set-2.jpg",
+          "alt": "Wooden Kitchen Set, two children playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/cookingset_06fce674-bd05-4bc9-8a7f-0223d6e295ef.jpg?v=1770110097"
+        },
+        {
+          "file": "images/wooden-kitchen-set-3.jpg",
+          "alt": "Wooden Kitchen Set, the pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/1_9217e4f8-3d35-4c89-a24f-9a50a594c9c8.jpg?v=1770110097"
+        },
+        {
+          "file": "images/wooden-kitchen-set-4.jpg",
+          "alt": "Wooden Kitchen Set, a parent and child",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Wooden_pretend_play_cooking_set_for_lil_chefs_age_3_10_years_shumee_2_9825d8cf-36ce-44f4-a953-0ebf8e137e7f.jpg?v=1770110097"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/wooden-pretend-play-cooking-set",
+        "listedAs": "Wooden Kitchen Set - Cooking Set For Lil Chefs (3+ Years)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-002",
+      "slug": "sandwich-and-burger-set",
+      "name": "Wooden Sandwich and Burger Set",
+      "brand": "Shumee",
+      "category": "art-pretend-play",
+      "description": "Wooden bread, buns, cheese, vegetables and fries to stack into sandwiches and burgers.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 3,
+      "playTimeMin": 15,
+      "playTimeMax": 45,
+      "priceMinor": 111900,
+      "currency": "INR",
+      "stock": 18,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/sandwich-and-burger-set-1.jpg",
+          "alt": "Wooden Sandwich and Burger Set, a child playing",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/burgerset.jpg?v=1770184135"
+        },
+        {
+          "file": "images/sandwich-and-burger-set-2.jpg",
+          "alt": "Wooden Sandwich and Burger Set, sandwich pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Wooden_pretend_play_set_Sandwich_and_Burger_Cooking_Set_3_year_shumee_3.jpg?v=1770184135"
+        },
+        {
+          "file": "images/sandwich-and-burger-set-3.jpg",
+          "alt": "Wooden Sandwich and Burger Set, playing chef",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Wooden_pretend_play_set_Sandwich_and_Burger_Cooking_Set_3_year_shumee_2.jpg?v=1770184135"
+        },
+        {
+          "file": "images/sandwich-and-burger-set-4.jpg",
+          "alt": "Wooden Sandwich and Burger Set, burger pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Wooden_pretend_play_set_Sandwich_and_Burger_Cooking_Set_3_year_shumee_1.jpg?v=1770184135"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/wooden-sandwich-burger-pretend-play-set",
+        "listedAs": "Wooden Sandwich and Burger Cooking Set (3 Years+)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-003",
+      "slug": "wooden-tool-kit",
+      "name": "Wooden Tool Kit",
+      "brand": "Shumee",
+      "category": "art-pretend-play",
+      "description": "A wooden toolbox with a hammer, spanners, pliers, saw, nuts and bolts to build with, plus activity cards.",
+      "boxAge": 3,
+      "minPlayers": 1,
+      "maxPlayers": 3,
+      "playTimeMin": 20,
+      "playTimeMax": 60,
+      "priceMinor": 223900,
+      "currency": "INR",
+      "stock": 9,
+      "hasSmallParts": true,
+      "countryOfOrigin": "IN",
+      "images": [
+        {
+          "file": "images/wooden-tool-kit-1.jpg",
+          "alt": "Wooden Tool Kit, the open toolbox",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/ToolKit.jpg?v=1770110592"
+        },
+        {
+          "file": "images/wooden-tool-kit-2.jpg",
+          "alt": "Wooden Tool Kit, tools and pieces",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Toolboxwebsiteimage2_1.png?v=1770110592"
+        },
+        {
+          "file": "images/wooden-tool-kit-3.jpg",
+          "alt": "Wooden Tool Kit, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Toolboxwebsiteimage4_1.png?v=1770110592"
+        },
+        {
+          "file": "images/wooden-tool-kit-4.jpg",
+          "alt": "Wooden Tool Kit, activity cards",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0696/9637/files/Toolboxwebsiteimage5_1.png?v=1770110592"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://shumee.in/products/wooden-tool-kit-construction-set-for-kids",
+        "listedAs": "Wooden Tool Kit  43 Piece Role Play Construction Set for Kids (Ages 3-8)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-004",
+      "slug": "magical-friends-foil-art",
+      "name": "Foil Art: Magical Friends",
+      "brand": "Chalk and Chuckles",
+      "category": "art-pretend-play",
+      "description": "Press shiny foil onto sticky tabs to make four hanging decorations, including a unicorn, a fairy and a mermaid.",
+      "boxAge": 4,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 30,
+      "playTimeMax": 60,
+      "priceMinor": 69900,
+      "currency": "INR",
+      "stock": 16,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/magical-friends-foil-art-1.jpg",
+          "alt": "Foil Art: Magical Friends, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/FabulousFoilDecorationsCraftKit.jpg?v=1712124854"
+        },
+        {
+          "file": "images/magical-friends-foil-art-2.jpg",
+          "alt": "Foil Art: Magical Friends, a finished decoration",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/FabulousFoilDecorationsMagicalFriendsCraftKit.jpg?v=1712124855"
+        },
+        {
+          "file": "images/magical-friends-foil-art-3.jpg",
+          "alt": "Foil Art: Magical Friends, the steps",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/FabulousFoilDecorationsMagicalFriendsHowto.jpg?v=1712124854"
+        },
+        {
+          "file": "images/magical-friends-foil-art-4.jpg",
+          "alt": "Foil Art: Magical Friends, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/FabulousFoilDecorationsMagicalWorldContents.jpg?v=1712124853"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/magical-friends",
+        "listedAs": "Foil Art - Magical Friends",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-005",
+      "slug": "design-your-own-bracelets",
+      "name": "Design Your Own Bracelets",
+      "brand": "Chalk and Chuckles",
+      "category": "art-pretend-play",
+      "description": "Make eight bracelets with wooden beads, metal trays, glass domes and more than 300 stickers.",
+      "boxAge": 7,
+      "minPlayers": 1,
+      "maxPlayers": 2,
+      "playTimeMin": 45,
+      "playTimeMax": 90,
+      "priceMinor": 89900,
+      "currency": "INR",
+      "stock": 23,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/design-your-own-bracelets-1.jpg",
+          "alt": "Design Your Own Bracelets, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/design-your-own-bracelets-box-chalkandchuckles.jpg?v=1745057732"
+        },
+        {
+          "file": "images/design-your-own-bracelets-2.jpg",
+          "alt": "Design Your Own Bracelets, children wearing bracelets",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesJewelleryKit.jpg?v=1745057547"
+        },
+        {
+          "file": "images/design-your-own-bracelets-3.jpg",
+          "alt": "Design Your Own Bracelets, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesDesignyourownBracelets_Unboxing_Materials.jpg?v=1745057832"
+        },
+        {
+          "file": "images/design-your-own-bracelets-4.jpg",
+          "alt": "Design Your Own Bracelets, the steps",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/4329/2852/files/ChalkandChucklesDesignyourownBraceletsHowtoMake.jpg?v=1745057547"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime"
+      ],
+      "source": {
+        "page": "https://chalkandchuckles.com/products/design-your-own-bracelets",
+        "listedAs": "Design Your Own Bracelets",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-006",
+      "slug": "mystery-mosaic-florals",
+      "name": "Mystery Mosaic Florals",
+      "brand": "Imagimake",
+      "category": "art-pretend-play",
+      "description": "Colour numbered squares to reveal a hidden flower picture. 30 design sheets and 20 pens.",
+      "boxAge": 10,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 30,
+      "playTimeMax": 60,
+      "priceMinor": 84900,
+      "currency": "INR",
+      "stock": 26,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/mystery-mosaic-florals-1.jpg",
+          "alt": "Mystery Mosaic Florals, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/MY05_FInal_Listing-10.jpg?v=1795005390"
+        },
+        {
+          "file": "images/mystery-mosaic-florals-2.jpg",
+          "alt": "Mystery Mosaic Florals, colouring by number",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/MY05FInalListing-02.jpg?v=1794996856"
+        },
+        {
+          "file": "images/mystery-mosaic-florals-3.jpg",
+          "alt": "Mystery Mosaic Florals, finished designs",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/MY05FInalListing-03.jpg?v=1794996856"
+        },
+        {
+          "file": "images/mystery-mosaic-florals-4.jpg",
+          "alt": "Mystery Mosaic Florals, a page in progress",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0769/8819/files/MY05FInalListing-04.jpg?v=1794996856"
+        }
+      ],
+      "estimated": [
+        "players",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://imagimake.com/products/mystery-mosaic-florals-paint-by-numbers-kit-age-10",
+        "listedAs": "Mystery Mosaic Florals | Paint by Numbers Kit | Age 10+",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-007",
+      "slug": "classic-magic-kit",
+      "name": "The Classic Magic Kit",
+      "brand": "Skillmatics",
+      "category": "art-pretend-play",
+      "description": "Props and instructions for 50 classic tricks, from card sleights to cup and ball.",
+      "boxAge": 10,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 20,
+      "playTimeMax": 60,
+      "priceMinor": 128200,
+      "currency": "INR",
+      "stock": 0,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/classic-magic-kit-1.jpg",
+          "alt": "The Classic Magic Kit, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/1_7203c4a4-2970-4af9-bb4e-59ea1d633c4c.webp?v=1761815625"
+        },
+        {
+          "file": "images/classic-magic-kit-2.jpg",
+          "alt": "The Classic Magic Kit, the tricks",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/2_6e84a333-2726-4a3f-96e1-997d3ff414b5.webp?v=1777723340"
+        },
+        {
+          "file": "images/classic-magic-kit-3.jpg",
+          "alt": "The Classic Magic Kit, cards, cups and props",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/3_13d6231b-c427-42e7-aba6-3c08a11460f6.webp?v=1777723339"
+        },
+        {
+          "file": "images/classic-magic-kit-4.jpg",
+          "alt": "The Classic Magic Kit, performing a trick",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/4_acab48c6-ae7c-48f5-bd27-857f5c9c5630.webp?v=1777723339"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://skillmatics.in/products/the-classic-magic-kit-perform-50-classic-magic-tricks-illusions-ages-10",
+        "listedAs": "The Classic Magic Kit: Perform 50 Classic Magic Tricks & Illusions (ages 10+)",
+        "checkedOn": "2026-12-14"
+      }
+    },
+    {
+      "sku": "AP-008",
+      "slug": "punch-needle-kit",
+      "name": "Punch Needle Art Kit",
+      "brand": "Kalakaram",
+      "category": "art-pretend-play",
+      "description": "Learn punch needle embroidery on a printed design. Includes the needle, hoop, fabric and yarn.",
+      "boxAge": 12,
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "playTimeMin": 60,
+      "playTimeMax": 180,
+      "priceMinor": 44900,
+      "currency": "INR",
+      "stock": 14,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/punch-needle-kit-1.jpg",
+          "alt": "Punch Needle Art Kit, box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/KKMPunchNeedleListingImages-Blinkit-01.avif?v=1796811530"
+        },
+        {
+          "file": "images/punch-needle-kit-2.jpg",
+          "alt": "Punch Needle Art Kit, the kit laid out",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/9b8192ed-a982-494f-ba58-28b0f4dad3f5.webp?v=1796811577"
+        },
+        {
+          "file": "images/punch-needle-kit-3.jpg",
+          "alt": "Punch Needle Art Kit, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/AHCPunchNeedleLI-02.avif?v=1796811530"
+        },
+        {
+          "file": "images/punch-needle-kit-4.jpg",
+          "alt": "Punch Needle Art Kit, the steps",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0088/7986/5907/files/AHCPunchNeedleLI-06.avif?v=1796811530"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime",
+        "hasSmallParts"
+      ],
+      "source": {
+        "page": "https://toycra.com/products/kalakaram-punch-needle-kit",
+        "listedAs": "Kalakaram Punch Needle Kit",
+        "checkedOn": "2026-12-14"
+      }
+    }
+  ]
+}

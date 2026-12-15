@@ -24,7 +24,19 @@
 
 ## 2. Conventions
 
-**Identifiers:** MongoDB `ObjectId`, sent as strings. A malformed id returns 404. Orders also have a readable `orderNumber` (Q5).
+**Identifiers:** MongoDB `ObjectId`, sent as strings. A malformed id returns 404. Each name below has one job:
+
+| Id | Example | Used for | Changes? |
+| --- | --- | --- | --- |
+| `_id` | `ObjectId` | Every link between records: carts, orders, reviews | Never |
+| `slug` | `ticket-to-ride` | The page address | Never |
+| `sku` | `BG-001` | Our own stock code, for people | Never reused |
+| `gtin` | Barcode digits | Matching the maker's item and search listings | Only to correct a mistake |
+| `orderNumber` | `PP-000042` | What a shopper quotes (Q5) | Never |
+
+**Inside a record or in its own collection:** keep data inside when it is small, capped and always read with its owner (cart lines, product images, order lines). Give it a collection when it grows without limit or is read on its own (reviews, orders, addresses).
+
+**Variants:** in version 1 one product is one sellable item with its own `sku`, price and stock. If colours or editions arrive, each stays its own product and a shared `groupId` links them, so carts and orders need no change.
 
 **Dates and time**
 - Stored as BSON `Date`, always UTC. Never as text or seconds. BSON dates hold milliseconds in 64 bits, so there is no year 2038 limit.
@@ -48,6 +60,7 @@ user ──< address
 user ──1 cart ──< line >── product >── category
 user ──< payment ──0..1 order
 webhookEvent ··> payment
+product ──< review >── user      (§8)
 ```
 
 Orders and payments hold **copies** of names, prices and address, so later edits never change history.
@@ -84,19 +97,21 @@ Better Auth also keeps session, account and verification collections. Confirm th
 | brand | string | 1–60 |
 | sku | string | Unique, 1–40 |
 | gtin | string | Optional; 8, 12, 13 or 14 digits with a valid check digit; unique when present |
-| countryOfOrigin | string | ISO 3166 code, such as `IN` |
+| countryOfOrigin | string | ISO 3166 code, such as `IN`. May be empty for sample data; required before real sales |
 | categoryId | ObjectId | Must exist |
-| minAge | number | 3, 5, 8 or 12 |
+| boxAge | integer | The age printed on the box, 1–12 (Q40) |
+| minAge | number | 3, 5, 8 or 12: the first stage at or above `boxAge`, set by the server |
 | minPlayers, maxPlayers | integer | 1–99, min ≤ max |
 | playTimeMin, playTimeMax | integer minutes | 1–600, min ≤ max |
 | priceMinor | integer | Above 0 |
 | currency | string | `INR` |
 | stock | integer | 0 or more |
-| imageKey | string | Key in storage, not a full address |
+| images | array | 1–6 of `{ key, alt, width, height }`; the first is the main image. `key` is in storage, not a full address (Q39) |
 | hasSmallParts | boolean | |
 | archived | boolean | Default false |
 | version | integer | Rises on each admin save |
 | updatedBy | ObjectId | Admin |
+| ratingCount, ratingSum | integer | Default 0; changed only by reviews (§8), without raising `version` |
 
 ### carts
 | Field | Type | Rules |
@@ -124,7 +139,7 @@ Up to 10 per user (Q25).
 | --- | --- | --- |
 | orderNumber | string | Unique |
 | userId | ObjectId | |
-| items | array | productId, name, priceMinor, quantity |
+| items | array | productId, sku, name, priceMinor, quantity |
 | totalMinor, currency | | Computed on the server |
 | address | object | Copy |
 | status | `placed`, `packed`, `shipped`, `delivered`, `cancelled` | |
@@ -173,6 +188,10 @@ name, value. Used for order numbers.
 | orders | orderNumber, paymentId, (userId, idempotencyKey) (all unique) | Safety |
 | payments | (userId, idempotencyKey), (provider, providerRef) (unique) | Repeats and webhooks |
 | webhookEvents | (provider, eventId) unique; expiry on processedAt | Duplicates, cleanup |
+| reviews | (productId, userId) unique | One review per shopper per product |
+| reviews | productId, status, createdAt, _id | Reviews on a product page |
+| reviews | status, createdAt, _id | Admin review queue |
+| reviews | userId | Closing an account |
 
 Add an index only with the query it serves. Check new queries with `explain` and remove unused ones.
 
@@ -181,8 +200,8 @@ Add an index only with the query it serves. Check new queries with `explain` and
 ## 6. Reading data
 
 - Ask the database only for the fields the screen needs, and return plain objects (`lean`).
-- **List shape** (product card): id, slug, name, priceMinor, currency, imageKey as a URL, minAge, players, play time, hasSmallParts, in stock. No description.
-- **Detail shape** adds description, category and stock.
+- **List shape** (product card): id, slug, name, priceMinor, currency, the main image as a URL, minAge, players, play time, hasSmallParts, in stock, average rating and count. No description.
+- **Detail shape** adds all images, description, category, boxAge and stock.
 - Order lists return number, date, total, status. Items come with the detail only.
 - Admin-only fields never appear in public shapes.
 - No query per row: collect ids and fetch once.
@@ -193,6 +212,8 @@ Add an index only with the query it serves. Check new queries with `explain` and
 | Order history | 12 | 50 | Page number |
 | Admin products | 20 | 100 | Page number |
 | Admin orders, customers | 20 | 100 | Cursor (Q24) |
+| Reviews on a product | 10 | 50 | Page number |
+| Admin reviews | 20 | 100 | Cursor |
 
 - Queries time out after 5 seconds, vendor calls after 10. Request bodies are limited to 100 KB.
 - **Caching:** public catalogue pages may be up to 60 seconds old (Q23); checkout checks price and stock again. Cart, order, account and admin data are never cached.
@@ -201,12 +222,41 @@ Add an index only with the query it serves. Check new queries with `explain` and
 
 | Data | Grows with | Kept |
 | --- | --- | --- |
-| orders, payments | Sales | Always; review archiving after a year of real use |
+| orders, payments | Sales | Always; consider archiving after a year of real use |
+| reviews | Delivered orders | Until the writer deletes it or closes the account |
 | webhookEvents | Payments | 30 days |
 | sessions | Sign-ins | Until expiry; confirm Better Auth removes them |
 | images | Catalogue | Delete replaced images; expire uploads never saved |
 
 - Products that were ordered are archived, others deleted with their image. Categories are deleted only when empty.
-- Closing an account anonymises the user and removes cart and addresses. Orders and payments keep their copies; `SECURITY.md` must say for how long.
+- Closing an account anonymises the user and removes cart, addresses and reviews. Orders and payments keep their copies; `SECURITY.md` must say for how long.
 - Schema changes after launch use numbered scripts in `scripts/migrations/`, recorded in a `migrations` collection.
 - The free Atlas tier cannot enable backups, has 512 MB of storage and about 100 operations a second ([limits, mirrored docs](https://github.com/Personabo-Technologies/MongoDB-Atlas-Docs/blob/master/reference_free-shared-limitations.md), [pricing](https://www.mongodb.com/pricing)). Confirm the current figures when creating the cluster.
+
+## 8. Reviews
+
+Part of version 1: REV-1 to REV-3 (Q41).
+
+**`reviews` collection**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| productId, userId | ObjectId | Unique together: one review per shopper per product |
+| orderId | ObjectId | A delivered order of this user that contains the product. Found by the server, never sent by the browser |
+| rating | integer | 1–5 |
+| title | string | Optional, up to 80 |
+| body | string | Optional, up to 1000, plain text |
+| authorName | string | First word of the account name, copied when written |
+| status | `pending`, `published`, `rejected` | Shown to others only when `published` |
+| version | integer | Rises each time the writer saves |
+| moderatedBy, moderatedAt | | Admin who last decided |
+
+- **Why a separate collection:** reviews grow without limit, and a record inside MongoDB cannot pass 16 MB.
+- **Average rating:** `ratingSum / ratingCount`, both on the product and counting published reviews only, so lists never count reviews one product at a time.
+- **Totals change with the status**, in one transaction: publishing adds; editing, rejecting, deleting or closing the account takes away, but only if the review was published. Publishing twice counts once.
+- **Editing** a review sends it back to `pending`. A rejected one can be edited and sent again.
+- **Publishing** names the `version` the admin read. If the writer changed it meanwhile, it is refused.
+- **Archived product:** its reviews are kept and hidden with it. A product that was never ordered has none.
+- **Disabled customer:** their reviews stay until an admin rejects them.
+- Nothing is asked about the child.
+- Never add invented or copied reviews, including in sample data. Search engine rating markup appears only when real reviews exist.

@@ -27,6 +27,7 @@ Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.
 | `/admin/categories` | Categories | Admin | 5 |
 | `/admin/orders`, `/admin/orders/[id]` | List, detail | Admin | 5 |
 | `/admin/customers` | Customers | Admin | 5 |
+| `/admin/reviews` | Reviews waiting and decided | Admin | 5 |
 
 ### Access
 
@@ -80,6 +81,8 @@ Invalid values are ignored and dropped from the address. A page past the end sho
 | Image upload fails | Error on the image field; rest of form kept | Product not saved |
 | Admin saves a product that changed meanwhile | "This product changed. Reload to see the latest." | Save refused, so a sale is not undone (Q22) |
 | Category in use is deleted | "Move its products first", with the count | Refused |
+| Review saved | "Thanks. Your review will appear once we've checked it." | Hidden until published |
+| Review changed after the admin opened it | "This review changed. Reload to see the latest." | Nothing published |
 
 ## 4. Shared parts and states
 
@@ -87,7 +90,7 @@ Invalid values are ignored and dropped from the address. A page past the end sho
 **Store footer:** categories, About, information pages (A11).
 
 **Consent banner (PRIV-1):** small, at the bottom of public pages until answered, with Accept and Decline equally prominent. It never blocks shopping or covers the page's main action. "Cookie settings" in the footer opens it again.
-**Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, "View store", log out.
+**Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, Reviews, "View store", log out.
 
 Dates and times are shown in India time, such as `14 Dec 2026, 11:30 am`.
 
@@ -114,14 +117,16 @@ Unless a screen says otherwise:
 ### Product list `/products` and `/category/[slug]`
 - **Purpose:** compare what fits.
 - **Content:** heading (category name and description on category pages); result count; active filter chips with "Clear all"; filters; grid of 12; pagination.
-- **Card:** image, name, price, stage badge, players, play time, small-parts warning, "Out of stock" when relevant (Q8).
+- **Card:** image, name, price, stage badge, players, play time, small-parts warning, "Out of stock" when relevant (Q8), and the rating with its count once there is one (Q42).
 - **Actions:** filter, search, open a product, add to cart.
 - **Empty:** "No games match. Try a wider player range." and "Clear filters".
 
 ### Product page `/products/[slug]`
-- **Content, in order:** breadcrumbs; image; name; price; stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link.
+- **Content, in order:** breadcrumbs; main image with thumbnails; name; price; stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link; reviews.
 - **Actions:** add to cart. A visitor is sent to log in and returns here.
 - **States:** out of stock disables the button; "Only N left" when 5 or fewer (A14); already in cart shows the quantity and a link to the cart.
+- **Reviews:** average rating and count, then published reviews (stars, first name, date, title, text), newest first, 10 at a time with "Show more". None: "No reviews yet." If they fail to load, the rest of the page still works.
+- **Your review:** shown to a signed-in shopper whose order with this product was delivered: 1 to 5 stars, optional title and text, and "Send review". Afterwards it shows the review with its state (waiting, published or not published), "Edit" and "Delete" after a confirm. Editing hides it until it is checked again. Others see one line: "You can review this once it has been delivered to you."
 
 ### Sign up and log in
 - **Sign up:** name, email, password (8 or more, with show/hide). Duplicate email: "An account with this email already exists."
@@ -157,13 +162,13 @@ Order number, items, total, address, links to the order and to the store. Reload
 Newest first, 12 per page: number, date, total, status. Empty: "No orders yet." and "Browse games".
 
 ### Order detail `/orders/[id]`
-Status timeline with the time of each step; items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist.
+Status timeline with the time of each step; items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist. Once Delivered, each of those has "Write a review".
 
 ### Addresses `/addresses`
 List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".
 
 ### Account `/account`
-Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept.
+Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept and reviews are removed.
 
 ## 7. Admin screens
 
@@ -171,7 +176,7 @@ Edit name; email shown, not editable; change password (current and new); close a
 Table: image, name, category, price, stock, state. Search, category and archived filters (A2). Row actions: edit, delete or archive, restore. The delete confirm says which of the two will happen. Empty: "Add your first product".
 
 ### Product form `/admin/products/new`, `/[id]`
-Fields: name, brand, SKU, barcode (optional), country of origin, description, category, minimum age (3, 5, 8, 12), players min and max, play time min and max, price in rupees, stock, small parts, image. Errors sit under fields. Leaving with unsaved changes asks first. After saving, "View on store".
+Fields: name, brand, SKU, barcode (optional), country of origin, description, category, age on the box (the stage is shown from it), players min and max, play time min and max, price in rupees, stock, small parts, one to six images with the main one first. Errors sit under fields. Leaving with unsaved changes asks first. After saving, "View on store".
 
 ### Categories `/admin/categories`
 List with product counts; add, rename in place, delete. Duplicate names refused.
@@ -181,6 +186,9 @@ Table: number, date, customer, total, status; filter by status (A2); "Load more"
 
 ### Customers `/admin/customers`
 Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and enable with confirm. An admin's own row has no disable action.
+
+### Reviews `/admin/reviews`
+Table: product, stars, title and text, first name, date, state. Opens on waiting reviews, oldest first; filter by state; "Load more". Actions: "Publish" and "Reject", and "Reject" again takes a published one down. The words cannot be edited. A line says: do not reject for a low rating. Empty: "Nothing waiting."
 
 ## 8. Responsive behaviour
 
@@ -223,4 +231,6 @@ Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and e
 | ADM-3 | Categories |
 | ADM-4 | Admin orders |
 | ADM-5 | Customers |
+| REV-1, REV-2 | Product page, card, order detail |
+| REV-3 | Admin reviews |
 | PRIV-1 | Consent banner and footer link |

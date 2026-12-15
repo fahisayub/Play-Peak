@@ -11,7 +11,6 @@ A running record of decisions, ideas and file changes. `PRD.md` stays the source
 
 | ID | Question | Recommendation |
 | --- | --- | --- |
-| Q1 | Where are the 32 products? The PRD points to a "Product spec" tab that is not in this folder | Add it as `product-spec.md` or a CSV before seeding and design mock-ups |
 | Q12 | The look in `DESIGN.md` | Approve "Cut-paper peak" after seeing a preview |
 
 ## Additions beyond the PRD
@@ -35,6 +34,7 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 | A13 | Page performance budget |
 | A14 | "Only N left" on the product page when stock is 5 or fewer |
 | A15 | Accept or Decline banner for analytics |
+| A16 | Product reviews in version 1 |
 
 ## Log
 
@@ -103,3 +103,15 @@ Not in the original PRD. All kept on 2026-12-14 except A3; kept ones are now in 
 40. **Confirmed.** Q35: Google Analytics and Microsoft Clarity, not our own event logging. Q36: Sentry free plan. Q37: Render free plan now, paid later if needed. Every tool must be removable and replaceable.
 41. **Done.** Put Q35 to Q37 into the documents. Added an `ErrorReporter` port and web analytics adapters. Rules added by me to keep the existing privacy promise: Clarity off on private pages, `age` and `q` removed from analytics addresses, no personal data to any tool. The OPS-1 uptime check is now one check a day. Analytics scripts are left out of the 180 KB JavaScript figure. **Proposed:** consent banner (Q38).
 42. **Confirmed.** Q38: a small Accept or Decline banner; no analytics before Accept. Added to `PRD.md` as PRIV-1 and to the documents it affects. Committed Q35 to Q38 with `TEST-PLAN.md` and `OPERATIONS.md`.
+43. **Confirmed.** You asked for real products with real descriptions and images, and a database design that covers ids and reviews. This replaces the earlier idea of made-up sample products. The database connection details will come later.
+44. **Done.** Extended `DATA-MODEL.md`: what each id is for, variants, several images, age on the box, `sku` on order lines and a review design. **Proposed:** Q39 to Q41.
+45. **Done.** Wrote `CONTENT.md` as a draft, with blanks in square brackets for business details. It adds a demo-shop line and a line saying product names and pictures belong to their makers.
+46. **Done.** Q1 closed: wrote `product-spec.md` and `seed/products.json` with 32 real products from Chalk and Chuckles, Shumee, Smartivity, Imagimake, Skillmatics and the Toycra shop. Ages were taken from the box, which differed from the shop text for The Princess Race, Dig Up and Mapology India. Descriptions are our own. Stock is sample data; players, play time and small parts are marked where estimated. Images (113) sit in `seed/images/`, left out of Git because they belong to their makers.
+47. **Confirmed.** Q39: up to six images per product. Q40: store the age on the box and file under the next stage up. This replaces "keep one image" in entry 28.
+48. **Confirmed.** Q41: reviews are part of version 1, not later as I recommended. Only delivered purchases can be reviewed and an admin checks each one.
+49. **Done.** Added reviews as REV-1 to REV-3 to `PRD.md` and every document they touch, including the build plan (Phase 5). Rules I added: admins never change a review's words or reject it for a low rating, publishing checks the version, no reviews in seed data. Added India's review standard to the legal checklist. **Proposed:** Q42.
+50. **Confirmed.** Q42: the star rating shows on product cards as well as the product page, once a product has a published review. The documents already say so.
+
+### 2026-12-15
+
+51. **Confirmed.** Committed the product list, content and review changes locally, without the pictures and without pushing. Next: a preview page to decide Q12.

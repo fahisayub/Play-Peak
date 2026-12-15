@@ -24,7 +24,7 @@
 | 401 | `UNAUTHENTICATED` | Signed out |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` | Wrong role, disabled |
 | 404 | `NOT_FOUND` | Missing, or not yours |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED` | Conflicts |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
 
@@ -34,6 +34,7 @@
 | --- | --- |
 | Sign in, sign up, change password, close account | 5 a minute per visitor |
 | `POST /orders` | 10 a minute per user |
+| Save or delete a review | 5 a minute per user |
 | Upload URL | 30 a minute per admin |
 | Public reads | 120 a minute per visitor |
 | Everything else signed in | 120 a minute per user |
@@ -62,12 +63,17 @@ Query: `q` (up to 80), `age` (3, 5, 8, 12), `playersMin`, `playersMax`, `categor
 { "data": [ { "id": "…", "slug": "river-race", "name": "River Race",
     "priceMinor": 69900, "currency": "INR", "imageUrl": "…", "minAge": 5,
     "minPlayers": 2, "maxPlayers": 4, "playTimeMin": 20, "playTimeMax": 30,
-    "hasSmallParts": true, "inStock": true } ],
+    "hasSmallParts": true, "inStock": true, "ratingAverage": 4.5, "ratingCount": 12 } ],
   "meta": { "total": 14, "page": 1, "pageCount": 2 } }
 ```
 
 ### `GET /products/:slug`
-The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, stock, category `{ name, slug }` and updatedAt. Archived: 404.
+The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, boxAge, images, stock, category `{ name, slug }` and updatedAt. Archived: 404.
+
+`ratingAverage` has one decimal and is `null` while `ratingCount` is 0.
+
+### `GET /products/:slug/reviews`
+Query: `page` (1), `pageSize` (10, max 50). Published only, newest first: `[ { id, authorName, rating, title, body, createdAt } ]` with the usual page `meta`. Archived or unknown product: 404.
 
 ### `GET /categories`
 `[ { id, name, slug, description } ]`
@@ -143,17 +149,27 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `GET /orders/:id` | items, address, total, status, statusHistory `{ status, at }` | `NOT_FOUND` |
 | `POST /orders/:id/cancel` | Order | `INVALID_STATE` unless Placed |
 
-## 7. Account (S)
+## 7. Reviews (S, own)
+
+| Endpoint | Body | Returns | Errors |
+| --- | --- | --- | --- |
+| `GET /reviews/mine/:productId` | | `{ canReview, review }`; `review` is null or `{ rating, title, body, status }` | `NOT_FOUND` |
+| `PUT /reviews/mine/:productId` | `{ rating, title?, body? }` | The review, now `pending` | `REVIEW_NOT_ALLOWED` without a delivered order, `PRODUCT_UNAVAILABLE` |
+| `DELETE /reviews/mine/:productId` | | `{ "outcome": "deleted" }` | `NOT_FOUND` |
+
+`PUT` creates or replaces, so repeating it is safe. The server finds the delivered order and takes `authorName` from the account; neither is read from the request. Own-review data is never cached.
+
+## 8. Account (S)
 
 ### `POST /account/close`
-`{ "password": "…" }`. Anonymises the account, removes cart and addresses, ends all sessions. Orders stay. The last admin account cannot be closed (`INVALID_STATE`).
+`{ "password": "…" }`. Anonymises the account, removes cart, addresses and reviews, ends all sessions. Orders stay. The last admin account cannot be closed (`INVALID_STATE`).
 
-## 8. Admin (A)
+## 9. Admin (A)
 
 | Endpoint | Input | Returns and errors |
 | --- | --- | --- |
 | `GET /admin/products` | `q`, `category`, `archived`, `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
-| `POST /admin/products` | All product fields and `imageKey` | 201; `DUPLICATE` |
+| `POST /admin/products` | All product fields, with `images` as a list of uploaded keys; `minAge` is set from `boxAge` | 201; `DUPLICATE` |
 | `GET /admin/products/:id` | | Full product |
 | `PATCH /admin/products/:id` | Changed fields and `version` | `STALE_VERSION`, `DUPLICATE` |
 | `DELETE /admin/products/:id` | | `{ "outcome": "deleted" | "archived" }` |
@@ -166,6 +182,8 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `PATCH /admin/orders/:id/status` | `{ "status": "packed" }` | `INVALID_STATE` unless it is the next status |
 | `GET /admin/customers` | `q`, `cursor`, `limit` | id, name, email, createdAt, disabled |
 | `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account |
+| `GET /admin/reviews` | `status` (`pending` by default), `cursor`, `limit` (20, max 100) | Review with product name and `version`; `meta.nextCursor`. Waiting reviews come oldest first |
+| `PATCH /admin/reviews/:id` | `{ "status": "published" | "rejected", "version" }` | Review; `STALE_VERSION`. Words and rating cannot be changed |
 | `POST /admin/uploads` | `{ contentType, size }` | `{ uploadUrl, key, headers, expiresAt }` |
 
 ### Image upload
@@ -175,10 +193,10 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 
 Cloudflare R2 does not support form-`POST` uploads, the usual way to have storage enforce a size range ([R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)), so the server check is what counts.
 
-## 9. Health
+## 10. Health
 `GET /api/health` (P): `{ "status": "ok", "database": "ok" }`; 503 when the database cannot be reached. No versions or internal detail.
 
-## 10. Coverage
+## 11. Coverage
 
 | Requirement | Endpoints | Screen |
 | --- | --- | --- |
@@ -191,6 +209,8 @@ Cloudflare R2 does not support form-`POST` uploads, the usual way to have storag
 | ADDR-1 | §5 | Addresses, checkout |
 | CHK-1, CHK-2 | §6 | Checkout, confirming, confirmation |
 | ORD-1, ORD-2 | Orders | History, detail |
+| REV-1, REV-2 | `GET /products/:slug/reviews`, §7 | Product page, order detail |
+| REV-3 | Admin reviews | Admin reviews |
 | ADM-1, ADM-2, ADM-6 | Admin products, uploads | Admin products |
 | ADM-3 | Admin categories | Categories |
 | ADM-4 | Admin orders | Admin orders |
