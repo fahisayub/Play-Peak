@@ -36,7 +36,9 @@ describe('design tokens', () => {
   it('has no literal colour outside the token block', () => {
     const offenders = files.flatMap((path) => {
       const text = outsideTokenBlock(path);
-      const found = text.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/g);
+      const found = text.match(
+        /#[0-9a-fA-F]{3,8}\b|(?<![A-Za-z])(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/g,
+      );
       return found ? [`${relative(SRC, path)}: ${found.join(', ')}`] : [];
     });
     expect(offenders).toEqual([]);

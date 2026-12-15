@@ -124,7 +124,8 @@ schema.index({ sku: 1 }, { unique: true });
 schema.index({ gtin: 1 }, { unique: true, partialFilterExpression: { gtin: { $type: 'string' } } });
 schema.index({ archived: 1, createdAt: -1, _id: -1 });
 schema.index({ archived: 1, categoryId: 1, createdAt: -1, _id: -1 });
-schema.index({ archived: 1, minAge: 1, name: 1, _id: 1 });
+// Serves the age filter: closest minimum age first, then by name.
+schema.index({ archived: 1, minAge: -1, name: 1, _id: 1 });
 schema.index({ archived: 1, priceMinor: 1 });
 
 export const defineProductModel = (connection: Connection) =>

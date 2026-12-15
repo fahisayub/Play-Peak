@@ -13,7 +13,7 @@ Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.
 | `/category/[slug]` | Category list (Q16) | Anyone | 3 |
 | `/products/[slug]` | Product page | Anyone | 3 |
 | `/about` | About | Anyone | 3 |
-| `/privacy`, `/terms`, `/shipping-returns`, `/contact` | Information pages (A11) | Anyone | 6 |
+| `/privacy`, `/terms`, `/shipping-returns`, `/contact` | Information pages (A11) | Anyone | 3 |
 | `/sign-up`, `/log-in` | Sign up, log in | Signed out | 2 |
 | `/cart` | Cart | Signed in | 4 |
 | `/checkout` | Checkout | Signed in | 4 |

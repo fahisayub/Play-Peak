@@ -237,9 +237,50 @@
   animation: banner-in 400ms var(--ease-out) 600ms backwards;
 }
 
+@keyframes pop {
+  40% {
+    transform: scale(1.07);
+  }
+}
+@keyframes settle {
+  0% {
+    transform: translateY(8px) scale(0.97);
+  }
+  55% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Cards rise 40ms apart when the results change; --i is set per card (up to 12). */
+@utility animate-card-in {
+  animation: page-in var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@utility animate-pop {
+  animation: pop var(--duration-slow) var(--ease-spring);
+}
+@utility animate-settle {
+  animation: settle var(--duration-slow) var(--ease-spring);
+}
+@utility animate-sheet-in {
+  animation: sheet-in var(--duration-slow) var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
-  .animate-banner-in {
+  .animate-banner-in,
+  .animate-card-in,
+  .animate-pop,
+  .animate-settle,
+  .animate-sheet-in {
     animation: none;
   }
   /* The skeleton still fades between full and half opacity: that is information, not decoration. */

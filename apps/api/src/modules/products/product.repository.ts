@@ -26,10 +26,71 @@ export interface ProductInput {
   hasSmallParts: boolean;
 }
 
+/** Everything a shopper can narrow by. Filters combine with AND (CAT-3). */
+export interface ProductFilter {
+  q?: string;
+  /** The chosen stage (3, 5, 8 or 12): products from this stage or younger match. */
+  age?: number;
+  playersMin?: number;
+  playersMax?: number;
+  categoryId?: string;
+  priceMin?: number;
+  priceMax?: number;
+}
+
+export interface ProductSummaryRecord {
+  id: string;
+  slug: string;
+  name: string;
+  priceMinor: number;
+  currency: string;
+  /** The first picture's key, or none. */
+  imageKey?: string;
+  minAge: number;
+  minPlayers: number;
+  maxPlayers: number;
+  playTimeMin: number;
+  playTimeMax: number;
+  hasSmallParts: boolean;
+  stock: number;
+  ratingCount: number;
+  ratingSum: number;
+  updatedAt: Date;
+}
+
+export interface ProductRecord extends ProductSummaryRecord {
+  description: string;
+  brand: string;
+  sku: string;
+  gtin?: string;
+  countryOfOrigin: string;
+  boxAge: number;
+  categoryId: string;
+  images: ProductImageInput[];
+}
+
+export interface ProductPage {
+  items: ProductSummaryRecord[];
+  total: number;
+}
+
+export interface ClosestRecords {
+  /** The chosen age or younger, but too few players. Most players first. */
+  fewerPlayers: ProductSummaryRecord[];
+  /** The right number of players, but made for older children. Youngest first. */
+  olderChildren: ProductSummaryRecord[];
+}
+
 export interface ProductRepository {
   /**
    * Adds the product unless one with this SKU exists, and never changes an existing one, so running
    * the seed again cannot undo an admin's edit. Returns whether it was added.
    */
   addIfMissing(input: ProductInput): Promise<boolean>;
+  /** Archived products never appear. With an age, the closest minimum age comes first; otherwise newest first. */
+  search(filter: ProductFilter, paging: { page: number; pageSize: number }): Promise<ProductPage>;
+  /** Archived products are not found. */
+  findBySlug(slug: string): Promise<ProductRecord | null>;
+  /** Up to `limit` of each kind, for the empty result screen (Q43). Other filters stay applied. */
+  findClosest(filter: ProductFilter, limit: number): Promise<ClosestRecords>;
 }

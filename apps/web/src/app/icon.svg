@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 30" width="34" height="30">
+  <!-- The Play Peak mark: ink peak, yellow cap. A standalone file, so it repeats the --pp-ink and --pp-yellow values. -->
+  <path d="M1 29 13 7l5 9 4-6 11 19z" fill="#12161C"/>
+  <path d="M13 7l5 9-3-1-2 3-2-3-3 1z" fill="#F7D21A"/>
+</svg>

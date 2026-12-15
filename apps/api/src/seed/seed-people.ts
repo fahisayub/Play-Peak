@@ -9,7 +9,10 @@ export interface PeopleReport {
 
 export const DEMO_SHOPPER_EMAIL = 'shopper@example.com';
 
-async function findByEmail(identity: IdentityProvider, email: string): Promise<Identity | undefined> {
+async function findByEmail(
+  identity: IdentityProvider,
+  email: string,
+): Promise<Identity | undefined> {
   const { users } = await identity.listUsers({ q: email, limit: 10 });
   return users.find((user) => user.email === email.toLowerCase());
 }
@@ -21,7 +24,12 @@ export async function seedPeople(
 ): Promise<PeopleReport> {
   const report: PeopleReport = { adminCreated: false };
   if (!(await findByEmail(identity, admin.email))) {
-    await identity.createUser({ name: 'Play Peak admin', email: admin.email, password: admin.password, role: 'admin' });
+    await identity.createUser({
+      name: 'Play Peak admin',
+      email: admin.email,
+      password: admin.password,
+      role: 'admin',
+    });
     report.adminCreated = true;
   }
   if (options.demo && !(await findByEmail(identity, DEMO_SHOPPER_EMAIL))) {

@@ -3,7 +3,7 @@ import { Container } from '@/components/container';
 import { LogInForm } from '@/features/auth/log-in-form';
 import { redirectIfSignedIn } from '@/features/auth/server-session';
 
-export const metadata: Metadata = { title: 'Log in' };
+export const metadata: Metadata = { title: 'Log in', robots: { index: false, follow: false } };
 
 export default async function LogInPage({
   searchParams,

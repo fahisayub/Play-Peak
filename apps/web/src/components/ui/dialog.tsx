@@ -8,21 +8,29 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-/** A confirm dialog for destructive actions: centred card over a dim layer. Escape and the layer close it. */
+const POSITION = {
+  centre:
+    'left-1/2 top-1/2 w-[min(440px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 rounded-card border-[1.5px] border-ink p-6',
+  /** The phone filter sheet: slides up from the bottom (DESIGN.md section 7). */
+  sheet:
+    'inset-x-0 bottom-0 max-h-[85dvh] w-full overflow-y-auto rounded-t-card border-t-[1.5px] border-ink p-5 animate-sheet-in',
+} as const;
+
+/**
+ * A confirm dialog for destructive actions (centred card) or the phone filter sheet (`position="sheet"`),
+ * over a dim layer. Escape and the layer close it.
+ */
 export function DialogContent({
   className,
   children,
+  position = 'centre',
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content>) {
+}: ComponentProps<typeof DialogPrimitive.Content> & { position?: keyof typeof POSITION }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[var(--pp-scrim)]" />
       <DialogPrimitive.Content
-        className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-[min(440px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2',
-          'rounded-card border-[1.5px] border-ink bg-card p-6 shadow-card',
-          className,
-        )}
+        className={cn('fixed z-50 bg-card shadow-card', POSITION[position], className)}
         {...props}
       >
         {children}
@@ -47,6 +55,7 @@ export function DialogDescription({
   return <DialogPrimitive.Description className={cn('mt-3', className)} {...props} />;
 }
 
+/** @public Used by the confirm dialogs (removing a cart line, deleting a review) from Phase 4. */
 export function DialogActions({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('mt-5 flex flex-wrap justify-end gap-3', className)} {...props} />;
 }

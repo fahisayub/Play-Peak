@@ -39,6 +39,11 @@ export function createApp({
   app.disable('x-powered-by');
   app.use(requestId);
   app.use(requestLogger(logger));
+  // The API is never a search result (SEO.md section 1).
+  app.use((_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex');
+    next();
+  });
   app.use(helmet());
   app.use(cors({ origin: webOrigin, credentials: true }));
   beforeJson?.(app);

@@ -357,7 +357,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [x] Next.js 16 app in `apps/web` with TypeScript strict, Tailwind v4 and shadcn/ui; Baloo 2 and Figtree through `next/font`
 - [x] `DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it (done as a Vitest scan that fails on a literal colour or font and checks the token block against `DESIGN.md`, rather than an ESLint rule)
 - [x] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback. Page changes use a `template.tsx` rise animation (14px, 320ms) instead of View Transitions, decided in the design review.
-- [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry (done: button, input, label, form field, password field, dialog, toast, skeleton, empty state, inline error. Select and textarea wait for the phase whose form first needs them; the inline error's retry is wired in Phase 3.)
+- [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry (done: button, input, label, form field, password field, dialog, toast, skeleton, empty state, inline error. Select and textarea wait for the phase whose form first needs them; the inline error's retry is used by the product list from Phase 3.)
 - [x] Full-page error and 404 pages as in `SCREENS.md`
 
 **Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
@@ -372,31 +372,31 @@ Requirements: CAT-1 to CAT-6, HOME-1, SEO-1, INFO-1 (and PRIV-1 for the footer l
 
 **API**
 
-- [ ] `GET /categories`
-- [ ] `GET /products` with `q`, `age`, `playersMin`, `playersMax`, `category`, `priceMin`, `priceMax`, `page`; 12 per page, maximum page size enforced; archived products hidden (CAT-1)
-- [ ] Age rule: `minAge <= age`, ordered by closest minimum age first (PRD section 4)
-- [ ] Players rule: ranges overlap, meaning `product.minPlayers <= playersMax` and `product.maxPlayers >= playersMin`
-- [ ] Search: case-insensitive partial match on name; escape special characters and limit length (CAT-2)
-- [ ] Filters combine (AND) with each other and with search (CAT-3)
-- [ ] `meta` returns total, page and page count
-- [ ] `GET /products/:slug` returns the full product including stock and small-parts flag; archived returns 404 for the public (CAT-4)
-- [ ] Unit tests for age, players, price and search rules; integration tests for combined filters on seed data
+- [x] `GET /categories`
+- [x] `GET /products` with `q`, `age`, `playersMin`, `playersMax`, `category`, `priceMin`, `priceMax`, `page`; 12 per page, maximum page size enforced; archived products hidden (CAT-1)
+- [x] Age rule: `minAge <= age`, ordered by closest minimum age first (PRD section 4)
+- [x] Players rule: ranges overlap, meaning `product.minPlayers <= playersMax` and `product.maxPlayers >= playersMin`
+- [x] Search: case-insensitive partial match on name; escape special characters and limit length (CAT-2)
+- [x] Filters combine (AND) with each other and with search (CAT-3)
+- [x] `meta` returns total, page and page count
+- [x] `GET /products/:slug` returns the full product including stock and small-parts flag; archived returns 404 for the public (CAT-4)
+- [x] Unit tests for age, players, price and search rules; integration tests for combined filters on seed data
 
 **Web**
 
-- [ ] Home page with age and players pickers that go to the product list with the right query, then newest products and the how-it-works strip below them (HOME-1)
-- [ ] Product list page: grid, results count, loading skeleton, empty message, error with retry (CAT-1, CAT-2)
-- [ ] Out-of-stock label on cards (CAT-1)
-- [ ] Small-parts warning on cards and product page
-- [ ] Search box in the header, debounced, query held in the address
-- [ ] Filter panel for age, players, category and price; every filter held in the page address, shareable, back button works, "Clear all" (CAT-3)
-- [ ] Pagination keeps the filters
-- [ ] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt); "Only N left" at 5 or fewer in stock (CAT-6)
-- [ ] Category pages at `/category/:slug` with the same filters, from the `category` query (CAT-5)
-- [ ] Empty result after choosing an age and players: "We don't have a game for exactly this yet" and the closest games under two headings, never a blank page (`SCREENS.md`, Q43)
-- [ ] Privacy, terms, shipping and returns, and contact pages from `CONTENT.md`, linked from the footer together with "Cookie settings" (INFO-1, PRIV-1)
-- [ ] Everything in `SEO.md` for home, list, category and product pages: metadata, canonical, structured data, sitemap, `robots.txt`, `noindex` on private pages
-- [ ] About page
+- [x] Home page with age and players pickers that go to the product list with the right query, then newest products and the how-it-works strip below them (HOME-1)
+- [x] Product list page: grid, results count, loading skeleton, empty message, error with retry (CAT-1, CAT-2)
+- [x] Out-of-stock label on cards (CAT-1)
+- [x] Small-parts warning on cards and product page
+- [x] Search box in the header, debounced, query held in the address
+- [x] Filter panel for age, players, category and price; every filter held in the page address, shareable, back button works, "Clear all" (CAT-3)
+- [x] Pagination keeps the filters
+- [x] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt); "Only N left" at 5 or fewer in stock (CAT-6) ("Add to cart" sends a visitor to log in and back. For a signed-in shopper it says the cart opens in the next update, because the cart is Phase 4; "already in cart" also waits for Phase 4. Reviews show "No reviews yet." until Phase 5.)
+- [x] Category pages at `/category/:slug` with the same filters, from the `category` query (CAT-5)
+- [x] Empty result after choosing an age and players: "We don't have a game for exactly this yet" and the closest games under two headings, never a blank page (`SCREENS.md`, Q43)
+- [x] Privacy, terms, shipping and returns, and contact pages from `CONTENT.md`, linked from the footer together with "Cookie settings" (INFO-1, PRIV-1) (the business name, contact email, reply days and grievance officer are still the square-bracket blanks from `CONTENT.md`; the pages mark them in yellow. They need your details before real sales.)
+- [x] Everything in `SEO.md` for home, list, category and product pages: metadata, canonical, structured data, sitemap, `robots.txt`, `noindex` on private pages (done: titles, descriptions, canonical, social tags with a 1200x630 brand picture, Product, BreadcrumbList, Organization and WebSite data, sitemap, robots.txt, noindex on sign up and log in. The Rich Results Test, Search Console and the redirect from other hosts are launch checks in Phase 6.)
+- [x] About page
 
 **Done when (PRD):** filters give correct results on seed data; age 8+ with 2 to 4 players shows only matching products; small-parts products show the warning.
 

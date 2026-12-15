@@ -63,12 +63,24 @@ Query: `q` (up to 80), `age` (3, 5, 8, 12), `playersMin`, `playersMax`, `categor
 { "data": [ { "id": "…", "slug": "river-race", "name": "River Race",
     "priceMinor": 69900, "currency": "INR", "imageUrl": "…", "minAge": 5,
     "minPlayers": 2, "maxPlayers": 4, "playTimeMin": 20, "playTimeMax": 30,
-    "hasSmallParts": true, "inStock": true, "ratingAverage": 4.5, "ratingCount": 12 } ],
+    "hasSmallParts": true, "inStock": true, "ratingAverage": 4.5, "ratingCount": 12,
+    "updatedAt": "2026-12-15T09:30:00.000Z" } ],
   "meta": { "total": 14, "page": 1, "pageCount": 2 } }
 ```
 
+### `GET /products/closest`
+For the empty result screen (SCREENS.md, Q43). Same filters as the list, without `page` and `pageSize`. Returns up to 3 of each kind, with the other filters still applied:
+
+```json
+{ "data": { "fewerPlayers": [ …list shape… ], "olderChildren": [ …list shape… ] } }
+```
+
+- `fewerPlayers`: the chosen age or younger, but with fewer players than wanted (`maxPlayers` below `playersMin`), most players first. Needs `age` and `playersMin`.
+- `olderChildren`: a player count that fits, but made for an older stage (`minAge` above `age`), youngest first. Needs `age` and a players choice.
+- A heading that does not apply is an empty list. An unknown `category` gives two empty lists.
+
 ### `GET /products/:slug`
-The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, boxAge, images, stock, category `{ name, slug }` and updatedAt. Archived: 404.
+The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, boxAge, images, stock, category `{ name, slug }`. Archived: 404.
 
 `ratingAverage` has one decimal and is `null` while `ratingCount` is 0.
 
@@ -206,6 +218,7 @@ Cloudflare R2 does not support form-`POST` uploads, the usual way to have storag
 | CAT-1 to CAT-3 | `GET /products`, `/categories` | Lists, search |
 | CAT-4 to CAT-6 | `GET /products/:slug`, `/categories` | Product, category |
 | HOME-1 | `GET /products?pageSize=4` | Home |
+| CAT-1, Q43 | `GET /products/closest` | Empty result screen |
 | CART-1 | §4 | Cart, header |
 | ADDR-1 | §5 | Addresses, checkout |
 | CHK-1, CHK-2 | §6 | Checkout, confirming, confirmation |

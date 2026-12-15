@@ -2,6 +2,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { Types, type Connection, type mongo } from 'mongoose';
 import type { UserRole } from '@playpeak/shared';
+import { escapeRegex } from '../../../database/escape-regex';
 import { AppError } from '../../../http/app-error';
 import type { Identity, IdentityProvider } from '../../identity.port';
 import {
@@ -14,7 +15,6 @@ const CLOSED_NAME = 'Closed account';
 const MAX_PAGE = 100;
 
 const isObjectId = (value: string): boolean => /^[a-f0-9]{24}$/i.test(value);
-const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function toIdentity(doc: mongo.Document): Identity {
   return {

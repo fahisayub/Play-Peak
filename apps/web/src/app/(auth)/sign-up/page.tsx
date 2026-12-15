@@ -3,7 +3,10 @@ import { Container } from '@/components/container';
 import { SignUpForm } from '@/features/auth/sign-up-form';
 import { redirectIfSignedIn } from '@/features/auth/server-session';
 
-export const metadata: Metadata = { title: 'Create an account' };
+export const metadata: Metadata = {
+  title: 'Create an account',
+  robots: { index: false, follow: false },
+};
 
 export default async function SignUpPage({
   searchParams,

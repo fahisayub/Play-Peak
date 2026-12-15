@@ -34,10 +34,26 @@ export type SeedProduct = z.infer<typeof productSchema>;
 
 /** The four shop categories, with the wording from CONTENT.md section 3. */
 export const SEED_CATEGORIES = [
-  { slug: 'board-games', name: 'Board and card games', description: 'Games for the table, from first matching games to long family evenings.' },
-  { slug: 'puzzles', name: 'Puzzles', description: 'Jigsaws and picture puzzles, from a few big pieces to hundreds of small ones.' },
-  { slug: 'building-science', name: 'Building and science', description: 'Kits to build, test and take apart, with something to show at the end.' },
-  { slug: 'art-pretend-play', name: 'Art and pretend play', description: 'Things to make, draw and act out.' },
+  {
+    slug: 'board-games',
+    name: 'Board and card games',
+    description: 'Games for the table, from first matching games to long family evenings.',
+  },
+  {
+    slug: 'puzzles',
+    name: 'Puzzles',
+    description: 'Jigsaws and picture puzzles, from a few big pieces to hundreds of small ones.',
+  },
+  {
+    slug: 'building-science',
+    name: 'Building and science',
+    description: 'Kits to build, test and take apart, with something to show at the end.',
+  },
+  {
+    slug: 'art-pretend-play',
+    name: 'Art and pretend play',
+    description: 'Things to make, draw and act out.',
+  },
 ] as const;
 
 /** Reads and checks `seed/products.json`, so a typo stops the seed before anything is written. */
@@ -45,10 +61,13 @@ export async function loadSeedProducts(file: string): Promise<SeedProduct[]> {
   const parsed = fileSchema.safeParse(JSON.parse(await readFile(file, 'utf8')));
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    throw new Error(`seed/products.json is not valid at ${first?.path.join('.')}: ${first?.message}`);
+    throw new Error(
+      `seed/products.json is not valid at ${first?.path.join('.')}: ${first?.message}`,
+    );
   }
   const known = new Set<string>(SEED_CATEGORIES.map((category) => category.slug));
   const unknown = parsed.data.products.find((product) => !known.has(product.category));
-  if (unknown) throw new Error(`Product ${unknown.sku} names an unknown category "${unknown.category}".`);
+  if (unknown)
+    throw new Error(`Product ${unknown.sku} names an unknown category "${unknown.category}".`);
   return parsed.data.products;
 }

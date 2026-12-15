@@ -2,6 +2,18 @@ import type { Express } from 'express';
 import { createApp } from './app';
 import type { ApiSettings } from './config/settings';
 import { authRoutes } from './modules/auth';
+import {
+  categoryRoutes,
+  createCategoryController,
+  createCategoryService,
+  createMongoCategoryRepository,
+} from './modules/categories';
+import {
+  createMongoProductRepository,
+  createProductController,
+  createProductService,
+  productRoutes,
+} from './modules/products';
 import { createBetterAuthIdentity } from './platform/auth/providers/better-auth/better-auth.identity';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { ImageStorage } from './platform/storage/storage.port';
@@ -40,11 +52,21 @@ export async function compose(settings: ApiSettings): Promise<Composition> {
   });
   const { storage, kind } = chooseStorage(settings);
   const webOrigin = new URL(settings.BETTER_AUTH_URL).origin;
+  const categories = createMongoCategoryRepository(database.connection);
+  const products = createProductService({
+    products: createMongoProductRepository(database.connection),
+    categories,
+    imageUrl: (key) => storage.publicUrl(key),
+  });
   const app = createApp({
     settings,
     logger,
     reporter,
     database,
+    mount: (api) => {
+      api.use(categoryRoutes(createCategoryController(createCategoryService(categories))));
+      api.use(productRoutes(createProductController(products)));
+    },
     beforeJson: (server) => {
       server.use(
         '/api/auth',

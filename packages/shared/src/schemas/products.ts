@@ -25,8 +25,12 @@ export const productsQuery = pageQuery(PAGE_SIZES.products.default, PAGE_SIZES.p
   },
 );
 
+/** `GET /products/closest`: the same filters, without paging. Used by the empty result screen (Q43). */
+export const closestProductsQuery = productsQuery.omit({ page: true, pageSize: true });
+
 export const productSlugParams = z.object({ slug: z.string().trim().min(1).max(120) });
 
 export const reviewsQuery = pageQuery(PAGE_SIZES.reviews.default, PAGE_SIZES.reviews.max);
 
 export type ProductsQuery = z.infer<typeof productsQuery>;
+export type ClosestProductsQuery = z.infer<typeof closestProductsQuery>;

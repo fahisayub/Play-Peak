@@ -3,6 +3,7 @@ import { AGE_STAGES } from '@playpeak/shared';
 import { Container } from '@/components/container';
 import { CookieSettingsButton } from '@/components/cookie-settings-button';
 import { Logo } from '@/components/logo';
+import { TornEdge } from '@/components/torn-edge';
 
 const CATEGORIES = [
   { slug: 'board-games', name: 'Board and card games' },
@@ -27,14 +28,7 @@ const heading = 'mb-2 font-heading text-xl font-semibold text-paper';
 export function SiteFooter() {
   return (
     <footer className="relative mt-28 bg-ink text-paper">
-      <svg
-        className="absolute inset-x-0 -top-[17px] h-[18px] w-full fill-ink"
-        viewBox="0 0 1200 18"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 18V9l70-4 55 7 90-9 60 6 85-7 75 9 100-8 65 5 95-9 80 10 70-6 105 5 60-8 90 7 100-5v16z" />
-      </svg>
+      <TornEdge className="fill-ink" />
       <Container className="grid grid-cols-2 gap-x-6 gap-y-8 pb-10 pt-14 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-10">
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo tone="dark" />

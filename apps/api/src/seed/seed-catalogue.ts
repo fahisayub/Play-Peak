@@ -41,16 +41,29 @@ async function uploadImages(deps: CatalogueDeps, product: SeedProduct) {
 }
 
 /** Adds the categories and products that are missing. Existing ones are left exactly as they are. */
-export async function seedCatalogue(deps: CatalogueDeps, products: SeedProduct[]): Promise<CatalogueReport> {
+export async function seedCatalogue(
+  deps: CatalogueDeps,
+  products: SeedProduct[],
+): Promise<CatalogueReport> {
   const ids = new Map<string, string>();
-  for (const category of SEED_CATEGORIES) ids.set(category.slug, (await deps.categories.ensure(category)).id);
+  for (const category of SEED_CATEGORIES)
+    ids.set(category.slug, (await deps.categories.ensure(category)).id);
 
-  const report: CatalogueReport = { categories: ids.size, productsAdded: 0, productsKept: 0, imagesUploaded: 0 };
+  const report: CatalogueReport = {
+    categories: ids.size,
+    productsAdded: 0,
+    productsKept: 0,
+    imagesUploaded: 0,
+  };
   for (const product of products) {
     const { images, uploaded } = await uploadImages(deps, product);
     report.imagesUploaded += uploaded;
     const { category, images: _files, ...fields } = product;
-    const added = await deps.products.addIfMissing({ ...fields, categoryId: ids.get(category)!, images });
+    const added = await deps.products.addIfMissing({
+      ...fields,
+      categoryId: ids.get(category)!,
+      images,
+    });
     if (added) report.productsAdded++;
     else report.productsKept++;
   }

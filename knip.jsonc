@@ -7,20 +7,12 @@
       // Models are used by the repositories, which arrive with each feature phase (Phase 3 onward).
       "entry": ["src/**/*.model.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"],
-      // Built in Phase 2 (Build plan 2.3) and first used by the catalogue controllers in Phase 3.
-      "ignore": ["src/platform/http/responses.ts"],
     },
     "apps/web": {
       "entry": ["src/app/**/*.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"],
-      // Base components from Build plan 2.8, first used by the cart and checkout screens (Phase 4).
-      "ignore": [
-        "src/components/empty-state.tsx",
-        "src/components/inline-error.tsx",
-        "src/components/ui/dialog.tsx",
-      ],
-      // `tailwindcss` is imported from CSS, which Knip does not follow. The dialog library is used by dialog.tsx, ignored above.
-      "ignoreDependencies": ["tailwindcss", "@radix-ui/react-dialog"],
+      // `tailwindcss` is imported from CSS, which Knip does not follow.
+      "ignoreDependencies": ["tailwindcss"],
     },
     "packages/shared": { "project": ["src/**/*.ts"] },
     "packages/config": {},

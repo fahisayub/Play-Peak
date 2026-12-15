@@ -42,6 +42,12 @@ describe('health', () => {
     expect(res.body).toEqual({ status: 'ok', database: 'ok' });
   });
 
+  it('tells search engines the API is not a result', async () => {
+    const { app } = build();
+    expect((await request(app).get('/api/health')).headers['x-robots-tag']).toBe('noindex');
+    expect((await request(app).get('/api/nope')).headers['x-robots-tag']).toBe('noindex');
+  });
+
   it('answers 503 when the database cannot be reached, without detail', async () => {
     const down: Database = {
       isHealthy: async () => false,

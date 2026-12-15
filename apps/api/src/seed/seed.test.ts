@@ -65,7 +65,12 @@ describe('running the seed', () => {
     const report = await runSeed(deps, options());
     expect(report.people.adminCreated).toBe(true);
     expect(report.people.demoShopper?.password.length).toBeGreaterThanOrEqual(12);
-    expect(report.catalogue).toMatchObject({ categories: 4, productsAdded: 33, productsKept: 0, imagesUploaded: 117 });
+    expect(report.catalogue).toMatchObject({
+      categories: 4,
+      productsAdded: 33,
+      productsKept: 0,
+      imagesUploaded: 117,
+    });
     expect(storage.files.size).toBe(117);
     const admin = (await deps.identity.listUsers({ q: 'admin@example.com', limit: 5 })).users[0];
     expect(admin?.role).toBe('admin');
@@ -78,7 +83,9 @@ describe('running the seed', () => {
     for (const doc of docs) {
       expect([3, 5, 8, 12]).toContain(doc.minAge);
       expect(doc.minAge).toBeGreaterThanOrEqual(doc.boxAge);
-      expect(doc.images.every((image) => /^products\/seed-[\w-]+\.(jpg|png|webp)$/.test(image.key))).toBe(true);
+      expect(
+        doc.images.every((image) => /^products\/seed-[\w-]+\.(jpg|png|webp)$/.test(image.key)),
+      ).toBe(true);
       expect([doc.ratingCount, doc.ratingSum, doc.version, doc.archived]).toEqual([0, 0, 0, false]);
     }
   });
@@ -88,16 +95,25 @@ describe('running the seed', () => {
     await Product.updateOne({ sku: 'BG-001' }, { $set: { stock: 3, priceMinor: 12300 } });
     const again = await runSeed(deps, options());
     expect(again.people).toEqual({ adminCreated: false });
-    expect(again.catalogue).toMatchObject({ productsAdded: 0, productsKept: 33, imagesUploaded: 0 });
+    expect(again.catalogue).toMatchObject({
+      productsAdded: 0,
+      productsKept: 33,
+      imagesUploaded: 0,
+    });
     expect(await Product.countDocuments()).toBe(33);
-    expect(await Product.findOne({ sku: 'BG-001' }).lean()).toMatchObject({ stock: 3, priceMinor: 12300 });
+    expect(await Product.findOne({ sku: 'BG-001' }).lean()).toMatchObject({
+      stock: 3,
+      priceMinor: 12300,
+    });
     expect((await deps.identity.listUsers({ q: 'example.com', limit: 50 })).users).toHaveLength(2);
   });
 });
 
 describe('safety', () => {
   it('refuses production unless forced, and then makes no demo shopper', async () => {
-    await expect(runSeed(deps, options({ production: true }))).rejects.toThrow(/production.*--force/);
+    await expect(runSeed(deps, options({ production: true }))).rejects.toThrow(
+      /production.*--force/,
+    );
     const forced = await runSeed(deps, options({ production: true, force: true }));
     expect(forced.people.demoShopper).toBeUndefined();
   });
