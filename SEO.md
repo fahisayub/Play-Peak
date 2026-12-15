@@ -1,6 +1,6 @@
 # Play Peak SEO specification
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.7. Requirement SEO-1.
+**Status: confirmed, 2026-12-15.** Build plan step 0.7. Requirement SEO-1.
 
 ## 1. Indexing switch
 

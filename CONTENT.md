@@ -1,6 +1,6 @@
 # Play Peak content
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.2. `PRD.md` wins on behaviour, `DESIGN.md` §9 on voice. Messages for errors and empty screens are in `SCREENS.md`.
+**Status: confirmed, 2026-12-15.** Build plan step 0.2. `PRD.md` wins on behaviour, `DESIGN.md` §9 on voice. Messages for errors and empty screens are in `SCREENS.md`.
 
 Text in `[square brackets]` is missing information that you need to supply.
 

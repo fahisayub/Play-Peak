@@ -129,7 +129,7 @@ Every collection also has createdAt and updatedAt. Field types, limits and index
 
 ## 7. API
 
-REST under `/api/v1`. `POST /orders` returns either the completed order or the next payment step. Sign-in and account endpoints come from Better Auth under `/api/auth`. Success returns `{ data, meta? }`; errors return `{ error: { code, message, fields? } }`.
+REST under `/api/v1`. `POST /orders` returns either the completed order or the next payment step, or `processing` when the same checkout is repeated while its payment is still pending. Sign-in and account endpoints come from Better Auth under `/api/auth`. Success returns `{ data, meta? }`; errors return `{ error: { code, message, fields? } }`.
 
 | Access | Endpoint | Purpose |
 | --- | --- | --- |

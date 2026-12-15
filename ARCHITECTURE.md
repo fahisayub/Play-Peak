@@ -66,7 +66,7 @@ Request path: `middleware → route → controller → service → repository �
 
 - `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
-- `IdentityProvider`: current session, require role, revoke sessions, disable user. Better Auth's route mounting stays inside its adapter.
+- `IdentityProvider`: current session, require role, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
 - `Logger`: our levels and fields.
 - `ErrorReporter`: `report(error, context)`. The context carries the request id and no personal data.
 
@@ -88,15 +88,7 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 - A validation middleware parses `params`, `query` and `body` with shared schemas. Unknown body fields are dropped, so `role`, `userId` and prices from the client never reach a service.
 - Services throw `AppError(code, status, message, fields?)`. One error handler turns every error into the response shape and hides internals.
 
-| Status | Codes |
-| --- | --- |
-| 400 | `VALIDATION_ERROR` |
-| 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` |
-| 404 | `NOT_FOUND` (also used for someone else's data) |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` |
-| 429 | `RATE_LIMITED` |
-| 500 | `INTERNAL` |
+The status codes and error codes are listed once, in `API.md` §1. In code they are one constant in `packages/shared`.
 
 ## 5. Sign-in and access
 
@@ -111,7 +103,7 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 
 **Checkout (`POST /orders`)**
 
-1. If `(userId, idempotencyKey)` was seen, return that result.
+1. If `(userId, idempotencyKey)` was seen, return that result. If its payment is still `pending` (a second click while the first runs), return `202 { status: 'processing', paymentId }`; the web app opens the confirming screen (Q48).
 2. Load the cart. Reject if empty, if a product is unavailable or out of stock, or if a price differs (`CART_CHANGED`).
 3. Write a `payments` record: pending, with provider, amount, currency and a copy of the lines and address. A new attempt after a failure uses a new idempotency key.
 4. Call the provider. `requires_action` returns what the web panel needs; `failed` marks the record and keeps the cart; `completed` goes to step 5.
@@ -121,7 +113,11 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 
 `GET /api/v1/payments/:id` (owner only) lets the web app follow a payment that is still confirming.
 
-The response of `POST /orders` is `{ status: 'completed', order }` or `{ status: 'requires_action', paymentId, provider, clientData }`.
+The response of `POST /orders` is `{ status: 'completed', order }`, `{ status: 'requires_action', paymentId, provider, clientData }` or, for a repeated key whose payment is still pending, `{ status: 'processing', paymentId }`.
+
+`database.runInTransaction` uses the driver's retrying transaction helper with a time limit, because two buyers for one item make MongoDB abort one transaction with a write conflict. Everything inside a transaction must therefore be safe to run again.
+
+**Close account:** one transaction removes the person's reviews, cart and addresses and corrects the rating totals; then `IdentityProvider.anonymise` runs; then sessions end. Running it again finishes an interrupted close, because Better Auth's data cannot join our transaction.
 
 Stock is not reserved while a shopper pays; the refund covers the rare clash. If reservation is needed later, it is added to these two functions.
 

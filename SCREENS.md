@@ -1,6 +1,6 @@
 # Play Peak screens, journeys and responsive behaviour
 
-**Status: draft for review, 2026-12-14.** Covers Build plan steps 0.3 and 0.4. `PRD.md` wins on behaviour and `DESIGN.md` on looks.
+**Status: confirmed, 2026-12-15.** Covers Build plan steps 0.3 and 0.4. `PRD.md` wins on behaviour and `DESIGN.md` on looks.
 
 Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.md`, confirmed on 2026-12-14 and now in the PRD.
 

@@ -1,6 +1,6 @@
 # Play Peak security, privacy and legal
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.9. The legal notes are a checklist for a professional, not legal advice.
+**Status: confirmed, 2026-12-15.** Build plan step 0.9. The legal notes are a checklist for a professional, not legal advice.
 
 ## 1. Who can do what
 
@@ -24,7 +24,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 
 | Threat | Defence |
 | --- | --- |
-| Password guessing | Rate limits by visitor **and** by email (slows, never locks an account) |
+| Password guessing | Rate limit by visitor (slows, never locks an account). A limit by email is deferred to before real sales, with two-step admin sign-in (Q49) |
 | Faked visitor address to dodge limits | The API is public, so set proxy trust exactly and test both through the web app and directly |
 | Reading another person's data | Every owned query includes the user id |
 | Making yourself admin | Role, user id and prices are dropped from all input |

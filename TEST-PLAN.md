@@ -1,6 +1,6 @@
 # Play Peak test plan
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.10. A requirement is done when its cases pass.
+**Status: confirmed, 2026-12-15.** Build plan step 0.10. A requirement is done when its cases pass.
 
 ## 1. Levels and tools
 
@@ -57,6 +57,12 @@ Tests never use production data or a real payment provider. Each test creates wh
 | Area | Cases |
 | --- | --- |
 | Concurrency | Two buyers, one item: one order, the other refused or refunded. Webhook and request completing together: one order. Publishing one review twice counts it once |
+| Double click | Same key while the first payment is pending returns `processing` and ends on the one order (API); in the browser Pay is disabled while submitting and two clicks send one request (Playwright) |
+| Interrupted account close | Stop after the reviews are removed, run close again: the account ends anonymised, ratings correct, sessions ended |
+| Identity port | One contract suite for all 10 operations, run against the fake and the Better Auth adapter |
+| Refund retry | The daily job retries `refund_pending`: it ends `refunded`, or stays pending when the refund fails again, and never refunds twice |
+| Settings | CI fails when a name in `.env.example` is missing from the settings schema, or the reverse |
+| Hosting (manual, Phase 2.7) | Through the web address and directly to the API, the rate limit sees the real visitor address; the first request after both services sleep either completes or shows the waking message (timeouts set from the measurement) |
 | Delayed payment | Success later; duplicate event; events out of order; bad signature; crash before commit then retry; stock gone gives a refund; refund failure stays `refund_pending` |
 | Access | Every row of `SECURITY.md` §1; direct calls to the API with forged headers |
 | Dates | Orders just before and after midnight in India; server in another zone shows the same text |

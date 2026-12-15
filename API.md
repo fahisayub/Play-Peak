@@ -1,6 +1,6 @@
 # Play Peak API specification
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.6. Behaviour comes from `PRD.md`, fields and limits from `DATA-MODEL.md`. Exact schemas will live in `packages/shared`.
+**Status: confirmed, 2026-12-15.** Build plan step 0.6. Behaviour comes from `PRD.md`, fields and limits from `DATA-MODEL.md`. Exact schemas will live in `packages/shared`.
 
 ## 1. Conventions
 
@@ -129,6 +129,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | --- | --- | --- |
 | Paid at once | 201 | `{ "status": "completed", "order": … }` |
 | Needs another step | 202 | `{ "status": "requires_action", "paymentId", "provider", "clientData" }` |
+| Same key, first payment still pending | 202 | `{ "status": "processing", "paymentId" }`; the web app shows the confirming screen |
 | Payment failed | 409 | `PAYMENT_FAILED`; cart kept |
 | Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE` |
 | Empty cart | 400 | `VALIDATION_ERROR` |

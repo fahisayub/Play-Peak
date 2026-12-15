@@ -1,6 +1,6 @@
 # Play Peak product list
 
-**Status: draft for review, 2026-12-15.** The 33 seed products named in PRD section 10. Full data is in `seed/products.json`; images are in `seed/images/` (kept out of Git).
+**Status: confirmed, 2026-12-15.** The 33 seed products named in PRD section 10. Full data is in `seed/products.json`; images are in `seed/images/` (kept out of Git).
 
 ## How to read it
 

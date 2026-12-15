@@ -1,6 +1,6 @@
 # Play Peak data model
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.5. `PRD.md` wins on behaviour. Marks such as **(Q25)** point to decisions in `DECISIONS.md`, confirmed on 2026-12-14.
+**Status: confirmed, 2026-12-15.** Build plan step 0.5. `PRD.md` wins on behaviour. Marks such as **(Q25)** point to decisions in `DECISIONS.md`, confirmed on 2026-12-14.
 
 ## 1. Problems that are cheap now and expensive later
 
@@ -178,9 +178,8 @@ name, value. Used for order numbers.
 | products | slug (unique); sku (unique); gtin (unique when present) | Product page, duplicates |
 | products | archived, createdAt, _id | Default list |
 | products | archived, categoryId, createdAt, _id | Category list and delete check |
-| products | archived, minAge, _id | Age filter and ordering |
+| products | archived, minAge, name, _id | Age filter and ordering (closest age first, then name) |
 | products | archived, priceMinor | Price filter |
-| products | archived, nameSearch | Search |
 | carts | userId (unique) | Cart |
 | addresses | userId | Address list |
 | orders | userId, createdAt, _id | History |
@@ -195,7 +194,7 @@ name, value. Used for order numbers.
 
 Add an index only with the query it serves. Check new queries with `explain` and remove unused ones.
 
-**Search:** the PRD asks for partial matching, which cannot use an index efficiently. It is fine for a small catalogue. MongoDB recommends Atlas Search for frequent use; the repository lets us switch without touching the service.
+**Search:** the PRD asks for partial matching, which cannot use an index efficiently, so version 1 has no search index and scans the (small) catalogue. It is fine at 33 products. MongoDB recommends Atlas Search for frequent use; the repository lets us switch without touching the service.
 
 ## 6. Reading data
 

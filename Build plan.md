@@ -43,13 +43,7 @@ play-peak/
     web/                 Next.js
       src/app/(store)/   list, product, cart, checkout, orders, account
       src/app/admin/     products, categories, orders, customers, reviews
-    api/                 Express
-      src/modules/
-        products/        routes, controller, service, model
-        categories/  cart/  addresses/  orders/  users/  uploads/  reviews/
-      src/auth/          Better Auth setup
-      src/middleware/    session, role, validation, errors
-      src/config/        env, database, storage
+    api/                 Express; the folders inside src/ (modules, platform, composition) are in ARCHITECTURE.md section 3
       src/app.ts         builds the app
       src/server.ts      starts it
       scripts/seed.ts
@@ -64,7 +58,7 @@ play-peak/
 
 ## Express standards
 
-- Requests pass route, controller, service, then model. Business rules stay in services.
+- Requests pass route, controller, service, repository, then model (`ARCHITECTURE.md` section 3). Business rules stay in services.
 - Mount Better Auth at `/api/auth/*splat` before `express.json()`.
 - One error handler and one response shape for every endpoint: `{ data, meta? }` or `{ error: { code, message, fields? } }`.
 - Status codes: 400 bad input, 401 signed out, 403 wrong role, 404 missing or not yours, 409 stock or state conflict.
@@ -77,7 +71,7 @@ play-peak/
 | --- | --- | --- |
 | Root directory | Repository root | Repository root |
 | Redeploy when these change | `apps/web`, `packages`, lockfile | `apps/api`, `packages`, lockfile |
-| Environment | `API_URL` (needed at build time), `INTERNAL_API_KEY` (server only), `SITE_URL`, `SITE_INDEXABLE` | `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*`, `INTERNAL_API_KEY` |
+| Environment | The full list is in `OPERATIONS.md` section 2. Web: `API_URL` (needed at build time), `INTERNAL_API_KEY` (server only), `SITE_URL`, `SITE_INDEXABLE` | API: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*`, `INTERNAL_API_KEY` |
 
 - Keep the root directory empty so both builds can reach `packages/shared`.
 - On the [free plan](https://render.com/docs/free), the web app must call the API's public address, so the API has to protect itself.
@@ -104,7 +98,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Decide **what "close account" does**. Recommended: replace name with "Closed account", replace email with a unique placeholder, delete password and sessions, set disabled, keep the user row so old orders still link. Orders keep their copied address and items (PRD section 4).
 - [x] Decide **what happens to an out-of-stock product on the list**. Recommended: still shown with an "Out of stock" label and the add-to-cart button disabled (CAT-1).
 - [x] Decide **default product sort**. Recommended: when an age is chosen, closest minimum age first, then name. With no age, newest first.
-- [x] Decide **how the seed handles images**. Recommended: upload the product images to the bucket once, and store their public URLs in the seed file.
+- [x] Decide **how the seed handles images**. Recommended: upload the product images to the bucket once, and store their storage keys (not full addresses, Q39) in the seed file.
 - [x] Confirm the **assumed defaults** from PRD section 12: 12 products per page, 8-character minimum password, 2 MB images, rupee prices with no tax or shipping.
 - [x] Decide whether products need **more fields** than PRD section 6: brand, SKU, manufacturer, country of origin, more than one image. Some may be required before real sales, and they improve search listings. **(beyond PRD)**
 - [x] Decide whether each category gets **its own address** (`/category/<slug>`) using the product list screen. Recommended: yes, it can rank in search. **(beyond PRD)**
@@ -200,11 +194,11 @@ Steps for each item are in `SETUP.md`; the settings are listed in `.env.example`
 
 ### Sign-off
 
-- [ ] Agree `RULES.md` and `ENGINEERING-REPORT.md`
+- [x] Agree `RULES.md` and `ENGINEERING-REPORT.md` (agreed 2026-12-15)
 - [x] Payment design in `DATA-MODEL.md` and `API.md`: `payments` and `webhookEvents` collections, currency on amounts, webhook route, `requires_action` response
 - [x] Check every document against `PRD.md`, and update the PRD for each addition you keep
-- [ ] Run `/plan-eng-review` and `/plan-design-review` on the documents and settle what they raise
-- [ ] You approve Phase 0
+- [x] Run `/plan-eng-review` on the documents and settle what it raised (done 2026-12-15, Q47 to Q50). `/plan-design-review` skipped on your decision (Q51): the look was already confirmed from the preview page
+- [x] You approve Phase 0 (approved 2026-12-15; 0.12 account steps stay open, they are only needed from Phase 2)
 
 **Done when:** every box above is ticked or marked dropped, no open question remains, and you have approved the documents. Account setup that only later phases need may stay open.
 
@@ -314,21 +308,24 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [ ] 404 handler for unknown routes
 - [ ] `GET /api/health` (service and database status)
 - [ ] Graceful shutdown (close server and database)
+- [ ] A test that fails when a name in `.env.example` is missing from the settings schema, or the reverse
 
 **2.4 Database**
 
-- [ ] A repository (interface and Mongo version) per module, and `runInTransaction`
+- [ ] A repository (interface and Mongo version) per module, and `runInTransaction` built on the driver's retrying transaction helper with a time limit (a write conflict between two buyers is retried, so everything inside is safe to run again)
 - [ ] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in, logging and error reporting
 - [ ] Mongoose models for `payments`, `webhookEvents`,
   categories, products, carts, addresses, orders, reviews and a `counters` collection, matching PRD section 6
 - [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, boxAge 1 to 12 with minAge derived as 3/5/8/12, 1 to 6 images, min not above max for players and play time, 6-digit PIN
-- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived); text or name index for search; unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
+- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived; no search index in version 1, `DATA-MODEL.md` section 5); unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
 - [ ] Order number counter helper
 - [ ] Timestamp plugin, shared date formatter with time zone, migration runner
 
 **2.5 Auth**
 
+- [ ] **Spike first (eng review A8):** with Better Auth on the shared Mongoose connection, sign up a user and record the type of its id (ObjectId or text); ban and unban and record the field names; run a transaction on the shared client; check the exact auth routes in `API.md` §2. Fix `DATA-MODEL.md` before building on the result
 - [ ] Better Auth set up in Express with the admin plugin and the Mongo adapter, mounted at `/api/auth/*splat` before `express.json()`
+- [ ] `IdentityProvider` adapter with all 10 operations, a fake, and one contract suite both pass (Q47)
 - [ ] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
 - [ ] Duplicate email refused with a clear message
 - [ ] Log in and log out; wrong email or password returns one general error (AUTH-2)
@@ -350,6 +347,8 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [ ] Set environment variables on Render; keep secrets out of Git
 - [ ] Deploy both apps early, even if nearly empty
 - [ ] Confirm `/api/health` works through the web address
+- [ ] Check that sign-in rate limits see the real visitor address, through the web address and directly to the API; set `trust proxy` to the exact number of proxies (eng review A5)
+- [ ] Measure the first request through the `/api` rewrite when both services are asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `OPERATIONS.md` §4 (eng review A7)
 
 **Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
 
@@ -402,7 +401,7 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 **Cart**
 
 - [ ] `GET /cart/count` returns the item count for the header
-- [ ] `GET /cart` returns lines with current price, stock, availability and a `changed` flag when price or stock differs from `priceSeenMinor`
+- [ ] `GET /cart` returns lines with current price, stock, availability and a `problems` list (`PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`) when price or stock differs from `priceSeenMinor`
 - [ ] `PUT /cart/items/:productId` sets quantity (add and change); quantity 1 or more and never above stock; refuse archived products (409)
 - [ ] `DELETE /cart/items/:productId` and `DELETE /cart` (remove and clear)
 - [ ] Cart is stored in the database per user so it persists across devices (CART-1)
@@ -428,7 +427,7 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 - [ ] `POST /orders` accepts the address id, the idempotency key and the fake payment choice; ignores any price sent by the browser
 - [ ] Failure path: payment failure creates no order, no stock change, cart kept (CHK-1)
 - [ ] `completeCheckout` in one transaction, safe to run twice: reduce stock only where `stock >= quantity`, copy product names, prices and address into the order, compute the total on the server, remove bought items from the cart, refund and return 409 if stock ran out (CHK-2)
-- [ ] Repeated click or retry with the same idempotency key returns the same order instead of making a new one
+- [ ] Repeated click or retry with the same idempotency key returns the same order instead of making a new one; while the first payment is still pending it returns `202 processing` with the payment id and the web app opens the confirming screen (Q48); Pay is disabled while submitting
 - [ ] Rate limit on checkout
 - [ ] `GET /orders` (own orders, newest first, paginated) and `GET /orders/:id` (own only, 404 otherwise) (ORD-1)
 - [ ] `POST /orders/:id/cancel`: only while Placed; change status and restore stock in one transaction; second call changes nothing (ORD-2)
@@ -455,7 +454,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Products (ADM-1, ADM-2) and uploads**
 
-- [ ] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB, enforced by the signed URL conditions; return the final public URL
+- [ ] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB; R2 cannot enforce size on a signed upload, so the server checks the stored size and the first bytes when the product is saved and deletes a bad file (`API.md` section 9); return the storage key
 - [ ] `GET`, `POST /admin/products`; `GET`, `PATCH /admin/products/:id`; slug generated from the name and kept unique
 - [ ] Web product form with direct image upload, preview, client and server validation, and alt text from the product name
 - [ ] New product appears on the store and in filters straight away (ADM-1)
@@ -474,14 +473,14 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Orders (ADM-4)**
 
-- [ ] `GET /admin/orders` (filter by status, paginated), `GET /admin/orders/:id`
+- [ ] `GET /admin/orders` (filter by status, "Load more" with a cursor, Q24), `GET /admin/orders/:id`
 - [ ] `PATCH /admin/orders/:id/status`: only the next status (Placed → Packed → Shipped → Delivered); Cancelled and Delivered are final; anything else returns 409
 - [ ] Web orders list and detail with one "move to next" button showing the next status name
 - [ ] Tests: each valid step, skipping a step, going backwards, moving a cancelled order
 
 **Customers (ADM-5)**
 
-- [ ] `GET /admin/customers` (search by name or email, paginated), `PATCH /admin/customers/:id` to disable or enable
+- [ ] `GET /admin/customers` (search by name or email, "Load more" with a cursor, through `IdentityProvider.listUsers`), `PATCH /admin/customers/:id` to disable or enable
 - [ ] Disabling signs the customer out everywhere (revoke sessions) and blocks login; an admin cannot disable themselves
 - [ ] Web customers screen with confirm dialogs
 - [ ] Tests: disabled user cannot log in or use an existing session, self-disable refused
@@ -499,7 +498,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 **Account (ACC-1)**
 
 - [ ] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
-- [ ] `POST /account/close`: confirm with password, apply the decision from Phase 0, remove the person's reviews and update ratings, sign out; orders are kept; the last admin is refused
+- [ ] `POST /account/close`: confirm with password, apply the decision from Phase 0; in this order, one transaction removes reviews, cart and addresses and updates ratings, then `IdentityProvider.anonymise`, then sign out, so running it again finishes an interrupted close; orders are kept; the last admin is refused
 - [ ] Web account page with the three actions
 - [ ] Tests: closed account cannot log in, its orders still load for the admin
 
@@ -535,6 +534,8 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [ ] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7)
 - [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch
 - [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
+- [ ] Before real sales: a sign-in rate limit by email as well as by visitor (Q49, deferred from the eng review)
+- [ ] Before the first real payment provider: a sweeper that asks the provider about payments left `pending` for over 15 minutes. A crash between a failed stock check and saving `refund_pending` would otherwise leave a charged shopper with no order and no record (eng review, Failure modes; Q50)
 - [ ] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
 
 **Tests**

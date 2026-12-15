@@ -1,6 +1,6 @@
 # Play Peak operations
 
-**Status: draft for review, 2026-12-14.** Build plan step 0.10.
+**Status: confirmed, 2026-12-15.** Build plan step 0.10.
 
 ## 1. Environments
 
@@ -59,6 +59,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - A daily scheduled GitHub Actions job exports the database, **encrypts** it, and stores it in a **private** bucket, separate from product images.
 - Keep 7 daily and 4 weekly copies. A failed run sends an email.
 - The job uses a read-only database user. It runs from changing addresses, so Atlas must allow any address; use long random passwords.
+- **GitHub switches scheduled workflows off in a public repository after 60 days with no repository activity** ([GitHub docs](https://docs.github.com/en/enterprise-server@3.16/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)), with no warning email. That would stop the backup, the daily health check, the refund retry and the visit that keeps the free Atlas cluster from pausing after 30 days. Once a month, open the Actions tab and run `gh workflow enable` if the job is off. Not confirmed: whether a commit alone resets the 60 days.
 - Restore into an empty database before launch, then every three months.
 - Images are not in the export. Keep the originals.
 
