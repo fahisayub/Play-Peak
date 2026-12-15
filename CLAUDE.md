@@ -11,6 +11,7 @@ Online toy and board game store. Planning and design stage: no application code 
 | `ARCHITECTURE.md` | How code is structured. Read before writing or reviewing code |
 | `DESIGN.md` | Tokens and design patterns. Read before any visual or UI work |
 | `Build plan.md` | What to do next |
+| `SETUP.md` | Accounts, tools and where each setting comes from |
 | `DECISIONS.md` | Why things are the way they are |
 
 ## Rules

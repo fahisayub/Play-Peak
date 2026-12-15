@@ -21,7 +21,8 @@ There is no staging server in version 1.
 | `MONGODB_URI` | API | Yes |
 | `BETTER_AUTH_SECRET` | API | Yes |
 | `BETTER_AUTH_URL` | API | No |
-| `S3_*` (endpoint, bucket, keys) | API | Keys yes |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | API | Keys yes |
+| `NODE_ENV`, `PORT` | API | No |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed only | Yes |
 | `INTERNAL_API_KEY` | Both, server only | Yes |
 | `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE` | Web | No |
@@ -30,7 +31,7 @@ There is no staging server in version 1.
 | `NEXT_PUBLIC_SENTRY_DSN` (needed at build) | Web | No |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDERS`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` (needed at build) | Web | No |
 
-Each app validates its settings at start and stops with the missing name. `.env.example` lists all, with no values. Leaving an analytics or Sentry setting empty switches that tool off; web settings take effect at the next build.
+Each app validates its settings at start and stops with the missing name. `.env.example` lists all: secrets are empty and safe local defaults are filled in. In development the settings live in one `.env` at the repository root (Q44); in production they are set in Render. The backup job's settings (`BACKUP_*`) are GitHub Actions secrets. `SETUP.md` says where each value comes from. Leaving an analytics or Sentry setting empty switches that tool off; web settings take effect at the next build.
 
 ## 3. Deploy
 

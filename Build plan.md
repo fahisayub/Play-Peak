@@ -186,7 +186,9 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 ### 0.12 Accounts and tools
 
-- [ ] GitHub repository (private) created
+Steps for each item are in `SETUP.md`; the settings are listed in `.env.example`.
+
+- [ ] GitHub repository created at `fahisayub/Play-Peak` (linked as `origin` on 2026-12-15, nothing pushed); public, so it can be shown on calls (Q45); follow `RULES.md` §8
 - [ ] MongoDB: Atlas for production; a local or in-memory replica set for development and tests, so they do not share the free tier's limits
 - [ ] Cloudflare R2 bucket (or any S3-compatible bucket) with an access key, public read for product images, and a CORS rule for the web address
 - [ ] Render account connected to the repository
@@ -286,12 +288,12 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 **2.1 Repository and tooling**
 
 - [ ] Create the repo with Bun workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/config`
-- [ ] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, `.env.example` per app
+- [ ] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, and the root `.env.example` (one `.env` at the repository root in development, Q44)
 - [ ] One command at the root runs web and API together (for example `bun run dev`)
 - [ ] Root scripts for `lint`, `typecheck`, `test`, `build`
 - [ ] Enforce `RULES.md`: ESLint size and complexity limits, dependency-cruiser for layers, module entries, cycles and vendor imports, Knip for unused code
 - [ ] Git hooks (lint-staged or similar) and a branching rule (short-lived branches, pull requests into `main`)
-- [ ] GitHub Actions CI: install, lint, type check, test, build on every pull request
+- [ ] GitHub Actions CI: install, lint, type check, test, build and a secret scan on every pull request
 - [ ] README with setup, env, seed and test commands (update it as you go)
 
 **2.2 Shared package**
@@ -303,7 +305,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.3 API skeleton**
 
-- [ ] Env validation at startup with Zod (fail fast with a clear message)
+- [ ] Env validation at startup with Zod (fail fast with a clear message); in development each app's config module reads the root `.env` (Next.js through `loadEnvConfig` from `@next/env`), in production the host settings
 - [ ] Mongoose connection; share the one connection with Better Auth
 - [ ] `app.ts` and `server.ts` split so tests can build the app without listening
 - [ ] Middleware: request id, pino logging (redacting passwords, cookies, addresses), helmet, CORS limited to the web address, `trust proxy`, JSON body size limit

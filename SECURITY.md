@@ -123,7 +123,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 ## 9. Checks before launch
 
 - [ ] Access test passes for every row in §1
-- [ ] No secrets in Git history; audit clean or exceptions noted
+- [ ] No secrets or personal details in Git history, since the repository is public (`RULES.md` §8); audit clean or exceptions noted
 - [ ] Headers and cookies checked on the live site
 - [ ] Logs inspected for personal data
 - [ ] One Clarity recording, one analytics report and one Sentry error inspected for personal data

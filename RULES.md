@@ -70,6 +70,19 @@ Split by responsibility, not by cutting a file in half to pass.
 | Layers, module entry, cycles, vendor imports | dependency-cruiser | Phase 2 |
 | Unused files, exports and packages | Knip | Phase 2 |
 | Types and tests | TypeScript, Vitest, Playwright in CI | Phase 2 |
+| Secrets and personal data in commits | GitHub secret scanning with push protection; a secret-scan step in CI | Phase 2 (GitHub settings: now) |
 | Spec exists, rules followed | Review | Now |
 
 A failing check blocks the merge. Until Phase 2 sets up the tools, these rules rest on review.
+
+## 8. The repository is public
+
+The repository is public so it can be shown to others (Q45). Everything committed is visible to anyone and cannot be taken back, so every commit is treated as published.
+
+- **Never commit:** secrets or `.env` files, database exports, real customer or order data, the makers' pictures (they stay in `seed/images/`, which Git ignores) or text copied from other sites.
+- **No personal details** (emails, phones, addresses) in code, documents, seed data or tests. Use placeholders such as `shopper@example.com`.
+- **Commits use GitHub's no-reply address**, not a personal email. Turn on "Keep my email addresses private" and "Block command line pushes that expose my email" in GitHub's email settings.
+- **A leaked secret is rotated, not just deleted.** Deleting it from a later commit leaves it in the history.
+- **Documents describe how security works, never live values:** no keys, account ids, admin addresses or connection strings.
+- **Run a quick check before every push:** `git diff --cached` shows no secrets, no personal details and no pictures.
+- **Licence:** with no `LICENSE` file, others may read the code but not reuse it. No licence for now (Q46); add one, such as MIT, only by a recorded decision.
