@@ -283,67 +283,67 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.1 Repository and tooling**
 
-- [ ] Create the repo with Bun workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/config`
-- [ ] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, and the root `.env.example` (one `.env` at the repository root in development, Q44)
-- [ ] One command at the root runs web and API together (for example `bun run dev`)
-- [ ] Root scripts for `lint`, `typecheck`, `test`, `build`
-- [ ] Enforce `RULES.md`: ESLint size and complexity limits, dependency-cruiser for layers, module entries, cycles and vendor imports, Knip for unused code
-- [ ] Git hooks (lint-staged or similar) and a branching rule (short-lived branches, pull requests into `main`)
-- [ ] GitHub Actions CI: install, lint, type check, test, build and a secret scan on every pull request
-- [ ] README with setup, env, seed and test commands (update it as you go)
+- [x] Create the repo with Bun workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/config`
+- [x] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, and the root `.env.example` (one `.env` at the repository root in development, Q44)
+- [x] One command at the root runs web and API together (for example `bun run dev`)
+- [x] Root scripts for `lint`, `typecheck`, `test`, `build`
+- [x] Enforce `RULES.md`: ESLint size and complexity limits, dependency-cruiser for layers, module entries, cycles and vendor imports, Knip for unused code (the colour and font rule is a Vitest scan in `apps/web`, see 2.8)
+- [x] Git hooks (lint-staged or similar) and a branching rule (short-lived branches, pull requests into `main`) Branching rule: short-lived branches and pull requests into `main`, written in the README.
+- [x] GitHub Actions CI: install, lint, type check, test, build and a secret scan on every pull request (written; it has not run on GitHub yet because nothing is pushed)
+- [x] README with setup, env, seed and test commands (update it as you go)
 
 **2.2 Shared package**
 
-- [ ] Constants: age stages and their minimum ages, order statuses and the allowed next-status map, page size, limits, upload limits
-- [ ] Zod schemas for every request in PRD section 7 (start with auth, products query, then add as each phase needs)
-- [ ] Money helper: paise to rupee display (Indian grouping, for example ₹1,299), rupees to paise
-- [ ] Shared types inferred from the schemas
+- [x] Constants: age stages and their minimum ages, order statuses and the allowed next-status map, page size, limits, upload limits
+- [x] Zod schemas for every request in PRD section 7 (start with auth, products query, then add as each phase needs)
+- [x] Money helper: paise to rupee display (Indian grouping, for example ₹1,299), rupees to paise
+- [x] Shared types inferred from the schemas
 
 **2.3 API skeleton**
 
-- [ ] Env validation at startup with Zod (fail fast with a clear message); in development each app's config module reads the root `.env` (Next.js through `loadEnvConfig` from `@next/env`), in production the host settings
-- [ ] Mongoose connection; share the one connection with Better Auth
-- [ ] `app.ts` and `server.ts` split so tests can build the app without listening
-- [ ] Middleware: request id, pino logging (redacting passwords, cookies, addresses), helmet, CORS limited to the web address, `trust proxy`, JSON body size limit
-- [ ] Validation middleware using the shared Zod schemas
-- [ ] One error handler and the `{ data, meta }` / `{ error }` response helpers
-- [ ] 404 handler for unknown routes
-- [ ] `GET /api/health` (service and database status)
-- [ ] Graceful shutdown (close server and database)
-- [ ] A test that fails when a name in `.env.example` is missing from the settings schema, or the reverse
+- [x] Env validation at startup with Zod (fail fast with a clear message); in development each app's config module reads the root `.env` (Next.js through `loadEnvConfig` from `@next/env`), in production the host settings
+- [x] Mongoose connection; share the one connection with Better Auth
+- [x] `app.ts` and `server.ts` split so tests can build the app without listening
+- [x] Middleware: request id, pino logging (redacting passwords, cookies, addresses), helmet, CORS limited to the web address, `trust proxy`, JSON body size limit
+- [x] Validation middleware using the shared Zod schemas
+- [x] One error handler and the `{ data, meta }` / `{ error }` response helpers
+- [x] 404 handler for unknown routes
+- [x] `GET /api/health` (service and database status)
+- [x] Graceful shutdown (close server and database)
+- [x] A test that fails when a name in `.env.example` is missing from the settings schema, or the reverse
 
 **2.4 Database**
 
-- [ ] A repository (interface and Mongo version) per module, and `runInTransaction` built on the driver's retrying transaction helper with a time limit (a write conflict between two buyers is retried, so everything inside is safe to run again)
-- [ ] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in, logging and error reporting
-- [ ] Mongoose models for `payments`, `webhookEvents`,
+- [ ] A repository (interface and Mongo version) per module, and `runInTransaction` built on the driver's retrying transaction helper with a time limit (a write conflict between two buyers is retried, so everything inside is safe to run again) (only `categories` and `products` now, for the seed; each feature phase adds its own repository. `runInTransaction` is done and tested.)
+- [x] Ports, fakes, contract tests and `composition.ts` for payments, storage, sign-in, logging and error reporting
+- [x] Mongoose models for `payments`, `webhookEvents`,
   categories, products, carts, addresses, orders, reviews and a `counters` collection, matching PRD section 6
-- [ ] Mongoose validation mirrors Zod: price above 0, stock 0 or more, boxAge 1 to 12 with minAge derived as 3/5/8/12, 1 to 6 images, min not above max for players and play time, 6-digit PIN
-- [ ] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived; no search index in version 1, `DATA-MODEL.md` section 5); unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
-- [ ] Order number counter helper
-- [ ] Timestamp plugin, shared date formatter with time zone, migration runner
+- [x] Mongoose validation mirrors Zod: price above 0, stock 0 or more, boxAge 1 to 12 with minAge derived as 3/5/8/12, 1 to 6 images, min not above max for players and play time, 6-digit PIN
+- [x] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived; no search index in version 1, `DATA-MODEL.md` section 5); unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
+- [x] Order number counter helper
+- [x] Timestamp plugin, shared date formatter with time zone, migration runner
 
 **2.5 Auth**
 
-- [ ] **Spike first (eng review A8):** with Better Auth on the shared Mongoose connection, sign up a user and record the type of its id (ObjectId or text); ban and unban and record the field names; run a transaction on the shared client; check the exact auth routes in `API.md` §2. Fix `DATA-MODEL.md` before building on the result
-- [ ] Better Auth set up in Express with the admin plugin and the Mongo adapter, mounted at `/api/auth/*splat` before `express.json()`
-- [ ] `IdentityProvider` adapter with all 10 operations, a fake, and one contract suite both pass (Q47)
-- [ ] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
-- [ ] Duplicate email refused with a clear message
-- [ ] Log in and log out; wrong email or password returns one general error (AUTH-2)
-- [ ] Secure, HTTP-only, same-site cookies; sign-in lasts 7 days and renews with use; confirm they work through the Next.js `/api` forward
-- [ ] Rate limit on sign-in
-- [ ] Middleware: `requireSession`, `requireRole('admin')`; a disabled user is refused everywhere, and is told the account is disabled only after a correct password
-- [ ] Next.js rewrite of `/api/*` to `API_URL`
-- [ ] Web: sign up page, log in page, log out, session-aware header, redirect rules for shopper-only and admin-only pages
+- [x] **Spike first (eng review A8):** with Better Auth on the shared Mongoose connection, sign up a user and record the type of its id (ObjectId or text); ban and unban and record the field names; run a transaction on the shared client; check the exact auth routes in `API.md` §2. Fix `DATA-MODEL.md` before building on the result
+- [x] Better Auth set up in Express with the admin plugin and the Mongo adapter, mounted at `/api/auth/*splat` before `express.json()`
+- [x] `IdentityProvider` adapter with all 10 operations, a fake, and one contract suite both pass (Q47) (it has 11 with `createUser`, added for the seed)
+- [x] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
+- [x] Duplicate email refused with a clear message
+- [x] Log in and log out; wrong email or password returns one general error (AUTH-2)
+- [x] Secure, HTTP-only, same-site cookies; sign-in lasts 7 days and renews with use; confirm they work through the Next.js `/api` forward (checked in a real browser through the `/api` forward)
+- [x] Rate limit on sign-in
+- [x] Middleware: `requireSession`, `requireRole('admin')`; a disabled user is refused everywhere, and is told the account is disabled only after a correct password
+- [x] Next.js rewrite of `/api/*` to `API_URL`
+- [x] Web: sign up page, log in page, log out, session-aware header, redirect rules for shopper-only and admin-only pages (the `requireUser` and `requireAdmin` helpers are written; the first shopper-only and admin-only pages arrive in Phases 4 and 5, so those two redirects are not yet used by a page)
 
 **2.6 Seed**
 
-- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 33 products from `seed/products.json`, uploading the files in `seed/images/`; no reviews
-- [ ] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
-- [ ] Add a small set of test users and orders for local use only
+- [x] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 33 products from `seed/products.json`, uploading the files in `seed/images/`; no reviews (the admin and demo shopper credentials come from env or are generated)
+- [x] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
+- [ ] Add a small set of test users and orders for local use only (users done; orders wait for the order model's repository in Phase 5)
 
-**2.7 First deploy**
+**2.7 First deploy** (not started: it needs your Render and Atlas accounts, SETUP.md step 0.12. Everything above is built so that deploying is configuration only.)
 
 - [ ] `render.yaml` with the web and API services and the settings from the deployment section above
 - [ ] Set environment variables on Render; keep secrets out of Git
@@ -354,11 +354,11 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.8 Web foundation (design tokens and shared layout)**
 
-- [ ] Next.js 16 app in `apps/web` with TypeScript strict, Tailwind v4 and shadcn/ui; Baloo 2 and Figtree through `next/font`
-- [ ] `DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it
-- [ ] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback
-- [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry
-- [ ] Full-page error and 404 pages as in `SCREENS.md`
+- [x] Next.js 16 app in `apps/web` with TypeScript strict, Tailwind v4 and shadcn/ui; Baloo 2 and Figtree through `next/font`
+- [x] `DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it (done as a Vitest scan that fails on a literal colour or font and checks the token block against `DESIGN.md`, rather than an ESLint rule)
+- [x] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback. Page changes use a `template.tsx` rise animation (14px, 320ms) instead of View Transitions, decided in the design review.
+- [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry (done: button, input, label, form field, password field, dialog, toast, skeleton, empty state, inline error. Select and textarea wait for the phase whose form first needs them; the inline error's retry is wired in Phase 3.)
+- [x] Full-page error and 404 pages as in `SCREENS.md`
 
 **Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
 

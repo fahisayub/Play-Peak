@@ -78,7 +78,15 @@ All have `_id`, `createdAt`, `updatedAt`.
 | disabled | boolean | Mapped to the ban feature (Q6) |
 | closedAt | date | Set when the account is closed |
 
-Better Auth also keeps session, account and verification collections. Confirm their exact fields against its documentation before coding.
+**Checked against Better Auth 1.7 on the shared Mongoose connection (spike, 2026-12-15).**
+
+- The collections are singular: `user`, `session`, `account`, `verification`. Our own collections are plural.
+- A user's `_id` is an ObjectId. Code receives it as a 24-character hex string and compares it as text. `session.userId` and `account.userId` are ObjectIds.
+- `role` defaults to `shopper`. Better Auth refuses a `role` in the sign-up body with `FIELD_NOT_ALLOWED`, so our own sign-up route validates the body with the shared schema and drops anything but name, email and password before it reaches Better Auth.
+- `disabled` is stored as `banned` (boolean) with `banReason` and `banExpires`. A banned person with the correct password gets 403 `BANNED_USER`; with a wrong password they get the same general error as anyone.
+- A transaction on the shared client works, so the shop's orders and Better Auth can use one connection.
+- Ending every session of a person is `internalAdapter.deleteUserSessions(userId)`. It is used when an account is disabled, closed or has its password changed.
+- Only the identity adapter reads these collections (`ARCHITECTURE.md`, ports and adapters).
 
 ### categories
 | Field | Type | Rules |

@@ -1,0 +1,65 @@
+# Play Peak
+
+An online toy and board game store. Parents shop by their child's age and the number of players. *Every age has a new peak.*
+
+This is a demo shop: nothing is charged or shipped. The repository is public, so it never holds secrets or personal details (`RULES.md` section 8).
+
+## Where to read
+
+| File | What it decides |
+| --- | --- |
+| `PRD.md` | What the product does |
+| `RULES.md` | Standards every change must meet |
+| `ARCHITECTURE.md` | How the code is structured |
+| `DESIGN.md`, `SCREENS.md` | Tokens, patterns and every screen |
+| `Build plan.md` | What is done and what is next |
+| `SETUP.md` | Accounts, tools and where each setting comes from |
+| `DECISIONS.md` | Why things are the way they are |
+
+## Run it on your machine
+
+You need Bun 1.3 or newer, Node 22 or newer, and Docker (for a local MongoDB replica set). `SETUP.md` explains each step.
+
+```bash
+bun install
+cp .env.example .env        # then fill in the values; development secrets can be any long random text
+docker run -d --name playpeak-mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+docker exec playpeak-mongo mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+bun run seed                # admin, a demo shopper, 4 categories, 33 products and their pictures
+bun run dev                 # web on http://localhost:3000, API on http://localhost:4000
+```
+
+With the `S3_*` settings left empty, product pictures are kept on local disk in development (`apps/api/.data/images`). In production they must be set.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Runs the web app and the API together |
+| `bun run check` | Lint, types, boundaries, unused code and tests in one go |
+| `bun run format:check` / `bun run format` | Prettier |
+| `bun run lint` | ESLint, including the size and complexity limits |
+| `bun run deps` | dependency-cruiser: layers, module entries, cycles, vendor imports |
+| `bun run unused` | Knip: unused files, exports and packages |
+| `bun run typecheck` | TypeScript, strict |
+| `bun run test` | Vitest in every workspace (the API tests start an in-memory MongoDB replica set) |
+| `bun run build` | Builds the API bundle and the Next.js app |
+| `bun run seed` | Fills the database; safe to run again. `--force` is needed against production |
+
+## Layout
+
+```
+apps/web         Next.js 16, React 19, Tailwind 4
+apps/api         Express 5, Mongoose, Better Auth
+packages/shared  Zod schemas, constants, money and date helpers (used by both apps)
+packages/config  Shared TypeScript settings
+seed/            The product list (images are not committed)
+specs/           One spec per feature, started from _TEMPLATE.md
+```
+
+## Working rules
+
+- Branches are short-lived. Changes reach `main` through a pull request that passes CI.
+- No feature code without an agreed spec (`specs/_TEMPLATE.md`).
+- A git hook runs a secret scan, Prettier and ESLint before each commit. It is installed by `bun install`.
+- Commits use the GitHub no-reply address. Never commit `.env`.

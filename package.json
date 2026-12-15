@@ -1,0 +1,38 @@
+{
+  "name": "play-peak",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '@playpeak/*' dev",
+    "lint": "eslint .",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "build": "bun run --filter '*' build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "unused": "knip",
+    "check": "bun run lint && bun run typecheck && bun run deps && bun run unused && bun run test",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "seed": "bun run --filter @playpeak/api seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "22",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "knip": "^6.56.0",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

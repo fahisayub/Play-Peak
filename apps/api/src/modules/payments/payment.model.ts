@@ -1,0 +1,86 @@
+import { Schema, type Connection, type Types } from 'mongoose';
+import { PAYMENT_STATUSES, type PaymentStatus } from '@playpeak/shared';
+import { registerModel } from '../../platform/database/register-model';
+import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
+
+/** Copies kept on the payment so the order can be created from it later, even after a product changes. */
+export interface PaymentLineDoc {
+  productId: Types.ObjectId;
+  sku: string;
+  name: string;
+  priceMinor: number;
+  quantity: number;
+}
+
+export interface PaymentAddressDoc {
+  name: string;
+  phone: string;
+  line: string;
+  city: string;
+  state: string;
+  pin: string;
+  country: string;
+}
+
+export interface PaymentDoc {
+  userId: Types.ObjectId;
+  provider: string;
+  providerRef?: string;
+  amountMinor: number;
+  currency: string;
+  status: PaymentStatus;
+  items: PaymentLineDoc[];
+  address: PaymentAddressDoc;
+  idempotencyKey: string;
+  /** Our own wording only: never a vendor payload or card data. */
+  failureReason?: string;
+}
+
+const lineSchema = new Schema<PaymentLineDoc>(
+  {
+    productId: { type: Schema.Types.ObjectId, required: true },
+    sku: { type: String, required: true },
+    name: { type: String, required: true },
+    priceMinor: minorMoney,
+    quantity: { type: Number, required: true, min: 1 },
+  },
+  { _id: false },
+);
+
+const addressSchema = new Schema<PaymentAddressDoc>(
+  {
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
+    line: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pin: { type: String, required: true },
+    country: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const schema = new Schema<PaymentDoc>(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true },
+    provider: { type: String, required: true },
+    providerRef: String,
+    amountMinor: { ...minorMoney, min: 1 },
+    currency: { type: String, required: true },
+    status: { type: String, enum: [...PAYMENT_STATUSES], required: true, default: 'pending' },
+    items: { type: [lineSchema], required: true },
+    address: { type: addressSchema, required: true },
+    idempotencyKey: { type: String, required: true },
+    failureReason: { type: String, maxlength: 200 },
+  },
+  baseSchemaOptions,
+);
+
+schema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
+schema.index(
+  { provider: 1, providerRef: 1 },
+  { unique: true, partialFilterExpression: { providerRef: { $type: 'string' } } },
+);
+
+export const definePaymentModel = (connection: Connection) =>
+  registerModel<PaymentDoc>(connection, { name: 'Payment', schema, collection: 'payments' });

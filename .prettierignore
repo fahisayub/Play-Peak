@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+coverage
+bun.lock
+seed/
+*.md
+specs/

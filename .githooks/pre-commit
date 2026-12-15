@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before every commit. Keep it fast: format, lint, and a scan for obvious secrets.
+set -e
+
+if git diff --cached --name-only | grep -q .; then
+  PATTERN='(-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|mongodb(\+srv)?://[^/@ ]+:[^@ ]+@|sk_live_[0-9A-Za-z]{10,}|ghp_[0-9A-Za-z]{30,})'
+  if git diff --cached -U0 | grep -E '^\+' | grep -v '^+++' | grep -E -q "$PATTERN"; then
+    echo "Commit stopped: something that looks like a secret is staged. Remove it and use .env instead." >&2
+    exit 1
+  fi
+fi
+
+bun run format:check
+bun run lint

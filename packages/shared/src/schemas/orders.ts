@@ -1,0 +1,22 @@
+import { z } from 'zod';
+import { PAGE_SIZES } from '../limits';
+import { ORDER_STATUSES } from '../order-status';
+import { objectId, pageQuery } from './common';
+
+export const PAYMENT_SIMULATIONS = ['success', 'failure', 'delayed'] as const;
+
+/** Prices are never read from the request; the server prices the cart itself. */
+export const createOrderBody = z.object({
+  addressId: objectId,
+  idempotencyKey: z.uuid('Something went wrong. Please try again.'),
+  payment: z.object({
+    provider: z.string().min(1).max(40),
+    simulate: z.enum(PAYMENT_SIMULATIONS).optional(),
+  }),
+});
+
+export const ordersQuery = pageQuery(PAGE_SIZES.orders.default, PAGE_SIZES.orders.max);
+export const providerParams = z.object({ provider: z.string().min(1).max(40) });
+export const orderStatusSchema = z.enum(ORDER_STATUSES);
+
+export type CreateOrderBody = z.infer<typeof createOrderBody>;

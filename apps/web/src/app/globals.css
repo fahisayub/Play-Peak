@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Design tokens (DESIGN.md section 2). This block is the only place colours,
+   fonts, radii and shadows are written as literal values.
+   ========================================================================== */
+:root {
+  /* base palette */
+  --pp-paper: #f7f5ec;
+  --pp-paper-2: #f0ede0;
+  --pp-card: #fcfbf6;
+  --pp-ink: #12161c;
+  --pp-ink-soft: #565b63;
+  --pp-rule: #d7d4c9;
+  --pp-yellow: #f7d21a;
+  --pp-yellow-deep: #c9a000;
+  --pp-yellow-tint: #fae8a3;
+  --pp-blue: #0064be;
+  --pp-sky: #c6dfef;
+  --pp-coral: #ff5e63;
+  --pp-pink-tint: #ffd6d1;
+  --pp-mint: #70e093;
+  --pp-green: #00713e;
+  --pp-red: #b32322;
+  --pp-disabled: #e3e1da;
+
+  /* age stages */
+  --pp-stage-basecamp: #246e3a;
+  --pp-stage-trail: #a24e10;
+  --pp-stage-ridge: #125a98;
+  --pp-stage-summit: #6b3078;
+
+  /* shadcn/ui semantic mapping */
+  --background: var(--pp-paper);
+  --foreground: var(--pp-ink);
+  --card: var(--pp-card);
+  --card-foreground: var(--pp-ink);
+  --popover: var(--pp-card);
+  --popover-foreground: var(--pp-ink);
+  --primary: var(--pp-yellow);
+  --primary-foreground: var(--pp-ink);
+  --secondary: var(--pp-card);
+  --secondary-foreground: var(--pp-ink);
+  --muted: var(--pp-paper-2);
+  --muted-foreground: var(--pp-ink-soft);
+  --accent: var(--pp-paper-2);
+  --accent-foreground: var(--pp-ink);
+  --destructive: var(--pp-red);
+  --border: var(--pp-rule);
+  --input: var(--pp-ink-soft);
+  --ring: var(--pp-blue);
+
+  /* shape */
+  --radius: 14px;
+  --radius-control: 16px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  /* depth: light comes from the top left */
+  --shadow-card: 0 1px 2px rgb(18 22 28 / 0.06), 0 12px 28px -14px rgb(18 22 28 / 0.22);
+  --shadow-press: 0 5px 0 0 var(--pp-rule);
+  --shadow-press-primary: 0 5px 0 0 var(--pp-yellow-deep);
+  --shadow-hover: 0 7px 0 0 var(--pp-rule);
+  --shadow-hover-primary: 0 7px 0 0 var(--pp-yellow-deep);
+  --drop-tile: drop-shadow(0 8px 10px rgb(18 22 28 / 0.14));
+  --pp-scrim: rgb(18 22 28 / 0.45);
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* fonts: set by next/font in layout.tsx */
+  --pp-font-heading: var(--font-baloo), 'Baloo 2', system-ui, sans-serif;
+  --pp-font-text: var(--font-figtree), 'Figtree', system-ui, sans-serif;
+}
+
+/* Expose the tokens to Tailwind, so components use `bg-primary`, never a hex value. */
+@theme inline {
+  --color-paper: var(--pp-paper);
+  --color-paper-2: var(--pp-paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--pp-ink);
+  --color-ink-soft: var(--pp-ink-soft);
+  --color-rule: var(--pp-rule);
+  --color-yellow: var(--pp-yellow);
+  --color-yellow-deep: var(--pp-yellow-deep);
+  --color-yellow-tint: var(--pp-yellow-tint);
+  --color-blue: var(--pp-blue);
+  --color-sky: var(--pp-sky);
+  --color-coral: var(--pp-coral);
+  --color-pink-tint: var(--pp-pink-tint);
+  --color-mint: var(--pp-mint);
+  --color-green: var(--pp-green);
+  --color-red: var(--pp-red);
+  --color-disabled: var(--pp-disabled);
+  --color-stage-basecamp: var(--pp-stage-basecamp);
+  --color-stage-trail: var(--pp-stage-trail);
+  --color-stage-ridge: var(--pp-stage-ridge);
+  --color-stage-summit: var(--pp-stage-summit);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-heading: var(--pp-font-heading);
+  --font-sans: var(--pp-font-text);
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility rounded-field {
+  border-radius: var(--radius);
+}
+@utility rounded-control {
+  border-radius: var(--radius-control);
+}
+@utility rounded-card {
+  border-radius: var(--radius-card);
+}
+
+/* Base ------------------------------------------------------------------- */
+@layer base {
+  html {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--pp-font-text);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 768px) {
+    body {
+      font-size: 17px;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--pp-font-heading);
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  h2 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  h3 {
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 40px;
+    }
+    h2 {
+      font-size: 28px;
+    }
+    h3 {
+      font-size: 20px;
+    }
+  }
+  a {
+    color: var(--pp-blue);
+  }
+  /* Focus: 3px ring with 2px offset, appearing instantly (DESIGN.md section 5). */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    transition: none;
+  }
+  button,
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Motion (DESIGN.md section 7): transform and opacity only, with a reduced-motion fallback. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@utility animate-page-in {
+  animation: page-in var(--duration-slow) var(--ease-out) backwards;
+}
+@utility animate-skeleton {
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+@utility animate-banner-in {
+  animation: banner-in 400ms var(--ease-out) 600ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in,
+  .animate-banner-in {
+    animation: none;
+  }
+  /* The skeleton still fades between full and half opacity: that is information, not decoration. */
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

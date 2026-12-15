@@ -6,3 +6,9 @@ node_modules/
 .gstack/
 .hallmark/
 seed/images/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.data/
