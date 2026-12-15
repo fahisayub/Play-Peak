@@ -389,6 +389,62 @@
       }
     },
     {
+      "sku": "BG-009",
+      "slug": "pop-reveal-housie",
+      "name": "Pop-Reveal Housie",
+      "brand": "Skillmatics",
+      "category": "board-games",
+      "description": "A housie game with a pop. One player is the caller and pops a numbered ball out of the red can; everyone else folds down the number on their card. First to finish a winning pattern shouts \"Full house!\". Comes with 90 numbered balls and 40 reusable cards.",
+      "boxAge": 4,
+      "minPlayers": 3,
+      "maxPlayers": 12,
+      "playTimeMin": 20,
+      "playTimeMax": 40,
+      "priceMinor": 85400,
+      "currency": "INR",
+      "stock": 12,
+      "hasSmallParts": true,
+      "images": [
+        {
+          "file": "images/pop-reveal-housie-1.jpg",
+          "alt": "Pop-Reveal Housie, box, front",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/1_317054dc-43bb-4ca2-8f17-feaa7424c1fc.webp?v=1771236857"
+        },
+        {
+          "file": "images/pop-reveal-housie-2.jpg",
+          "alt": "Pop-Reveal Housie, what is in the box",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/3_9f0a1400-ed30-4cea-916d-cbd1421346f1.webp?v=1772866942"
+        },
+        {
+          "file": "images/pop-reveal-housie-3.jpg",
+          "alt": "Pop-Reveal Housie, how to play, four steps",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/4_11_d30a29a3-ab0a-49b7-8abe-b90d4f07b94d.webp?v=1791528478"
+        },
+        {
+          "file": "images/pop-reveal-housie-4.jpg",
+          "alt": "Pop-Reveal Housie, box, back",
+          "width": 1200,
+          "height": 1200,
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/0568/1945/0045/files/10_34202e5d-2d35-4e12-83fb-36844d5a0e1a.webp?v=1772866942"
+        }
+      ],
+      "estimated": [
+        "players",
+        "playTime"
+      ],
+      "source": {
+        "page": "https://skillmatics.in/products/pop-reveal-housie-classic-tambola",
+        "listedAs": "Pop-Reveal Housie | Classic Housie Game with a Fun Twist (ages 4+)",
+        "checkedOn": "2026-12-15"
+      }
+    },
+    {
       "sku": "PZ-001",
       "slug": "fruit-puzzles",
       "name": "Fruit Puzzle, set of 6",

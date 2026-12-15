@@ -95,7 +95,7 @@ Nothing is built until this phase is signed off. Its output is a set of document
 
 Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
-- [x] **Product list.** `product-spec.md` and `seed/products.json` hold 32 real products with their makers' pictures (2026-12-14). Stock is sample data; fields marked estimated need checking against the packaging.
+- [x] **Product list.** `product-spec.md` and `seed/products.json` hold 33 real products with their makers' pictures (2026-12-14, one added 2026-12-15). Stock is sample data; fields marked estimated need checking against the packaging.
 - [x] Decide the **age picker** wording. The PRD says the filter value is the child's age and products at or below it match, closest first. Recommended: the picker offers the four stages (Base Camp 3+, Trail 5+, Ridge 8+, Summit 12+) and sends 3, 5, 8 or 12 as the age. Confirm this is what you want, or whether parents type an exact age.
 - [x] Decide the **players picker** options. Recommended: 1, 2, 3 to 4, 5 or more, each mapped to a `playersMin` and `playersMax` range.
 - [x] Decide **price filter units**. Recommended: the UI uses rupees, the API takes paise, and the conversion happens in one shared helper.
@@ -104,7 +104,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Decide **what "close account" does**. Recommended: replace name with "Closed account", replace email with a unique placeholder, delete password and sessions, set disabled, keep the user row so old orders still link. Orders keep their copied address and items (PRD section 4).
 - [x] Decide **what happens to an out-of-stock product on the list**. Recommended: still shown with an "Out of stock" label and the add-to-cart button disabled (CAT-1).
 - [x] Decide **default product sort**. Recommended: when an age is chosen, closest minimum age first, then name. With no age, newest first.
-- [x] Decide **how the seed handles images**. Recommended: upload the 32 product images to the bucket once, and store their public URLs in the seed file.
+- [x] Decide **how the seed handles images**. Recommended: upload the product images to the bucket once, and store their public URLs in the seed file.
 - [x] Confirm the **assumed defaults** from PRD section 12: 12 products per page, 8-character minimum password, 2 MB images, rupee prices with no tax or shipping.
 - [x] Decide whether products need **more fields** than PRD section 6: brand, SKU, manufacturer, country of origin, more than one image. Some may be required before real sales, and they improve search listings. **(beyond PRD)**
 - [x] Decide whether each category gets **its own address** (`/category/<slug>`) using the product list screen. Recommended: yes, it can rank in search. **(beyond PRD)**
@@ -112,7 +112,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 ### 0.2 Content and product data (`product-spec.md`, `CONTENT.md`)
 
-- [ ] The 32 products with every field, and the 4 categories with a short description each
+- [ ] The 33 products with every field, and the 4 categories with a short description each
 - [ ] Writing rules for product names, descriptions and image alt text
 - [ ] Copy for home, about, empty states, errors, confirmations and form messages
 - [ ] Image list with size, ratio, format and source or licence for each
@@ -338,7 +338,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.6 Seed**
 
-- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 32 products from `seed/products.json`, uploading the files in `seed/images/`; no reviews
+- [ ] `scripts/seed.ts`: one admin (credentials from env, never hard-coded), 4 categories, the 33 products from `seed/products.json`, uploading the files in `seed/images/`; no reviews
 - [ ] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
 - [ ] Add a small set of test users and orders for local use only
 

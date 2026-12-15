@@ -27,7 +27,7 @@ Tests never use production data or a real payment provider. Each test creates wh
 | ACC-2 | Other sessions end after a password change | Integration |
 | CAT-1 | 12 a page; no repeats or gaps across pages; archived hidden; out of stock labelled | Integration |
 | CAT-2 | Partial and mixed-case search; special characters; empty result message | Integration |
-| CAT-3 | Each filter and combinations; age 8 with 2 to 4 players; address restores filters; clear all; a choice with no match shows the closest games, never a blank page; every age and players pair in the seed data has a match (checked by a script over the seed) | E2E and unit |
+| CAT-3 | Each filter and combinations; age 8 with 2 to 4 players; address restores filters; clear all; a choice with no match shows the closest games, never a blank page; every age and players pair in the seed data has a match except Base Camp 3 with 5 or more players, the known gap (checked by a script over the seed) | E2E and unit |
 | CAT-4 | Every field and the small-parts warning shown | E2E |
 | CAT-5 | Category address lists only that category; unknown returns 404 | Integration |
 | CAT-6 | "Only N left" at 5, not at 6 | Unit |

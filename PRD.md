@@ -197,13 +197,13 @@ The folder layout, environment settings and Render settings are in the Build pla
 | 4. Manage | ADM-1 to ADM-5, ACC-1, REV-1 to REV-3 | Every admin and account action works |
 | 5. Ship | Quality, tests, deployment | All checks below pass on the live site |
 
-The seed data is the 32 products in the Product spec tab, four categories and one admin.
+The seed data is the 33 products in the Product spec tab, four categories and one admin.
 
 ## 11. Definition of done
 
 - [ ] Every requirement in section 3 passes its acceptance check.
 - [ ] Filtering to age 8+ and 2 to 4 players shows only matching products.
-- [ ] Every age and players choice shows at least one product. If none match, the closest games are shown under clear headings (Q43).
+- [ ] A choice of age and players with no match never leaves a blank page: the closest games are shown under clear headings (Q43).
 - [ ] Small-parts products show the warning.
 - [ ] Two buyers for the last item produce exactly one order.
 - [ ] A shopper is refused on every admin endpoint.

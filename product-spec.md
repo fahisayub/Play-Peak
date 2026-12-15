@@ -1,6 +1,6 @@
 # Play Peak product list
 
-**Status: draft for review, 2026-12-14.** The 32 seed products named in PRD section 10. Full data is in `seed/products.json`; images are in `seed/images/` (kept out of Git).
+**Status: draft for review, 2026-12-15.** The 33 seed products named in PRD section 10. Full data is in `seed/products.json`; images are in `seed/images/` (kept out of Git).
 
 ## How to read it
 
@@ -21,6 +21,7 @@
 | BG-006 | Full Plate | Shumee | 3+ | Base Camp | 2–4 | 10–15\* | ₹503 | 20 | Yes\* | [shumee.in](https://shumee.in/products/full-plate-learning-game-for-toddlers) |
 | BG-007 | Elemental Blast | Chalk and Chuckles | 8+ | Ridge | 2–10 | 15–30\* | ₹599 | 22 | Yes\* | [chalkandchuckles.com](https://chalkandchuckles.com/products/elemental-blast-card-game) |
 | BG-008 | Catan | Funskool | 10+ | Summit | 3–4\* | 60–90\* | ₹3,499 | 3 | Yes\* | [toycra.com](https://toycra.com/products/funskool-catan-trade-build-settle-board-game) |
+| BG-009 | Pop-Reveal Housie | Skillmatics | 4+ | Trail | 3–12\* | 20–40\* | ₹854 | 12 | Yes | [skillmatics.in](https://skillmatics.in/products/pop-reveal-housie-classic-tambola) |
 
 ## Puzzles
 
