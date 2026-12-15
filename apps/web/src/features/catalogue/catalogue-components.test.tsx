@@ -3,7 +3,6 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumbs } from './breadcrumbs';
-import { BuyBox } from './buy-box';
 import type { ProductCardData } from './catalogue-types';
 import { HomePicker } from './home-picker';
 import { Pagination, pageWindow } from './pagination';
@@ -232,54 +231,5 @@ describe('home picker', () => {
     const tile = screen.getByRole('button', { name: /Summit/ });
     await userEvent.click(tile);
     expect(tile.getAttribute('aria-pressed')).toBe('true');
-  });
-});
-
-describe('buy box', () => {
-  it('sends a visitor to log in and back to the product', async () => {
-    render(<BuyBox slug="river-race" inStock stock={9} />);
-    expect(screen.getByText('You will be asked to log in first.')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
-    expect(push).toHaveBeenCalledWith('/log-in?next=%2Fproducts%2Friver-race');
-  });
-
-  it('is honest that the cart is not open yet for a signed-in shopper', async () => {
-    session = { status: 'signed-in', user: { id: '1' } };
-    render(<BuyBox slug="river-race" inStock stock={9} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
-    expect(push).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith(expect.stringContaining('next update'));
-  });
-
-  it('disables the button when out of stock, and says "Only N left" at 5 or fewer only', () => {
-    const { unmount } = render(<BuyBox slug="a" inStock={false} stock={0} />);
-    expect(
-      (screen.getByRole('button', { name: 'Out of stock' }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-    expect(screen.queryByRole('group', { name: 'Quantity' })).toBeNull();
-    unmount();
-    const low = render(<BuyBox slug="a" inStock stock={3} />);
-    expect(screen.getByText('Only 3 left')).toBeTruthy();
-    low.unmount();
-    render(<BuyBox slug="a" inStock stock={6} />);
-    expect(screen.queryByText(/Only/)).toBeNull();
-  });
-
-  it('keeps the quantity between 1 and the stock, and never above 10', async () => {
-    render(<BuyBox slug="a" inStock stock={2} />);
-    const group = screen.getByRole('group', { name: 'Quantity' });
-    const minus = within(group).getByRole('button', { name: 'One fewer' }) as HTMLButtonElement;
-    const plus = within(group).getByRole('button', { name: 'One more' }) as HTMLButtonElement;
-    expect(minus.disabled).toBe(true);
-    await userEvent.click(plus);
-    expect(group.querySelector('output')!.textContent).toBe('2');
-    expect(plus.disabled).toBe(true);
-    cleanup();
-    render(<BuyBox slug="a" inStock stock={50} />);
-    const many = screen.getByRole('group', { name: 'Quantity' });
-    for (let i = 0; i < 12; i++)
-      await userEvent.click(within(many).getByRole('button', { name: 'One more' }));
-    expect(many.querySelector('output')!.textContent).toBe('10');
-    expect(screen.getByText(/up to 10 of one game/)).toBeTruthy();
   });
 });

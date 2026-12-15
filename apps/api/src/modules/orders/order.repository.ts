@@ -1,0 +1,74 @@
+import type { OrderStatus } from '@playpeak/shared';
+import type { TransactionHandle } from '../../platform/database/database.port';
+
+export interface OrderLineRecord {
+  productId: string;
+  sku: string;
+  name: string;
+  priceMinor: number;
+  quantity: number;
+}
+
+export interface OrderAddressRecord {
+  name: string;
+  phone: string;
+  line: string;
+  city: string;
+  state: string;
+  pin: string;
+  country: string;
+}
+
+export interface NewOrder {
+  orderNumber: string;
+  userId: string;
+  items: OrderLineRecord[];
+  totalMinor: number;
+  currency: string;
+  address: OrderAddressRecord;
+  paymentId: string;
+  paymentResult: { provider: string; providerRef?: string; outcome: string };
+  idempotencyKey: string;
+  placedAt: Date;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  items: OrderLineRecord[];
+  totalMinor: number;
+  currency: string;
+  address: OrderAddressRecord;
+  status: OrderStatus;
+  statusHistory: { status: OrderStatus; at: Date }[];
+  paymentId: string;
+  createdAt: Date;
+}
+
+export interface OrderSummaryRecord {
+  id: string;
+  orderNumber: string;
+  createdAt: Date;
+  totalMinor: number;
+  currency: string;
+  status: OrderStatus;
+}
+
+export interface OrderRepository {
+  /** Creates the order with its first history entry (Placed), inside the checkout transaction. */
+  create(order: NewOrder, tx: TransactionHandle): Promise<OrderRecord>;
+  findByPaymentId(paymentId: string): Promise<OrderRecord | null>;
+  /** The owner's order, or null: someone else's order looks the same as one that does not exist (ORD-1). */
+  findOwned(userId: string, id: string): Promise<OrderRecord | null>;
+  /** Newest first. */
+  listOwned(
+    userId: string,
+    paging: { page: number; pageSize: number },
+  ): Promise<{ items: OrderSummaryRecord[]; total: number }>;
+  /** Cancels only an order that is still Placed. Returns it to the one call that changed it, otherwise null. */
+  cancelIfPlaced(
+    which: { userId: string; id: string; at: Date },
+    tx: TransactionHandle,
+  ): Promise<OrderRecord | null>;
+}

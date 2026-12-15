@@ -20,3 +20,4 @@ export const providerParams = z.object({ provider: z.string().min(1).max(40) });
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 
 export type CreateOrderBody = z.infer<typeof createOrderBody>;
+export type OrdersQuery = z.infer<typeof ordersQuery>;

@@ -1,0 +1,132 @@
+import { resolve } from 'node:path';
+import { createHmac, randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { compose, type Composition } from '../src/composition';
+import { signFakeWebhook } from '../src/platform/payments/providers/fake/fake.provider';
+import { createMongoCategoryRepository } from '../src/modules/categories';
+import { createMongoProductRepository } from '../src/modules/products';
+import { runSeed } from '../src/seed/run-seed';
+import { createMemoryStorage } from '../src/platform/storage/providers/memory/memory.storage';
+import { ALLOWED_ORIGIN, testSettings } from './test-settings';
+
+const PRODUCTS_FILE = resolve(import.meta.dirname, '../../../seed/products.json');
+const PASSWORD = 'a-long-test-password';
+
+export const ADDRESS = {
+  name: 'Asha Rao',
+  phone: '98765 43210',
+  line: '12 Lake Road',
+  city: 'Pune',
+  state: 'Maharashtra',
+  pin: '411001',
+};
+
+export interface Shop {
+  c: Composition;
+  /** The shop's products by slug, read fresh from the database. */
+  product(slug: string): Promise<{ id: string; priceMinor: number; stock: number; name: string }>;
+  setStock(slug: string, stock: number): Promise<void>;
+  setPrice(slug: string, priceMinor: number): Promise<void>;
+  /** A new shopper, already signed in: every call carries their cookie and the allowed origin. */
+  shopper(name?: string): Promise<Shopper>;
+  /** A provider webhook, signed the way the test payment signs it. */
+  webhook(event: object, signature?: string): request.Test;
+  close(): Promise<void>;
+}
+
+export interface Shopper {
+  id: string;
+  get(path: string): request.Test;
+  put(path: string, body?: object): request.Test;
+  post(path: string, body?: object): request.Test;
+  patch(path: string, body?: object): request.Test;
+  delete(path: string): request.Test;
+}
+
+const webhookSecret = (authSecret: string) =>
+  createHmac('sha256', authSecret).update('fake-payment-webhook').digest('hex');
+
+async function seedShop(c: Composition) {
+  const { connection } = c.database;
+  await runSeed(
+    {
+      identity: c.identity,
+      admin: { email: 'admin@example.com', password: PASSWORD },
+      categories: createMongoCategoryRepository(connection),
+      products: createMongoProductRepository(connection),
+      storage: createMemoryStorage(),
+      readImage: async () => Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]),
+    },
+    { production: false, force: false, demo: false, productsFile: PRODUCTS_FILE },
+  );
+}
+
+/** A new shopper, signed in through the real sign-in route, so every later call carries their cookie. */
+async function signedInShopper(
+  c: Composition,
+  internalKey: string,
+  name: string,
+): Promise<Shopper> {
+  const email = `${randomUUID().slice(0, 8)}@example.com`;
+  const user = await c.identity.createUser({ name, email, password: PASSWORD });
+  const agent = request.agent(c.app);
+  const login = await agent
+    .post('/api/auth/sign-in/email')
+    .set('Origin', ALLOWED_ORIGIN)
+    // Skips the sign-in limit of 5 a minute, which the tests would hit; later calls do not send it.
+    .set('X-Internal-Key', internalKey)
+    .send({ email, password: PASSWORD });
+  if (login.status !== 200) throw new Error(`Sign-in failed: ${login.status}`);
+  const api = (path: string) => `/api/v1${path}`;
+  const send =
+    (method: 'put' | 'post' | 'patch') =>
+    (path: string, body: object = {}) =>
+      agent[method](api(path)).set('Origin', ALLOWED_ORIGIN).send(body);
+  return {
+    id: user.id,
+    get: (path) => agent.get(api(path)),
+    put: send('put'),
+    post: send('post'),
+    patch: send('patch'),
+    delete: (path) => agent.delete(api(path)).set('Origin', ALLOWED_ORIGIN),
+  };
+}
+
+export async function startShop(): Promise<Shop> {
+  const settings = testSettings();
+  const c = await compose(settings);
+  // The raw collection, so tests can change stock and price without importing the model (which stays private).
+  const products = c.database.connection.collection('products');
+  await seedShop(c);
+  const find = async (slug: string) => {
+    const doc = await products.findOne({ slug });
+    if (!doc) throw new Error(`No seed product ${slug}`);
+    return {
+      id: String(doc._id),
+      priceMinor: doc.priceMinor as number,
+      stock: doc.stock as number,
+      name: doc.name as string,
+    };
+  };
+  return {
+    c,
+    product: find,
+    setStock: async (slug, stock) => void (await products.updateOne({ slug }, { $set: { stock } })),
+    setPrice: async (slug, priceMinor) =>
+      void (await products.updateOne({ slug }, { $set: { priceMinor } })),
+    shopper: (name = 'Shopper') => signedInShopper(c, settings.INTERNAL_API_KEY, name),
+    webhook(event, signature) {
+      const body = JSON.stringify(event);
+      const signed = signFakeWebhook(webhookSecret(settings.BETTER_AUTH_SECRET), body);
+      return request(c.app)
+        .post('/api/v1/payments/webhooks/fake')
+        .set('Content-Type', 'application/json')
+        .set('x-fake-signature', signature ?? signed)
+        .send(body);
+    },
+    async close() {
+      await c.database.connection.dropDatabase();
+      await c.database.close();
+    },
+  };
+}

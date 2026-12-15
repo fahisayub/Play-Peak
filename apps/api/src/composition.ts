@@ -1,5 +1,6 @@
 import type { Express } from 'express';
 import { createApp } from './app';
+import { composeBuying } from './composition-buying';
 import type { ApiSettings } from './config/settings';
 import { authRoutes } from './modules/auth';
 import {
@@ -14,6 +15,7 @@ import {
   createProductService,
   productRoutes,
 } from './modules/products';
+import type { CheckoutService } from './modules/orders';
 import { createBetterAuthIdentity } from './platform/auth/providers/better-auth/better-auth.identity';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { ImageStorage } from './platform/storage/storage.port';
@@ -36,12 +38,17 @@ export interface Composition {
   storage: ImageStorage;
   logger: Logger;
   reporter: ErrorReporter;
+  checkout: CheckoutService;
 }
+
+/** Tests stay quiet; production logs what happened, development also logs detail. */
+const logLevel = (settings: ApiSettings) =>
+  settings.NODE_ENV === 'production' ? 'info' : settings.NODE_ENV === 'test' ? 'silent' : 'debug';
 
 /** The one place that chooses adapters and wires everything together (ARCHITECTURE.md §3). */
 export async function compose(settings: ApiSettings): Promise<Composition> {
   const production = settings.NODE_ENV === 'production';
-  const logger = createPinoLogger({ level: production ? 'info' : 'debug' });
+  const logger = createPinoLogger({ level: logLevel(settings) });
   // Sentry joins here in Phase 5; until then reports are kept in memory and nothing leaves the server.
   const reporter = createMemoryReporter();
   const database = await connectDatabase(settings.MONGODB_URI);
@@ -53,10 +60,15 @@ export async function compose(settings: ApiSettings): Promise<Composition> {
   const { storage, kind } = chooseStorage(settings);
   const webOrigin = new URL(settings.BETTER_AUTH_URL).origin;
   const categories = createMongoCategoryRepository(database.connection);
-  const products = createProductService({
-    products: createMongoProductRepository(database.connection),
-    categories,
-    imageUrl: (key) => storage.publicUrl(key),
+  const productRepository = createMongoProductRepository(database.connection);
+  const imageUrl = (key: string) => storage.publicUrl(key);
+  const products = createProductService({ products: productRepository, categories, imageUrl });
+  const buying = composeBuying({
+    settings,
+    database,
+    identity,
+    products: productRepository,
+    imageUrl,
   });
   const app = createApp({
     settings,
@@ -66,8 +78,10 @@ export async function compose(settings: ApiSettings): Promise<Composition> {
     mount: (api) => {
       api.use(categoryRoutes(createCategoryController(createCategoryService(categories))));
       api.use(productRoutes(createProductController(products)));
+      buying.mountApi(api);
     },
     beforeJson: (server) => {
+      buying.mountWebhooks(server);
       server.use(
         '/api/auth',
         authRoutes({ identity, webOrigin, internalKey: settings.INTERNAL_API_KEY }),
@@ -77,5 +91,5 @@ export async function compose(settings: ApiSettings): Promise<Composition> {
       }
     },
   });
-  return { app, database, identity, storage, logger, reporter };
+  return { app, database, identity, storage, logger, reporter, checkout: buying.checkout };
 }

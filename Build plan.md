@@ -410,41 +410,41 @@ Requirements: CART-1, ADDR-1, CHK-1, CHK-2, ORD-1, ORD-2.
 
 **Cart**
 
-- [ ] `GET /cart/count` returns the item count for the header
-- [ ] `GET /cart` returns lines with current price, stock, availability and a `problems` list (`PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`) when price or stock differs from `priceSeenMinor`
-- [ ] `PUT /cart/items/:productId` sets quantity (add and change); quantity 1 or more and never above stock; refuse archived products (409)
-- [ ] `DELETE /cart/items/:productId` and `DELETE /cart` (remove and clear)
-- [ ] Cart is stored in the database per user so it persists across devices (CART-1)
-- [ ] Web: add to cart from list and product page, cart page, quantity stepper, remove, clear with confirm, cart count in header
-- [ ] Cart review banner: changed price or stock is shown and must be accepted before checkout is enabled; unavailable lines block checkout
-- [ ] Small-parts warning on cart lines
-- [ ] Tests: quantity limit, archived product, price changed, cart belongs to its owner
+- [x] `GET /cart/count` returns the item count for the header
+- [x] `GET /cart` returns lines with current price, stock, availability and a `problems` list (`PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`) when price or stock differs from `priceSeenMinor`
+- [x] `PUT /cart/items/:productId` sets quantity (add and change); quantity 1 or more and never above stock; refuse archived products (409)
+- [x] `DELETE /cart/items/:productId` and `DELETE /cart` (remove and clear)
+- [x] Cart is stored in the database per user so it persists across devices (CART-1)
+- [x] Web: add to cart from the product page (the list card only opens the product, see `DECISIONS.md` 100), cart page, quantity stepper, remove, clear with confirm, cart count in header
+- [x] Cart review banner: changed price or stock is shown and must be accepted before checkout is enabled; unavailable lines block checkout
+- [x] Small-parts warning on cart lines
+- [x] Tests: quantity limit, archived product, price changed, cart belongs to its owner
 
 **Addresses**
 
-- [ ] `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id`, all filtered by the signed-in user; another user's address returns 404 (ADDR-1)
-- [ ] Validation: name, 10-digit phone, line, city, state, 6-digit PIN
-- [ ] Web: address list, add and edit form, delete confirm; also usable inline in checkout
-- [ ] Tests: ownership, validation
+- [x] `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id`, all filtered by the signed-in user; another user's address returns 404 (ADDR-1)
+- [x] Validation: name, 10-digit phone, line, city, state, 6-digit PIN
+- [x] Web: address list, add and edit form, delete confirm; also usable inline in checkout
+- [x] Tests: ownership, validation
 
 **Checkout and orders**
 
-- [ ] `PaymentProvider` port, registry and fake provider that can answer `completed`, `requires_action` or `failed`, so the delayed path is tested before any real gateway
-- [ ] `GET /payment-providers` lists the providers that support the country and currency; `GET /payments/:id` (owner only) reports a payment that is still confirming
-- [ ] Webhook route with raw body, signature check and duplicate-event protection
-- [ ] Payment panel registry in the web app, and the "payment confirming" screen that follows a pending payment until it completes or fails
-- [ ] A refund that fails is left as `refund_pending` and retried by the daily job (`OPERATIONS.md` §6)
-- [ ] `POST /orders` accepts the address id, the idempotency key and the fake payment choice; ignores any price sent by the browser
-- [ ] Failure path: payment failure creates no order, no stock change, cart kept (CHK-1)
-- [ ] `completeCheckout` in one transaction, safe to run twice: reduce stock only where `stock >= quantity`, copy product names, prices and address into the order, compute the total on the server, remove bought items from the cart, refund and return 409 if stock ran out (CHK-2)
-- [ ] Repeated click or retry with the same idempotency key returns the same order instead of making a new one; while the first payment is still pending it returns `202 processing` with the payment id and the web app opens the confirming screen (Q48); Pay is disabled while submitting
-- [ ] Rate limit on checkout
-- [ ] `GET /orders` (own orders, newest first, paginated) and `GET /orders/:id` (own only, 404 otherwise) (ORD-1)
-- [ ] `POST /orders/:id/cancel`: only while Placed; change status and restore stock in one transaction; second call changes nothing (ORD-2)
-- [ ] Web: checkout page with address choice, summary and payment panel; button disabled while submitting; stock conflict message that sends the shopper back to the cart
-- [ ] Web: confirmation page, order history, order detail with status timeline and cancel confirm
-- [ ] Tests: success, payment failure, stock conflict, double submit, cancel twice, cancel when not Placed, another user's order
-- [ ] **Concurrency test:** two buyers, one item in stock, exactly one order succeeds
+- [x] `PaymentProvider` port, registry and fake provider that can answer `completed`, `requires_action` or `failed`, so the delayed path is tested before any real gateway
+- [x] `GET /payment-providers` lists the providers that support the country and currency; `GET /payments/:id` (owner only) reports a payment that is still confirming
+- [x] Webhook route with raw body, signature check and duplicate-event protection
+- [x] Payment panel registry in the web app, and the "payment confirming" screen that follows a pending payment until it completes or fails
+- [x] A refund that fails is left as `refund_pending` and retried by `bun run refunds:retry` (`apps/api/scripts/retry-refunds.ts`); wiring it to the daily job is Phase 6
+- [x] `POST /orders` accepts the address id, the idempotency key and the fake payment choice; ignores any price sent by the browser
+- [x] Failure path: payment failure creates no order, no stock change, cart kept (CHK-1)
+- [x] `completeCheckout` in one transaction, safe to run twice: reduce stock only where `stock >= quantity`, copy product names, prices and address into the order, compute the total on the server, remove bought items from the cart, refund and return 409 if stock ran out (CHK-2)
+- [x] Repeated click or retry with the same idempotency key returns the same order instead of making a new one; while the first payment is still pending it returns `202 processing` with the payment id and the web app opens the confirming screen (Q48); Pay is disabled while submitting
+- [x] Rate limit on checkout
+- [x] `GET /orders` (own orders, newest first, paginated) and `GET /orders/:id` (own only, 404 otherwise) (ORD-1)
+- [x] `POST /orders/:id/cancel`: only while Placed; change status and restore stock in one transaction; second call changes nothing (ORD-2)
+- [x] Web: checkout page with address choice, summary and payment panel; button disabled while submitting; stock conflict message that sends the shopper back to the cart
+- [x] Web: confirmation page, order history, order detail with status timeline and cancel confirm
+- [x] Tests: success, payment failure, stock conflict, double submit, cancel twice, cancel when not Placed, another user's order
+- [x] **Concurrency test:** two buyers, one item in stock, exactly one order succeeds
 
 **Done when (PRD):** an order reduces stock and appears in history; two buyers for the last item produce exactly one order.
 

@@ -102,7 +102,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | `DELETE /cart/items/:productId` | | Cart | |
 | `DELETE /cart` | | Empty cart | |
 
-`PUT` sets the quantity, so repeating it is safe, and it records the current price as seen.
+`PUT` sets the quantity, so repeating it is safe, and it records the current price as seen. Reading never records a price. `count` is the total quantity, not the number of lines. A cart holds up to 50 lines; a game that was deleted from the shop is dropped from the cart when it is read.
 
 ```json
 { "data": { "items": [ { "productId": "…", "name": "River Race", "slug": "river-race",
@@ -121,7 +121,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | `GET /addresses` | | |
 | `POST /addresses` | name, phone, line, city, state, pin, country | `LIMIT_REACHED` |
 | `PATCH /addresses/:id` | any of the above | `NOT_FOUND` |
-| `DELETE /addresses/:id` | | `NOT_FOUND` |
+| `DELETE /addresses/:id` | | `NOT_FOUND`; answers `{ "outcome": "deleted" }` |
 
 ## 6. Checkout, payments and orders
 
@@ -152,7 +152,7 @@ Sending the same key again returns the first result (200 for a completed order).
 `{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`
 
 ### `POST /payments/webhooks/:provider` (W)
-Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for an unknown or disabled provider; 500 so the provider retries.
+Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for an unknown or disabled provider; 500 so the provider retries (also when the payment is not known yet, because the event may arrive before our own record is written).
 
 ### Orders (S, owner)
 

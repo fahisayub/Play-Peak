@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "refunds:retry": "tsx scripts/retry-refunds.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",

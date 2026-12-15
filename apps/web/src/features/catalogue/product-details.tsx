@@ -36,7 +36,12 @@ export function ProductDetails({ product }: { product: ProductDetailData }) {
       </dl>
       {product.hasSmallParts ? <SmallPartsWarning /> : null}
       <div className="max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-rule max-md:bg-paper max-md:pb-1 max-md:pt-3">
-        <BuyBox slug={product.slug} inStock={product.inStock} stock={product.stock} />
+        <BuyBox
+          productId={product.id}
+          slug={product.slug}
+          inStock={product.inStock}
+          stock={product.stock}
+        />
       </div>
       <p className="max-w-[62ch] whitespace-pre-line">{product.description}</p>
       <p className="text-[15px] text-ink-soft">

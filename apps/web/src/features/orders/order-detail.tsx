@@ -1,0 +1,38 @@
+import { formatDate, canCancelOrder } from '@playpeak/shared';
+import { CancelOrderButton } from './cancel-order-button';
+import { OrderAddress } from './order-address';
+import { OrderItems } from './order-items';
+import { OrderTimeline } from './order-timeline';
+import type { OrderData } from './order-types';
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-2xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** The whole order: progress, items at the prices paid, address, and "Cancel order" while it is Placed. */
+export function OrderDetail({ order }: { order: OrderData }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <p className="text-ink-soft">Placed {formatDate(order.createdAt)}</p>
+      <Section title="Progress">
+        <OrderTimeline order={order} />
+      </Section>
+      <Section title="Items">
+        <OrderItems order={order} />
+      </Section>
+      <Section title="Sent to">
+        <OrderAddress address={order.address} />
+      </Section>
+      {canCancelOrder(order.status) ? (
+        <div>
+          <CancelOrderButton orderId={order.id} orderNumber={order.orderNumber} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

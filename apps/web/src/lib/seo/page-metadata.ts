@@ -45,3 +45,12 @@ export function pageMetadata({
 /** "page 2" and later are part of the title and point their canonical at themselves (SEO.md section 3). */
 export const titleWithPage = (title: string, page: number): string =>
   page > 1 ? `${title}, page ${page}` : title;
+
+/**
+ * Pages that belong to one signed-in person: not for search results, but not blocked in `robots.txt` either,
+ * so a search engine can see the `noindex` (SEO.md section 1).
+ */
+export const privatePageMetadata = (title: string): Metadata => ({
+  title,
+  robots: { index: false, follow: false },
+});

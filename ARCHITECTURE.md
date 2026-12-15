@@ -60,6 +60,8 @@ Request path: `middleware → route → controller → service → repository �
 
 - Services receive what they need (repositories, ports) as arguments from `composition.ts`, so tests pass fakes.
 - Transactions go through `database.runInTransaction(...)`; repositories accept the transaction handle without exposing its type.
+- A Mongo repository with many methods is written as a class (`class MongoXRepository implements XRepository`) with a small `createMongoXRepository(connection)` that returns it. The 50-line limit counts a factory function as one function, and a class does not.
+- A repository that reads then writes inside a transaction never relies on catching a duplicate-key error: Mongo aborts the whole transaction on one. Check first, then insert (the webhook event record does this).
 - Services receive the signed-in user id and put it in every owned query.
 
 ### Ports

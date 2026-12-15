@@ -1,0 +1,83 @@
+import { Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { formatMinor } from '@playpeak/shared';
+import { Button } from '@/components/ui/button';
+import { ProductImage } from '@/features/catalogue/product-image';
+import { QuantityStepper } from '@/features/catalogue/quantity-stepper';
+import { SmallPartsWarning } from '@/features/catalogue/small-parts-warning';
+import { cn } from '@/lib/utils';
+import type { CartLineData } from './cart-types';
+import { mostFor } from './use-cart-actions';
+
+interface CartLineProps {
+  line: CartLineData;
+  currency: string;
+  busy: boolean;
+  onQuantity: (quantity: number) => void;
+  onRemove: () => void;
+}
+
+/** What is wrong with this line, in words (SCREENS.md, Cart). */
+function Problems({ line, currency }: { line: CartLineData; currency: string }) {
+  if (line.problems.includes('UNAVAILABLE')) {
+    return (
+      <p className="font-semibold text-red" role="status">
+        Out of stock. This game is not available now. Remove it to check out.
+      </p>
+    );
+  }
+  return (
+    <>
+      {line.problems.includes('PRICE_CHANGED') ? (
+        <p className="font-semibold" role="status">
+          The price changed from {formatMinor(line.priceSeenMinor, currency)} to{' '}
+          {formatMinor(line.priceMinor, currency)}.
+        </p>
+      ) : null}
+      {line.problems.includes('NOT_ENOUGH_STOCK') ? (
+        <p className="font-semibold text-red" role="status">
+          Only {line.stock} left. Choose fewer.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+export function CartLine({ line, currency, busy, onQuantity, onRemove }: CartLineProps) {
+  const unavailable = line.problems.includes('UNAVAILABLE');
+  return (
+    <li
+      className={cn(
+        'grid grid-cols-[88px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-card border border-rule bg-card p-4 sm:grid-cols-[112px_minmax(0,1fr)]',
+        unavailable && 'opacity-60',
+      )}
+      aria-busy={busy || undefined}
+    >
+      <ProductImage src={line.imageUrl} alt={line.name} className="rounded-field" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <Link href={`/products/${line.slug}`} className="font-heading text-xl font-bold text-ink">
+          {line.name}
+        </Link>
+        <p>{formatMinor(line.priceMinor, currency)} each</p>
+        <Problems line={line} currency={currency} />
+        {line.hasSmallParts ? <SmallPartsWarning className="self-start" /> : null}
+      </div>
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-3">
+        {unavailable ? (
+          <span />
+        ) : (
+          <div className={cn(busy && 'pointer-events-none opacity-60')}>
+            <QuantityStepper value={line.quantity} max={mostFor(line)} onChange={onQuantity} />
+          </div>
+        )}
+        <p className="font-heading text-xl font-bold tabular-nums">
+          {unavailable ? '' : formatMinor(line.lineTotalMinor, currency)}
+        </p>
+        <Button type="button" variant="ghost" size="small" onClick={onRemove} disabled={busy}>
+          <Trash2 className="size-5" aria-hidden="true" />
+          Remove
+        </Button>
+      </div>
+    </li>
+  );
+}

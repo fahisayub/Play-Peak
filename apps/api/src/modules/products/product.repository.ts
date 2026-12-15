@@ -1,3 +1,5 @@
+import type { TransactionHandle } from '../../platform/database/database.port';
+
 export interface ProductImageInput {
   key: string;
   alt: string;
@@ -81,6 +83,25 @@ export interface ClosestRecords {
   olderChildren: ProductSummaryRecord[];
 }
 
+/** What the cart and checkout need about a product, archived or not. */
+export interface ProductStockRecord {
+  id: string;
+  slug: string;
+  name: string;
+  sku: string;
+  priceMinor: number;
+  currency: string;
+  imageKey?: string;
+  hasSmallParts: boolean;
+  stock: number;
+  archived: boolean;
+}
+
+export interface StockLine {
+  productId: string;
+  quantity: number;
+}
+
 export interface ProductRepository {
   /**
    * Adds the product unless one with this SKU exists, and never changes an existing one, so running
@@ -93,4 +114,13 @@ export interface ProductRepository {
   findBySlug(slug: string): Promise<ProductRecord | null>;
   /** Up to `limit` of each kind, for the empty result screen (Q43). Other filters stay applied. */
   findClosest(filter: ProductFilter, limit: number): Promise<ClosestRecords>;
+  /** Archived products are included, so the cart can say why a line cannot be bought. Unknown ids are skipped. */
+  findStockByIds(ids: readonly string[]): Promise<ProductStockRecord[]>;
+  /**
+   * Takes the stock for every line, or none: returns false at the first line that is archived or short, and
+   * the caller must then abort the transaction. Never goes below zero (CHK-2).
+   */
+  takeStock(lines: readonly StockLine[], tx: TransactionHandle): Promise<boolean>;
+  /** Puts stock back after a cancelled order. */
+  returnStock(lines: readonly StockLine[], tx: TransactionHandle): Promise<void>;
 }

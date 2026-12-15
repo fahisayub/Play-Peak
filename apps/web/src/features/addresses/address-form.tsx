@@ -1,0 +1,117 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { useForm, type Resolver } from 'react-hook-form';
+import { createAddressBody, INDIAN_STATES } from '@playpeak/shared';
+import { FormField } from '@/components/form-field';
+import { InlineError } from '@/components/inline-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { addAddress, changeAddress, type AddressInput } from './address-requests';
+import type { AddressData } from './address-types';
+
+/** What the person has typed: all text. The shared schema checks it (and the state against the list) on submit. */
+interface Values {
+  name: string;
+  phone: string;
+  line: string;
+  city: string;
+  state: string;
+  pin: string;
+}
+
+interface AddressFormProps {
+  /** The address being edited; leave out to add a new one. */
+  address?: AddressData;
+  onSaved: (address: AddressData) => void;
+  onCancel?: () => void;
+}
+
+const FIELDS = ['name', 'phone', 'line', 'city', 'state', 'pin'] as const;
+
+const EMPTY: Values = { name: '', phone: '', line: '', city: '', state: '', pin: '' };
+
+const startingValues = (address?: AddressData): Values =>
+  address ? { ...address, phone: address.phone.replace(/^\+91/, '') } : EMPTY;
+
+/** Add or edit an address. Used on the addresses page and inside checkout. Errors sit under their fields. */
+export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
+  const [message, setMessage] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
+    resolver: zodResolver(createAddressBody) as unknown as Resolver<Values>,
+    defaultValues: startingValues(address),
+  });
+
+  const onSubmit = handleSubmit(async (values) => {
+    setMessage(null);
+    // The form's text is what the person typed; the API cleans it (phone with the country code, trimmed text).
+    const input: AddressInput = { ...values };
+    const result = address ? await changeAddress(address.id, input) : await addAddress(input);
+    if (result.ok) return onSaved(result.data);
+    for (const [field, text] of Object.entries(result.fields ?? {})) {
+      if ((FIELDS as readonly string[]).includes(field))
+        setError(field as keyof Values, { message: text });
+    }
+    setMessage(result.message);
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      {message ? <InlineError message={message} /> : null}
+      <FormField label="Full name" error={errors.name?.message}>
+        {(c) => <Input {...c} autoComplete="name" {...register('name')} />}
+      </FormField>
+      <FormField label="Phone number" hint="10 digits" error={errors.phone?.message}>
+        {(c) => (
+          <Input
+            {...c}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            {...register('phone')}
+          />
+        )}
+      </FormField>
+      <FormField label="Address" error={errors.line?.message}>
+        {(c) => <Input {...c} autoComplete="street-address" {...register('line')} />}
+      </FormField>
+      <FormField label="City" error={errors.city?.message}>
+        {(c) => <Input {...c} autoComplete="address-level2" {...register('city')} />}
+      </FormField>
+      <FormField label="State" error={errors.state?.message}>
+        {(c) => (
+          <Select {...c} autoComplete="address-level1" {...register('state')}>
+            <option value="">Choose a state</option>
+            {INDIAN_STATES.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </Select>
+        )}
+      </FormField>
+      <FormField label="PIN code" hint="6 digits" error={errors.pin?.message}>
+        {(c) => (
+          <Input {...c} inputMode="numeric" autoComplete="postal-code" {...register('pin')} />
+        )}
+      </FormField>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="primary" loading={isSubmitting}>
+          Save address
+        </Button>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  );
+}

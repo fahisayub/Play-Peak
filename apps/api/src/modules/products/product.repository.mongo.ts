@@ -1,5 +1,7 @@
 import { stageForBoxAge, DEFAULT_CURRENCY } from '@playpeak/shared';
 import { Types, type Connection } from 'mongoose';
+import type { TransactionHandle } from '../../platform/database/database.port';
+import { sessionOf } from '../../platform/database/mongo-database';
 import { defineProductModel, type ProductDoc } from './product.model';
 import {
   buildProductQuery,
@@ -8,7 +10,10 @@ import {
   productOrder,
 } from './product.query';
 import type {
+  ProductFilter,
   ProductInput,
+  ProductStockRecord,
+  StockLine,
   ProductRecord,
   ProductRepository,
   ProductSummaryRecord,
@@ -75,57 +80,122 @@ function toDocument(input: ProductInput) {
   };
 }
 
-export function createMongoProductRepository(connection: Connection): ProductRepository {
-  const Product = defineProductModel(connection);
+const STOCK_FIELDS = 'slug name sku priceMinor currency images hasSmallParts stock archived';
 
-  async function closest(
+function toStockRecord(doc: Row): ProductStockRecord {
+  return {
+    id: String(doc._id),
+    slug: doc.slug,
+    name: doc.name,
+    sku: doc.sku,
+    priceMinor: doc.priceMinor,
+    currency: doc.currency,
+    ...(doc.images[0] ? { imageKey: doc.images[0].key } : {}),
+    hasSmallParts: doc.hasSmallParts,
+    stock: doc.stock,
+    archived: doc.archived,
+  };
+}
+
+class MongoProductRepository implements ProductRepository {
+  private readonly Product;
+
+  constructor(connection: Connection) {
+    this.Product = defineProductModel(connection);
+  }
+
+  private async closest(
     query: Record<string, unknown> | null,
     order: Record<string, 1 | -1>,
     limit: number,
   ): Promise<ProductSummaryRecord[]> {
     if (!query) return [];
-    const docs = await Product.find(query, SUMMARY_FIELDS).sort(order).limit(limit).lean().exec();
+    const docs = await this.Product.find(query, SUMMARY_FIELDS)
+      .sort(order)
+      .limit(limit)
+      .lean()
+      .exec();
     return docs.map((doc) => toSummary(asRow(doc)));
   }
 
-  return {
-    async addIfMissing(input: ProductInput): Promise<boolean> {
-      const document = toDocument(input);
-      // Check the same rules as an admin save before writing (DATA-MODEL.md: Mongoose mirrors Zod).
-      await new Product(document).validate();
-      const result = await Product.updateOne(
-        { sku: input.sku },
-        { $setOnInsert: document },
-        { upsert: true },
+  async addIfMissing(input: ProductInput): Promise<boolean> {
+    const document = toDocument(input);
+    // Check the same rules as an admin save before writing (DATA-MODEL.md: Mongoose mirrors Zod).
+    await new this.Product(document).validate();
+    const result = await this.Product.updateOne(
+      { sku: input.sku },
+      { $setOnInsert: document },
+      { upsert: true },
+    );
+    return result.upsertedCount === 1;
+  }
+
+  async search(filter: ProductFilter, { page, pageSize }: { page: number; pageSize: number }) {
+    const query = buildProductQuery(filter);
+    const [docs, total] = await Promise.all([
+      this.Product.find(query, SUMMARY_FIELDS)
+        .sort(productOrder(filter))
+        .skip((page - 1) * pageSize)
+        .limit(pageSize)
+        .lean()
+        .exec(),
+      this.Product.countDocuments(query).exec(),
+    ]);
+    return { items: docs.map((doc) => toSummary(asRow(doc))), total };
+  }
+
+  async findBySlug(slug: string) {
+    const doc = await this.Product.findOne({ slug, archived: false }).lean().exec();
+    return doc ? toRecord(asRow(doc)) : null;
+  }
+
+  async findClosest(filter: ProductFilter, limit: number) {
+    const [fewerPlayers, olderChildren] = await Promise.all([
+      this.closest(fewerPlayersQuery(filter), { maxPlayers: -1, name: 1, _id: 1 }, limit),
+      this.closest(olderChildrenQuery(filter), { minAge: 1, name: 1, _id: 1 }, limit),
+    ]);
+    return { fewerPlayers, olderChildren };
+  }
+
+  async findStockByIds(ids: readonly string[]) {
+    if (!ids.length) return [];
+    const docs = await this.Product.find(
+      { _id: { $in: ids.map((id) => new Types.ObjectId(id)) } },
+      STOCK_FIELDS,
+    )
+      .lean()
+      .exec();
+    return docs.map((doc) => toStockRecord(asRow(doc)));
+  }
+
+  async takeStock(lines: readonly StockLine[], tx: TransactionHandle) {
+    // Always in the same order, so two buyers of the same games meet on the first one, not crosswise.
+    for (const line of [...lines].sort((a, b) => a.productId.localeCompare(b.productId))) {
+      const result = await this.Product.updateOne(
+        {
+          _id: new Types.ObjectId(line.productId),
+          archived: false,
+          stock: { $gte: line.quantity },
+        },
+        { $inc: { stock: -line.quantity } },
+        { session: sessionOf(tx) },
       );
-      return result.upsertedCount === 1;
-    },
+      if (result.modifiedCount !== 1) return false;
+    }
+    return true;
+  }
 
-    async search(filter, { page, pageSize }) {
-      const query = buildProductQuery(filter);
-      const [docs, total] = await Promise.all([
-        Product.find(query, SUMMARY_FIELDS)
-          .sort(productOrder(filter))
-          .skip((page - 1) * pageSize)
-          .limit(pageSize)
-          .lean()
-          .exec(),
-        Product.countDocuments(query).exec(),
-      ]);
-      return { items: docs.map((doc) => toSummary(asRow(doc))), total };
-    },
-
-    async findBySlug(slug) {
-      const doc = await Product.findOne({ slug, archived: false }).lean().exec();
-      return doc ? toRecord(asRow(doc)) : null;
-    },
-
-    async findClosest(filter, limit) {
-      const [fewerPlayers, olderChildren] = await Promise.all([
-        closest(fewerPlayersQuery(filter), { maxPlayers: -1, name: 1, _id: 1 }, limit),
-        closest(olderChildrenQuery(filter), { minAge: 1, name: 1, _id: 1 }, limit),
-      ]);
-      return { fewerPlayers, olderChildren };
-    },
-  };
+  async returnStock(lines: readonly StockLine[], tx: TransactionHandle) {
+    for (const line of lines) {
+      await this.Product.updateOne(
+        { _id: new Types.ObjectId(line.productId) },
+        { $inc: { stock: line.quantity } },
+        { session: sessionOf(tx) },
+      );
+    }
+  }
 }
+
+/** A class, so each method is its own function under the 50-line limit (RULES.md §2). */
+export const createMongoProductRepository = (connection: Connection): ProductRepository =>
+  new MongoProductRepository(connection);

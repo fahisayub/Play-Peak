@@ -1,10 +1,10 @@
-import { ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { Container } from '@/components/container';
 import { Logo } from '@/components/logo';
 import { MobileMenu } from '@/components/mobile-menu';
 import { SearchBox } from '@/components/search-box';
 import { AccountMenu } from '@/features/auth/account-menu';
+import { CartLink } from '@/features/cart/cart-link';
 
 const navLink =
   'hidden min-h-11 items-center px-3 font-semibold text-ink no-underline hover:underline lg:flex';
@@ -26,13 +26,7 @@ export function SiteHeader() {
           <Link href="/about" className={navLink}>
             About
           </Link>
-          <Link
-            href="/cart"
-            aria-label="Cart"
-            className="grid size-11 place-items-center rounded-field text-ink hover:bg-paper-2"
-          >
-            <ShoppingCart className="size-6" aria-hidden="true" />
-          </Link>
+          <CartLink />
           <div className="hidden lg:block">
             <AccountMenu />
           </div>

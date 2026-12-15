@@ -1,35 +1,32 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { CART_LIMITS } from '@playpeak/shared';
 import { Button } from '@/components/ui/button';
-import { logInAddress } from '@/features/auth/safe-next';
-import { useSession } from '@/features/auth/use-session';
+import { useCartQuantity } from '@/features/cart/use-cart-count';
+import { BuyBoxNotes } from './buy-box-notes';
 import { isLowStock } from './catalogue-format';
 import { QuantityStepper } from './quantity-stepper';
+import { useAddToCart } from './use-add-to-cart';
 
 interface BuyBoxProps {
+  productId: string;
   slug: string;
   inStock: boolean;
   stock: number;
 }
 
 /**
- * Quantity and "Add to cart". A visitor is sent to log in and comes back here (CAT-4). The cart itself is
- * built in Phase 4, so a signed-in shopper is told it is on its way instead of silently getting nothing.
+ * Quantity and "Add to cart". A game already in the cart shows how many, with a link to the cart
+ * (SCREENS.md, Product page); the quantity chosen is added on top, up to the stock and the limit per game.
  */
-export function BuyBox({ slug, inStock, stock }: BuyBoxProps) {
+export function BuyBox({ productId, slug, inStock, stock }: BuyBoxProps) {
   const [quantity, setQuantity] = useState(1);
-  const router = useRouter();
-  const session = useSession();
+  const { add, adding, status } = useAddToCart(productId, slug);
+  const inCart = useCartQuantity(productId) ?? 0;
   const most = Math.min(stock, CART_LIMITS.quantity);
-
-  function add() {
-    if (session.status === 'signed-out') return router.push(logInAddress(`/products/${slug}`));
-    toast('The cart opens in the next update. Nothing was added.');
-  }
+  const room = Math.max(most - inCart, 0);
+  const chosen = Math.min(quantity, Math.max(room, 1));
 
   return (
     <div className="flex flex-col gap-3">
@@ -37,25 +34,27 @@ export function BuyBox({ slug, inStock, stock }: BuyBoxProps) {
         <p className="font-semibold text-red">Only {stock} left</p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        {inStock ? <QuantityStepper value={quantity} max={most} onChange={setQuantity} /> : null}
+        {inStock && room > 0 ? (
+          <QuantityStepper value={chosen} max={room} onChange={setQuantity} />
+        ) : null}
         <Button
           type="button"
           variant="primary"
           className="min-w-[200px] flex-1"
-          disabled={!inStock}
-          onClick={add}
+          disabled={!inStock || room < 1 || status === 'loading'}
+          loading={adding}
+          onClick={async () => (await add(inCart, chosen)) && setQuantity(1)}
         >
           {inStock ? 'Add to cart' : 'Out of stock'}
         </Button>
       </div>
-      {inStock && session.status === 'signed-out' ? (
-        <p className="text-[15px] text-ink-soft">You will be asked to log in first.</p>
-      ) : null}
-      {inStock && quantity >= CART_LIMITS.quantity ? (
-        <p className="text-[15px] text-ink-soft">
-          You can buy up to {CART_LIMITS.quantity} of one game.
-        </p>
-      ) : null}
+      <BuyBoxNotes
+        inStock={inStock}
+        signedOut={status === 'signed-out'}
+        inCart={inCart}
+        room={room}
+        atMost={chosen >= most}
+      />
     </div>
   );
 }
