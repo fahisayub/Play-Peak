@@ -1,9 +1,11 @@
 'use client';
 
+import { ReportOnError } from '@/components/report-on-error';
 import './globals.css';
 
 /** Last resort when even the layout fails. It uses the same tokens and no other component. */
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -12,6 +14,7 @@ export default function GlobalError({
   return (
     <html lang="en-IN">
       <body className="grid min-h-dvh place-items-center p-6">
+        <ReportOnError error={error} />
         <div className="max-w-[480px]">
           <h1>Something went wrong</h1>
           <p className="mt-4">Please try again in a moment.</p>

@@ -16,6 +16,7 @@ export default tseslint.config(
       'seed/**',
       'apps/web/src/components/ui/**',
       'apps/web/next-env.d.ts',
+      'apps/e2e/.results/**',
     ],
   },
   js.configs.recommended,
@@ -45,7 +46,7 @@ export default tseslint.config(
   },
   {
     // Test files and contract suites may reach 400 lines, and a describe block is one long function.
-    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.contract.ts'],
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.contract.ts', 'apps/e2e/tests/**/*.ts'],
     rules: {
       'max-lines': ['error', { max: 400, ...counted }],
       'max-lines-per-function': 'off',

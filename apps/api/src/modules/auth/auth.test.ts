@@ -30,7 +30,12 @@ beforeAll(async () => {
     beforeJson: (server) =>
       server.use(
         '/api/auth',
-        authRoutes({ identity, webOrigin: ALLOWED_ORIGIN, internalKey: settings.INTERNAL_API_KEY }),
+        authRoutes({
+          identity,
+          webOrigin: ALLOWED_ORIGIN,
+          internalKey: settings.INTERNAL_API_KEY,
+          attemptsPerMinute: settings.AUTH_ATTEMPTS_PER_MINUTE,
+        }),
       ),
     mount: (api) => {
       api.get(

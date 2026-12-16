@@ -30,6 +30,8 @@ export const apiSettingsSchema = z.object({
     .min(MIN_SECRET_LENGTH, `Use at least ${MIN_SECRET_LENGTH} characters`),
   BETTER_AUTH_URL: z.url(),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /** Sign-in and sign-up tries per visitor per minute. Leave at 5; only the end-to-end tests raise it. */
+  AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(5),
   ENABLED_PAYMENT_PROVIDERS: csv,
   S3_ENDPOINT: optional(z.url()),
   S3_REGION: z.string().default('auto'),

@@ -10,20 +10,26 @@ export interface AuthRoutesOptions {
   identity: IdentityProvider;
   webOrigin: string;
   internalKey: string;
+  /** Tries per visitor per minute for sign-in and sign-up (5 in production). */
+  attemptsPerMinute: number;
 }
 
 const SENSITIVE_POSTS = ['/sign-in/email', '/change-password'];
 const OTHER_POSTS = ['/sign-out', '/update-user'];
 const GETS = ['/get-session'];
-const ATTEMPTS_PER_MINUTE = 5;
 
 /**
  * The sign-in library's routes, mounted at `/api/auth` before the JSON parser. Only the paths in
  * API.md §2 are open: the library offers more (admin tools, social sign-in) that we do not use.
  */
-export function authRoutes({ identity, webOrigin, internalKey }: AuthRoutesOptions): Router {
+export function authRoutes({
+  identity,
+  webOrigin,
+  internalKey,
+  attemptsPerMinute,
+}: AuthRoutesOptions): Router {
   const router = Router();
-  const attempts = rateLimiter({ ...perMinute(ATTEMPTS_PER_MINUTE), internalKey });
+  const attempts = rateLimiter({ ...perMinute(attemptsPerMinute), internalKey });
 
   router.use(originGuard([webOrigin]));
 

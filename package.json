@@ -18,7 +18,8 @@
     "unused": "knip",
     "check": "bun run lint && bun run typecheck && bun run deps && bun run unused && bun run test",
     "prepare": "git config core.hooksPath .githooks || true",
-    "seed": "bun run --filter @playpeak/api seed"
+    "seed": "bun run --filter @playpeak/api seed",
+    "e2e": "bun run --filter @playpeak/e2e e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

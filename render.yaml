@@ -1,0 +1,87 @@
+# Render blueprint: the two free services (OPERATIONS.md section 4, SETUP.md step 5).
+# Values marked `sync: false` are typed into the Render dashboard once; nothing secret lives in this file.
+# NOT YET TRIED on Render: the first deploy (Build plan task 2.7) is where this is proved, and any fix is recorded in DECISIONS.md.
+# Deploys start only when the GitHub checks pass (OPERATIONS.md section 3). Both services run Bun through `npx`, so no custom image is needed.
+
+envVarGroups:
+  - name: playpeak-shared
+    envVars:
+      - key: TIME_ZONE
+        value: Asia/Kolkata
+      # Made once by Render and given to both services, so the web app can call the API's internal reads.
+      - key: INTERNAL_API_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: playpeak-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npx --yes bun@1.3.5 install --frozen-lockfile && npx --yes bun@1.3.5 run --cwd apps/api build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - fromGroup: playpeak-shared
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      # One proxy (Render's) sits in front. Checked with a real request at the first deploy.
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: ENABLED_PAYMENT_PROVIDERS
+        value: fake
+      - key: S3_REGION
+        value: auto
+      - key: MONGODB_URI
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      # The shop's web address, because the web app forwards /api/* to the API.
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: web
+    name: playpeak-web
+    runtime: node
+    region: singapore
+    plan: free
+    # NEXT_PUBLIC_* and API_URL are read while building, so changing one needs a new deploy.
+    buildCommand: npx --yes bun@1.3.5 install --frozen-lockfile && npx --yes bun@1.3.5 run --cwd apps/web build
+    startCommand: cd apps/web && npx next start --port $PORT
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    envVars:
+      - fromGroup: playpeak-shared
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: SITE_INDEXABLE
+        value: 'false'
+      - key: API_URL
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+      - key: NEXT_PUBLIC_ANALYTICS_PROVIDERS
+        sync: false
+      - key: NEXT_PUBLIC_GA_MEASUREMENT_ID
+        sync: false
+      - key: NEXT_PUBLIC_CLARITY_PROJECT_ID
+        sync: false

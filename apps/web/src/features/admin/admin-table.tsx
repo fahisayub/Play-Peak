@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /** A table that scrolls sideways on a phone instead of squeezing its columns (SCREENS.md section 8). */
 export function AdminTable({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-card border border-rule bg-card">
+    <div className="relative overflow-x-auto rounded-card border border-rule bg-card">
       <table className="w-full min-w-[640px] border-collapse text-left" aria-label={label}>
         {children}
       </table>

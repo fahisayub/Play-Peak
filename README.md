@@ -31,6 +31,10 @@ bun run dev                 # web on http://localhost:3000, API on http://localh
 
 With the `S3_*` settings left empty, product pictures are kept on local disk in development (`apps/api/.data/images`). In production they must be set.
 
+## Free hosting sleeps
+
+On Render's free plan the shop goes to sleep after 15 minutes without a visitor and takes about a minute to wake. The first page after a quiet spell is slow; signed-in pages say so after a few seconds. This is a limit of the free plan, not a fault (`OPERATIONS.md` section 4). `render.yaml` describes the two services.
+
 ## Commands
 
 | Command | What it does |
@@ -45,12 +49,15 @@ With the `S3_*` settings left empty, product pictures are kept on local disk in 
 | `bun run test` | Vitest in every workspace (the API tests start an in-memory MongoDB replica set) |
 | `bun run build` | Builds the API bundle and the Next.js app |
 | `bun run seed` | Fills the database; safe to run again. `--force` is needed against production |
+| `bun run e2e` | Browser tests (Playwright, your installed Chrome) against their own database `playpeak_e2e` and their own ports; needs the local MongoDB container and the seed pictures |
+| `bun run --cwd apps/api backup` / `restore -- latest` | Encrypted database backup to the private bucket, and restore into an **empty** database (`OPERATIONS.md` section 5) |
 
 ## Layout
 
 ```
 apps/web         Next.js 16, React 19, Tailwind 4
 apps/api         Express 5, Mongoose, Better Auth
+apps/e2e         Playwright browser tests
 packages/shared  Zod schemas, constants, money and date helpers (used by both apps)
 packages/config  Shared TypeScript settings
 seed/            The product list (images are not committed)

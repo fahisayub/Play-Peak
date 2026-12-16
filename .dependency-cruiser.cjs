@@ -28,7 +28,7 @@ module.exports = {
           '\\.d\\.ts$',
           '(^|/)\\.[^/]+\\.(js|cjs|mjs|ts)$',
           'config\\.(js|ts|cjs|mjs)$',
-          '\\.test\\.ts$',
+          '\\.(test|spec)\\.ts$',
           'scripts/',
           'test/',
           'server\\.ts$',

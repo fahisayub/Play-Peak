@@ -525,35 +525,35 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Quality**
 
-- [ ] Check every screen on a phone and at tablet and desktop widths
-- [ ] Every data screen has loading, empty and error states (PRD section 5)
-- [ ] Error page, not-found page and success messages (toasts) in place
-- [ ] Accessibility pass: keyboard through the whole buying flow and admin forms, labelled fields, visible focus, contrast, image alt text, screen reader check on cart and checkout
-- [ ] Images are resized and lazy loaded; product list and product API requests are under 500 ms on warm services
+- [ ] Check every screen on a phone and at tablet and desktop widths (open: an automated test checks 24 screens at 375, 768 and 1440 px for sideways scroll and passes (it found and fixed one bug); looking at each screen by eye at tablet width is not done)
+- [ ] Every data screen has loading, empty and error states (PRD section 5) (open: loading skeletons added for the signed-in pages with a slow-start message; empty and error states exist on lists, cart, orders and admin lists; a screen-by-screen check is not done)
+- [x] Error page, not-found page and success messages (toasts) in place (error page, global error page, not-found page and toasts exist; the error pages now report to Sentry)
+- [ ] Accessibility pass: keyboard through the whole buying flow and admin forms, labelled fields, visible focus, contrast, image alt text, screen reader check on cart and checkout (open: an automated test checks titles, one h1, alt text, names on buttons, links and fields on 22 screens, and visible focus; walking the buying flow by keyboard and a screen reader on cart and checkout is still to do)
+- [ ] Images are resized and lazy loaded; product list and product API requests are under 500 ms on warm services (open: needs the live site)
 - [ ] Check the live site against `SEO.md` (metadata, structured data, sitemap) and `QUALITY.md` (performance budget, accessibility); favicon and social image
 
 **Security and operations**
 
-- [ ] Review the "Things to take care of" table below line by line against the code
-- [ ] Dependency audit clean, or each exception noted
-- [ ] Confirm no secrets in Git or in browser code; rotate any secret that was ever committed
-- [ ] Confirm cookies are secure and HTTP-only, and rate limits see real visitor addresses behind Render
-- [ ] Logs checked for leaked passwords, cookies and addresses
-- [ ] Backups: a scheduled database export (the free Atlas tier has none) or a paid tier, and one restore tried
-- [ ] Sentry connected to web and API; one daily health check, no frequent uptime pings (`OPERATIONS.md` §4, §6)
-- [ ] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7)
-- [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch
+- [x] Review the "Things to take care of" table below line by line against the code (done in `DECISIONS.md` 126; the Render address check is live-only)
+- [x] Dependency audit clean, or each exception noted (`bun audit`: no vulnerabilities)
+- [x] Confirm no secrets in Git or in browser code; rotate any secret that was ever committed (no key patterns in tracked files or history, `.env` never committed, browser code has only public ids)
+- [ ] Confirm cookies are secure and HTTP-only, and rate limits see real visitor addresses behind Render (open: set in code (HTTP-only, SameSite Lax, Secure in production); Secure and the real visitor address behind Render can only be seen on the live site)
+- [x] Logs checked for leaked passwords, cookies and addresses (checked after a real e2e run; none found)
+- [ ] Backups: a scheduled database export (the free Atlas tier has none) or a paid tier, and one restore tried (built and tested against a second local database; the real bucket and a restore on Atlas are done at the first deploy, so this stays open)
+- [x] Sentry connected to web and API; one daily health check, no frequent uptime pings (`OPERATIONS.md` §4, §6) (adapters built and tested; they start when the two addresses are set, which needs your Sentry account. The daily health check is in `.github/workflows/daily.yml` and starts when the repository variable `HEALTH_URL` is set)
+- [x] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7) (built and browser-tested; asking Clarity support to mask `age` and `q` is yours)
+- [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch (16.5.2 installed; confirm it carries the 15 December fix at launch)
 - [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
 - [ ] Before real sales: a sign-in rate limit by email as well as by visitor (Q49, deferred from the eng review)
 - [ ] Before the first real payment provider: a sweeper that asks the provider about payments left `pending` for over 15 minutes. A crash between a failed stock check and saving `refund_pending` would otherwise leave a charged shopper with no order and no record (eng review, Failure modes; Q50)
-- [ ] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
+- [x] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
 
 **Tests**
 
-- [ ] Playwright test: sign up, filter by age and players, add to cart, add an address, pay, check stock dropped and the order is in history
-- [ ] Playwright test: admin adds a product with an image and it appears on the store
-- [ ] Playwright test: payment failure keeps the cart
-- [ ] Playwright test: order delivered, shopper reviews, admin publishes, the review and rating appear
+- [x] Playwright test: sign up, filter by age and players, add to cart, add an address, pay, check stock dropped and the order is in history
+- [x] Playwright test: admin adds a product with an image and it appears on the store
+- [x] Playwright test: payment failure keeps the cart
+- [x] Playwright test: order delivered, shopper reviews, admin publishes, the review and rating appear
 - [ ] Run every Definition of done check from the PRD (section 11) against the live site, ticking each one:
   - [ ] Every requirement in PRD section 3 passes its acceptance check
   - [ ] Age 8+ and 2 to 4 players shows only matching products

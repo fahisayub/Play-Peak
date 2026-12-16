@@ -72,12 +72,13 @@ Request path: `middleware → route → controller → service → repository �
 - `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
 - `IdentityProvider`: current session, require role, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
+- `BlobStore` (backup job only): `put`, `get`, `list(prefix)`, `delete`; S3 (R2) and memory adapters share one contract suite. The backup export, encryption, retention and restore live in `src/backup/` and know nothing about R2.
 - `Logger`: our levels and fields.
 - `ErrorReporter`: `report(error, context)`. The context carries the request id and no personal data.
 
 The web app follows the same idea: one payment panel per provider in `features/checkout/providers/<id>/`, picked from a registry by the id the API returns.
 
-Analytics and browser error reporting are web adapters in `src/lib/analytics/providers/<id>/` and `src/lib/errors/`. Feature code calls only `track(event, details)` and our error reporter, never a vendor's script or SDK. Several analytics providers can run at once; settings choose them.
+Analytics and browser error reporting are web adapters in `src/lib/analytics/providers/<id>/` (chosen in `registry.ts`; the events come from the page address in `route-events.ts`) and `src/lib/error-reporting/`. Feature code calls only `track(event, details)` and our error reporter, never a vendor's script or SDK. Several analytics providers can run at once; settings choose them.
 
 ## 4. API conventions
 
@@ -167,7 +168,7 @@ TypeScript strict mode, ES modules, no unexplained `any`.
 | --- | --- | --- |
 | Unit | Vitest | Age, player, price, stock and status rules |
 | Integration | Vitest and Supertest against an in-memory replica set | Each endpoint: success, validation, access, conflicts |
-| End to end | Playwright | Shopper buying flow, admin adds a product, payment failure |
+| End to end | Playwright (`apps/e2e`, run with `bun run e2e`) | Shopper buying flow, admin adds a product, payment failure, review, consent, layout at three widths, accessibility basics |
 
 Every bug fix adds a test that failed before the fix.
 

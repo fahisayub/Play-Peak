@@ -1,0 +1,45 @@
+name: Daily
+
+# One run a day: check the live site is up (which also keeps the free database from pausing), back the
+# database up, and try refunds that could not be returned the first time (OPERATIONS.md sections 4 to 6).
+# Every step that needs a secret is skipped until that secret is added, so this file is safe before setup.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HEALTH_URL: ${{ vars.HEALTH_URL }}
+      BACKUP_MONGODB_URI: ${{ secrets.BACKUP_MONGODB_URI }}
+      BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+    steps:
+      - name: Health check
+        if: ${{ env.HEALTH_URL != '' }}
+        # A sleeping free service takes about a minute to wake, so try for up to four minutes.
+        run: curl --fail --silent --show-error --retry 8 --retry-delay 30 --retry-all-errors --max-time 60 "$HEALTH_URL"
+      - uses: actions/checkout@v4
+        if: ${{ env.BACKUP_MONGODB_URI != '' }}
+      - uses: oven-sh/setup-bun@v2
+        if: ${{ env.BACKUP_MONGODB_URI != '' }}
+        with:
+          bun-version: 1.3.5
+      - name: Back up the database
+        if: ${{ env.BACKUP_MONGODB_URI != '' }}
+        run: |
+          bun install --frozen-lockfile
+          bun run --cwd apps/api backup

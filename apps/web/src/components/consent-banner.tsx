@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 /**
  * Small bar at the bottom until the visitor answers (PRIV-1). Accept and Decline look the same.
- * It does not block shopping. Analytics adapters arrive in Phase 7 and read the saved answer.
+ * It does not block shopping. `AnalyticsProvider` reads the saved answer.
  */
 export function ConsentBanner() {
   const [open, setOpen] = useState(false);

@@ -34,7 +34,8 @@ The repository is `https://github.com/fahisayub/Play-Peak`. It is empty and publ
 3. The local project already points at the repository as `origin`. Nothing has been pushed. I push `main` only when you say so.
 4. Settings, Code security: turn on **secret scanning** and **push protection** (free on public repositories). Add Dependabot alerts.
 5. After the first push (Phase 2, when checks exist): Settings, Branches, add a rule for `main` that requires a pull request and passing checks.
-6. No `LICENSE` file for now (Q46). Without one, others can read the code but not reuse it. If you later want it open to reuse, MIT is the usual simple choice.
+6. For the daily job (`.github/workflows/daily.yml`): Settings, Secrets and variables, Actions. Add the repository **variable** `HEALTH_URL` (the API's address plus `/api/health`) and the **secrets** listed at the end of `.env.example` (`BACKUP_*`). Each step starts working as soon as its value exists; until then it is skipped. Then run the workflow once by hand (Actions, Daily, Run workflow) and try one restore (`OPERATIONS.md` section 5).
+7. No `LICENSE` file for now (Q46). Without one, others can read the code but not reuse it. If you later want it open to reuse, MIT is the usual simple choice.
 
 Public repositories get unlimited Actions minutes for standard runners, so the checks and the daily backup job cost nothing.
 
@@ -113,7 +114,7 @@ R2 has a free allowance of 10 GB of storage a month, 1 million writes and 10 mil
 1. Sign up at render.com with your GitHub account.
 2. Install the Render GitHub app and give it access to **only** the Play-Peak repository.
 3. Note the region you will use: **Singapore**, matching Atlas. Check that it is offered on the free plan on the day.
-4. Stop there. Phase 5 adds a `render.yaml` that creates the two services (API first, then web) and lists the settings to fill in the dashboard.
+4. Stop there. `render.yaml` in the repository creates the two services (API first, then web) and lists the settings to fill in the dashboard (every line marked `sync: false`). It has not been tried yet, so expect to adjust it at the first deploy.
 
 Remember the limits in `OPERATIONS.md` §4: sleeping after 15 minutes, a shared 750-hour monthly pool, and no pings to keep it awake.
 

@@ -8,6 +8,7 @@ import { createBetterAuthIdentity } from './platform/auth/providers/better-auth/
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { ImageStorage } from './platform/storage/storage.port';
 import { connectDatabase, type MongoDatabase } from './platform/database';
+import { createSentryReporter } from './platform/error-reporting/providers/sentry/sentry.reporter';
 import { createMemoryReporter } from './platform/error-reporting/providers/memory/memory.reporter';
 import type { ErrorReporter } from './platform/error-reporting/error-reporter.port';
 import { localImageRoutes } from './platform/storage/local-images.routes';
@@ -40,8 +41,10 @@ export async function compose(
 ): Promise<Composition> {
   const production = settings.NODE_ENV === 'production';
   const logger = createPinoLogger({ level: logLevel(settings) });
-  // Sentry joins here in Phase 5; until then reports are kept in memory and nothing leaves the server.
-  const reporter = createMemoryReporter();
+  // Sentry when an address is set; otherwise reports are kept in memory and nothing leaves the server.
+  const reporter = settings.SENTRY_DSN
+    ? createSentryReporter({ dsn: settings.SENTRY_DSN, environment: settings.NODE_ENV })
+    : createMemoryReporter();
   const database = await connectDatabase(settings.MONGODB_URI);
   const { provider: identity } = createBetterAuthIdentity(database.connection, {
     secret: settings.BETTER_AUTH_SECRET,
@@ -64,7 +67,12 @@ export async function compose(
       shop.mountWebhooks(server);
       server.use(
         '/api/auth',
-        authRoutes({ identity, webOrigin, internalKey: settings.INTERNAL_API_KEY }),
+        authRoutes({
+          identity,
+          webOrigin,
+          internalKey: settings.INTERNAL_API_KEY,
+          attemptsPerMinute: settings.AUTH_ATTEMPTS_PER_MINUTE,
+        }),
       );
       if (kind === 'local') {
         server.use(LOCAL_IMAGES_ROUTE, localImageRoutes(storage, localImagesDirectory()));

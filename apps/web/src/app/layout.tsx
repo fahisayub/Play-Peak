@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Baloo_2, Figtree } from 'next/font/google';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { AnalyticsProvider } from '@/components/analytics-provider';
 import { ConsentBanner } from '@/components/consent-banner';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -51,6 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <SiteFooter />
         <ConsentBanner />
+        <Suspense fallback={null}>
+          <AnalyticsProvider />
+        </Suspense>
         <Toaster />
       </body>
     </html>
