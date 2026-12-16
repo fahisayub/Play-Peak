@@ -223,7 +223,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [x] Header with search, cart count and account menu; mobile menu; footer
 - [x] Age stage badge (Base Camp, Trail, Ridge, Summit) and the age picker
 - [x] Players picker
-- [x] Product card: image, name, price, rating, stage badge, players, play time, out-of-stock label, small-parts warning
+- [x] Product card: image, name, price, rating row, stage badge, players, play time, out-of-stock label (the small-parts note moved to the product page and cart, `DECISIONS.md` 129)
 - [x] Star rating (shown and chosen) and review row
 - [x] Small-parts warning: one wording, "Not for children under 3", one visual treatment reused on card, product page and cart
 - [x] Filter panel (sidebar on desktop, sheet on phone) with active filter chips and "Clear all"
@@ -544,6 +544,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [x] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7) (built and browser-tested; asking Clarity support to mask `age` and `q` is yours)
 - [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch (16.5.2 installed; confirm it carries the 15 December fix at launch)
 - [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
+- [ ] Before real sales: remove the demo reviews in `seed/reviews.json` from the live database and the seed (they are invented; `DECISIONS.md` 130)
 - [ ] Before real sales: a sign-in rate limit by email as well as by visitor (Q49, deferred from the eng review)
 - [ ] Before the first real payment provider: a sweeper that asks the provider about payments left `pending` for over 15 minutes. A crash between a failed stock check and saving `refund_pending` would otherwise leave a charged shopper with no order and no record (eng review, Failure modes; Q50)
 - [x] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake

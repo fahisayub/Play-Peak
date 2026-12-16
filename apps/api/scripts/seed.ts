@@ -4,12 +4,14 @@ import { loadRootEnvFile, loadSettings, parseSettings } from '../src/config/load
 import { seedSettingsSchema } from '../src/config/settings';
 import { createMongoCategoryRepository } from '../src/modules/categories';
 import { createMongoProductRepository } from '../src/modules/products';
+import { createMongoReviewRepository } from '../src/modules/reviews';
 import { createBetterAuthIdentity } from '../src/platform/auth/providers/better-auth/better-auth.identity';
 import { connectDatabase } from '../src/platform/database';
 import { chooseStorage } from '../src/platform/storage/storage.choice';
 import { runSeed } from '../src/seed/run-seed';
 
 const productsFile = resolve(import.meta.dirname, '../../../seed/products.json');
+const reviewsFile = resolve(import.meta.dirname, '../../../seed/reviews.json');
 
 async function main(): Promise<void> {
   loadRootEnvFile();
@@ -31,6 +33,7 @@ async function main(): Promise<void> {
         categories: createMongoCategoryRepository(database.connection),
         products: createMongoProductRepository(database.connection),
         storage,
+        reviewDeps: { database, reviews: createMongoReviewRepository(database.connection) },
         readImage: (path) => readFile(join(dirname(productsFile), path)),
       },
       {
@@ -38,9 +41,10 @@ async function main(): Promise<void> {
         force: flags.has('--force'),
         demo: !flags.has('--no-demo'),
         productsFile,
+        ...(flags.has('--no-reviews') ? {} : { reviewsFile }),
       },
     );
-    const { people, catalogue } = report;
+    const { people, catalogue, reviewsAdded } = report;
     console.log(
       `Images: ${kind === 'local' ? 'saved on this computer' : 'uploaded to the bucket'}.`,
     );
@@ -50,6 +54,7 @@ async function main(): Promise<void> {
         `Demo shopper created: ${people.demoShopper.email} / ${people.demoShopper.password} (shown once, for local use only).`,
       );
     }
+    if (reviewsAdded) console.log(`Reviews added from seed/reviews.json: ${reviewsAdded}.`);
     console.log(
       `Categories: ${catalogue.categories}. Products added: ${catalogue.productsAdded}, kept: ${catalogue.productsKept}. Pictures uploaded: ${catalogue.imagesUploaded}.`,
     );

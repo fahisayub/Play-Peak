@@ -135,9 +135,9 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | --- | --- |
 | Button | `primary` (yellow, one per view), `secondary` (card), `ghost`, `destructive`. Primary and secondary have a 5px bottom edge that grows on hover and compresses when pressed |
 | Stage badge | Filled with the stage colour, always name plus age: "Base Camp 3+", "Trail 5+", "Ridge 8+", "Summit 12+" |
-| Product card | Square image shown whole (`object-contain`), name, price, rating once there is one, then the fit block. The whole card links to the product |
+| Product card | Square image shown whole (`object-contain`), name, price, a rating row (yellow stars with the average and count, or five empty stars and "No reviews yet"), then the fit block. The whole card links to the product |
 | Fit block | Stage badge, then labelled Players and Play time columns. Labels are visible words, not icons alone and not dot-separated strings |
-| Small-parts warning | Exact text "Not for children under 3". Pink-tint surface, ink text, coral border, warning icon. Same component on card, product page and cart |
+| Small-parts note | Exact text "Not for children under 3", after the label "Small parts.". Paper-2 surface, ink text, small info icon, no border and no red. Same component on the product page and in the cart, never on a card |
 | Age picker | Four tiles rising in height, left to right, like a peak |
 | Players picker | Pill group; the chosen pill is ink with paper text |
 | Order status | Word plus tint and a thin `--pp-rule` border: Placed (paper-2), Packed (sky), Shipped (yellow-tint), Delivered (mint), Cancelled (pink-tint) |

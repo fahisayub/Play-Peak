@@ -24,7 +24,7 @@ const STEPS = [
   { title: 'Pick the players.', text: 'Solo, a pair or the whole family.' },
   {
     title: 'Check before you buy.',
-    text: 'Play time, price and small-parts warnings are on every card and product page.',
+    text: 'Play time and price are on every card. Small-parts notes are on the product page.',
   },
 ];
 

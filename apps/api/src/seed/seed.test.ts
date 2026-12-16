@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testSettings } from '../../test/test-settings';
 import { createMongoCategoryRepository } from '../modules/categories';
 import { createMongoProductRepository } from '../modules/products';
+import { createMongoReviewRepository } from '../modules/reviews';
 import { defineProductModel } from '../modules/products/product.model';
 import { createBetterAuthIdentity } from '../platform/auth/providers/better-auth/better-auth.identity';
 import { connectDatabase, type MongoDatabase } from '../platform/database';
@@ -12,6 +13,7 @@ import { createMemoryStorage } from '../platform/storage/providers/memory/memory
 import { runSeed, type SeedDeps, type SeedOptions } from './run-seed';
 import { loadSeedProducts } from './seed-data';
 
+const REAL_REVIEWS = resolve(import.meta.dirname, '../../../../seed/reviews.json');
 const REAL_PRODUCTS = resolve(import.meta.dirname, '../../../../seed/products.json');
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const settings = testSettings();
@@ -41,6 +43,7 @@ beforeAll(async () => {
     categories: createMongoCategoryRepository(db.connection),
     products: createMongoProductRepository(db.connection),
     storage,
+    reviewDeps: { database: db, reviews: createMongoReviewRepository(db.connection) },
     // Pictures are not in Git, so tests read a tiny stand-in.
     readImage: async () => JPEG,
   };
@@ -124,5 +127,38 @@ describe('safety', () => {
     writeFileSync(file, JSON.stringify({ products: [{ sku: 'X', category: 'nope' }] }));
     await expect(loadSeedProducts(file)).rejects.toThrow(/not valid/);
     rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('the demo reviews', () => {
+  it('gives every product two or three published reviews with stars, and adds nothing the second time', async () => {
+    const first = await runSeed(deps, options({ reviewsFile: REAL_REVIEWS }));
+    expect(first.reviewsAdded).toBeGreaterThanOrEqual(66);
+    const docs = await defineProductModel(db.connection).find().lean();
+    for (const doc of docs) {
+      expect(doc.ratingCount, doc.slug).toBeGreaterThanOrEqual(2);
+      expect(doc.ratingCount, doc.slug).toBeLessThanOrEqual(3);
+      const average = doc.ratingSum / doc.ratingCount;
+      expect(average).toBeGreaterThanOrEqual(3);
+      expect(average).toBeLessThanOrEqual(5);
+    }
+    const again = await runSeed(deps, options({ reviewsFile: REAL_REVIEWS }));
+    expect(again.reviewsAdded).toBe(0);
+    const unchanged = await defineProductModel(db.connection).find().lean();
+    expect(unchanged.map((doc) => doc.ratingCount)).toEqual(docs.map((doc) => doc.ratingCount));
+  });
+
+  it('stops before writing anything when the file names a product that is not in the shop', async () => {
+    const { writeFile, mkdtemp } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const folder = await mkdtemp(`${tmpdir()}/reviews-`);
+    const file = `${folder}/reviews.json`;
+    await writeFile(
+      file,
+      JSON.stringify({
+        reviews: [{ product: 'nope', author: 'Asha', rating: 5, title: '', body: '' }],
+      }),
+    );
+    await expect(runSeed(deps, options({ reviewsFile: file }))).rejects.toThrow(/does not exist/);
   });
 });

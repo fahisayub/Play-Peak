@@ -1,19 +1,22 @@
-import { TriangleAlert } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/** The exact warning text, the same on the card, the product page and the cart (DESIGN.md section 5). */
+/** The exact warning text, the same on the product page and the cart (DESIGN.md section 5). */
 export const SMALL_PARTS_TEXT = 'Not for children under 3';
 
+/** A quiet note, not an alarm: soft paper surface, ink text and a small info icon. Not shown on cards. */
 export function SmallPartsWarning({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'flex items-center gap-2 rounded-field border-[1.5px] border-coral bg-pink-tint px-2.5 py-2 text-[15px] font-semibold leading-[1.35] text-ink max-md:items-start max-md:text-[14px]',
+        'flex items-center gap-2 rounded-field bg-paper-2 px-3 py-2 text-[15px] text-ink',
         className,
       )}
     >
-      <TriangleAlert className="size-5 shrink-0 max-md:size-4" aria-hidden="true" />
-      {SMALL_PARTS_TEXT}
+      <Info className="size-4 shrink-0 text-ink-soft" aria-hidden="true" />
+      <span>
+        <span className="font-semibold">Small parts.</span> {SMALL_PARTS_TEXT}.
+      </span>
     </p>
   );
 }

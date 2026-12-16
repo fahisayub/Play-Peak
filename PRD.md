@@ -77,7 +77,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Ages:** minimum age is 3, 5, 8 or 12, shown as Base Camp, Trail, Ridge and Summit.
 - **Age filter:** the chosen value is the child's age, so products with a minimum age at or below it match, closest first.
 - **Players filter:** a product matches when its player range overlaps the chosen range.
-- **Warning:** products with small parts show "Not for children under 3" on the card, product page and cart.
+- **Warning:** products with small parts show a quiet note, "Small parts. Not for children under 3.", on the product page and in the cart. It is not on the list cards (`DECISIONS.md` 129).
 - **Prices:** stored as whole numbers in the currency's smallest unit, always with a currency code. Version 1 sells in Indian rupees only (paise). The server calculates all totals. No tax or shipping charge.
 - **Who can shop:** shoppers and admins.
 - **Pickers:** age is one of the four stages; players are 1, 2, 3 to 4, or 5 or more.
@@ -204,7 +204,7 @@ The seed data is the 33 products in `product-spec.md`, four categories and one a
 - [ ] Every requirement in section 3 passes its acceptance check.
 - [ ] Filtering to age 8+ and 2 to 4 players shows only matching products.
 - [ ] A choice of age and players with no match never leaves a blank page: the closest games are shown under clear headings (Q43).
-- [ ] Small-parts products show the warning.
+- [ ] Small-parts products show the note on the product page and in the cart.
 - [ ] Two buyers for the last item produce exactly one order.
 - [ ] A shopper is refused on every admin endpoint.
 - [ ] A new admin product appears on the store.

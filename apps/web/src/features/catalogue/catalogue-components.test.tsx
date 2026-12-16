@@ -72,16 +72,20 @@ describe('badges and warnings', () => {
   });
 
   it('uses the exact small-parts wording', () => {
-    render(<SmallPartsWarning />);
+    const { container } = render(<SmallPartsWarning />);
     expect(SMALL_PARTS_TEXT).toBe('Not for children under 3');
-    expect(screen.getByText('Not for children under 3')).toBeTruthy();
+    expect(container.textContent).toContain('Not for children under 3');
   });
 });
 
 describe('rating', () => {
-  it('shows nothing until there is a review', () => {
+  it('shows nothing until there is a review, except on a card, which says "No reviews yet" under empty stars', () => {
     const { container } = render(<Rating average={null} count={0} />);
     expect(container.innerHTML).toBe('');
+    cleanup();
+    const card = render(<Rating average={null} count={0} short />);
+    expect(screen.getByText('No reviews yet')).toBeTruthy();
+    expect(card.container.querySelectorAll('svg').length).toBe(5);
   });
 
   it('says the number and count in words, with a short form for cards, and singular for one review', () => {
@@ -122,7 +126,7 @@ describe('product card', () => {
     expect(link.querySelector('img')!.getAttribute('alt')).toBe('River Race');
   });
 
-  it('marks small parts and out of stock, and shows a rating only when there is one', () => {
+  it('marks out of stock, shows the rating, and never puts the small-parts note on a card', () => {
     render(
       <ul>
         <ProductCard
@@ -136,7 +140,7 @@ describe('product card', () => {
         />
       </ul>,
     );
-    expect(screen.getByText(SMALL_PARTS_TEXT)).toBeTruthy();
+    expect(screen.queryByText(SMALL_PARTS_TEXT, { exact: false })).toBeNull();
     expect(screen.getByText('Out of stock')).toBeTruthy();
     expect(screen.getByText('4.5 (3)')).toBeTruthy();
   });

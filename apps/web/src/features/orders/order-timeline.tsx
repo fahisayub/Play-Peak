@@ -1,31 +1,72 @@
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { formatDate } from '@playpeak/shared';
 import { cn } from '@/lib/utils';
-import { timelineFor } from './order-status';
+import { timelineFor, type TimelineStep } from './order-status';
 import type { OrderData } from './order-types';
 
-/** Each step with the time it happened; steps still to come are dimmed (SCREENS.md, Order detail). */
-export function OrderTimeline({ order }: { order: OrderData }) {
+function Bead({ step }: { step: TimelineStep }) {
+  const cancelled = step.status === 'cancelled';
   return (
-    <ol className="flex flex-col gap-3" aria-label="Order progress">
-      {timelineFor(order).map((step) => (
-        <li
-          key={step.status}
-          className={cn('flex items-center gap-3', !step.at && 'text-ink-soft')}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'grid size-7 place-items-center rounded-full border-[1.5px]',
-              step.at ? 'border-ink bg-primary text-primary-foreground' : 'border-rule',
-            )}
+    <span
+      aria-hidden="true"
+      className={cn(
+        'relative z-10 grid size-7 place-items-center rounded-full border-[1.5px] bg-card',
+        step.at && !cancelled && 'border-ink bg-primary text-primary-foreground',
+        step.at && cancelled && 'border-red bg-red text-card',
+        !step.at && 'border-rule',
+      )}
+    >
+      {cancelled && step.at ? (
+        <X className="size-4" />
+      ) : step.at ? (
+        <Check className="size-4" />
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * The order's steps as beads on one line, ticked as each is reached (SCREENS.md, Order detail). The line fills
+ * up to the latest step. Each date is day and month only, to fit a phone; the full time is in its tooltip. A step still to come has no words under it: only a screen reader is told it is pending.
+ */
+export function OrderTimeline({ order }: { order: OrderData }) {
+  const steps = timelineFor(order);
+  const current = steps.reduce((latest, step, index) => (step.at ? index : latest), 0);
+  return (
+    <ol className="flex" aria-label="Order progress">
+      {steps.map((step, index) => {
+        const next = steps[index + 1];
+        return (
+          <li
+            key={step.status}
+            aria-current={index === current ? 'step' : undefined}
+            className="relative flex flex-1 flex-col items-center gap-1.5 text-center"
           >
-            {step.at ? <Check className="size-4" /> : null}
-          </span>
-          <span className="font-semibold">{step.label}</span>
-          <span className="text-[15px]">{step.at ? formatDate(step.at) : 'Not yet'}</span>
-        </li>
-      ))}
+            {next ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute left-1/2 top-3 h-[3px] w-full -translate-y-1/2 rounded-full',
+                  next.at ? 'bg-ink' : 'bg-rule',
+                )}
+              />
+            ) : null}
+            <Bead step={step} />
+            <span className={cn('font-semibold', !step.at && 'text-ink-soft')}>{step.label}</span>
+            {step.at ? (
+              <time
+                dateTime={step.at}
+                title={formatDate(step.at)}
+                className="text-[14px] text-ink-soft"
+              >
+                {formatDate(step.at, { withTime: false }).replace(/ \d{4}$/, '')}
+              </time>
+            ) : (
+              <span className="sr-only">Not reached yet</span>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

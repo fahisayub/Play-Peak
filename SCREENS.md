@@ -117,7 +117,7 @@ Unless a screen says otherwise:
 ### Product list `/products` and `/category/[slug]`
 - **Purpose:** compare what fits.
 - **Content:** heading (category name and description on category pages); result count; active filter chips with "Clear all"; filters; grid of 12; pagination.
-- **Card:** image, name, price, stage badge, players, play time, small-parts warning, "Out of stock" when relevant (Q8), and the rating with its count once there is one (Q42).
+- **Card:** image, name, price, stage badge, players, play time, "Out of stock" when relevant (Q8), and a rating row: stars with the average and count, or empty stars with "No reviews yet" (Q42, `DECISIONS.md` 129). No small-parts note on the card.
 - **Actions:** filter, search, open a product. Adding to the cart happens on the product page, where the quantity, the stock and the small-parts warning are all in view.
 - **Empty:** "We don't have a game for exactly this yet." and "Clear filters", then up to three games under each heading that applies: "For this age, with fewer players" (the chosen age or younger, most players first) and "For this many players, made for older children" (older stage, youngest first; each card still shows its stage and warning). Other filters stay applied. A shopper is never left with a blank page after choosing an age and players (Q43).
 
@@ -163,7 +163,7 @@ Order number, items, total, address, links to the order and to the store. Reload
 Newest first, 12 per page: number, date, total, status. Empty: "No orders yet." and "Browse games".
 
 ### Order detail `/orders/[id]`
-Status timeline with the time of each step; items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist. Once Delivered, each of those has "Write a review".
+Progress as beads on one line (Placed, Packed, Shipped, Delivered), ticked as each is reached, the line filling up to the latest, with the date under each reached step and nothing under the steps still to come (a cancelled order shows Placed then Cancelled); items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist. Once Delivered, each of those has "Write a review".
 
 ### Addresses `/addresses`
 List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".

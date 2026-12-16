@@ -5,7 +5,6 @@ import type { ProductCardData } from './catalogue-types';
 import { playersValue, playTimeValue } from './catalogue-format';
 import { ProductImage } from './product-image';
 import { Rating } from './rating';
-import { SmallPartsWarning } from './small-parts-warning';
 import { StageBadge } from './stage-badge';
 
 /** The fit block: the stage, then labelled Players and Play time. Labels are words, never icons alone (DESIGN.md section 5). */
@@ -62,7 +61,6 @@ export function ProductCard({ product, index = 0, priority }: ProductCardProps) 
         </p>
         <Rating average={product.ratingAverage} count={product.ratingCount} short />
         <FitBlock product={product} />
-        {product.hasSmallParts ? <SmallPartsWarning /> : null}
         {product.inStock ? null : (
           <p className="self-start rounded-full bg-disabled px-3 py-1 text-[15px] font-semibold">
             Out of stock

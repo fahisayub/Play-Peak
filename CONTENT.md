@@ -22,7 +22,7 @@ Text in `[square brackets]` is missing information that you need to supply.
 **How it works**
 1. **Pick the age.** We only show things the maker says are right for it, or for younger children.
 2. **Pick the players.** Solo, a pair or the whole family.
-3. **Check before you buy.** Play time, price and small-parts warnings are on every card and product page.
+3. **Check before you buy.** Play time and price are on every card. Small-parts notes are on the product page.
 
 **Newest** (heading above the newest products)
 

@@ -1,0 +1,656 @@
+{
+  "note": "Demo reviews for the demo shop. Remove before real sales (Build plan, Before real sales).",
+  "reviews": [
+    {
+      "product": "princess-race",
+      "author": "Asha",
+      "rating": 4,
+      "title": "Very good",
+      "body": "Nice quality and a quick game. We would like a few more cards in the box."
+    },
+    {
+      "product": "princess-race",
+      "author": "Tara",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "dig-up",
+      "author": "Tara",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "dig-up",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Great family night",
+      "body": "Dig Up came out three evenings in a row. Easy to learn and everyone stayed in the game."
+    },
+    {
+      "product": "dig-up",
+      "author": "Arjun",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good fun once we got the rules straight. The younger one needed a little help at first."
+    },
+    {
+      "product": "ballaroo",
+      "author": "Vikram",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good fun once we got the rules straight. The younger one needed a little help at first."
+    },
+    {
+      "product": "ballaroo",
+      "author": "Arjun",
+      "rating": 5,
+      "title": "Loved it",
+      "body": "The rules took a few minutes to explain and the kids were playing on their own after that."
+    },
+    {
+      "product": "ballaroo",
+      "author": "Aditya",
+      "rating": 4,
+      "title": "Very good",
+      "body": "Nice quality and a quick game. We would like a few more cards in the box."
+    },
+    {
+      "product": "jenga-classic",
+      "author": "Aditya",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "jenga-classic",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Loved it",
+      "body": "The rules took a few minutes to explain and the kids were playing on their own after that."
+    },
+    {
+      "product": "jenga-classic",
+      "author": "Sana",
+      "rating": 5,
+      "title": "Great family night",
+      "body": "Jenga Classic came out three evenings in a row. Easy to learn and everyone stayed in the game."
+    },
+    {
+      "product": "monopoly",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "monopoly",
+      "author": "Meera",
+      "rating": 5,
+      "title": "Great family night",
+      "body": "Monopoly came out three evenings in a row. Easy to learn and everyone stayed in the game."
+    },
+    {
+      "product": "monopoly",
+      "author": "Ishita",
+      "rating": 3,
+      "title": "Decent",
+      "body": "It is fine, though it took a few rounds before it got exciting."
+    },
+    {
+      "product": "full-plate",
+      "author": "Asha",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good fun once we got the rules straight. The younger one needed a little help at first."
+    },
+    {
+      "product": "full-plate",
+      "author": "Nisha",
+      "rating": 5,
+      "title": "Loved it",
+      "body": "The rules took a few minutes to explain and the kids were playing on their own after that."
+    },
+    {
+      "product": "full-plate",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "elemental-blast",
+      "author": "Dev",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good fun once we got the rules straight. The younger one needed a little help at first."
+    },
+    {
+      "product": "elemental-blast",
+      "author": "Sana",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "elemental-blast",
+      "author": "Ishita",
+      "rating": 4,
+      "title": "Very good",
+      "body": "Nice quality and a quick game. We would like a few more cards in the box."
+    },
+    {
+      "product": "catan",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Worth every rupee",
+      "body": "Sturdy pieces and a box that closes properly. We have played it with grandparents too."
+    },
+    {
+      "product": "catan",
+      "author": "Kabir",
+      "rating": 5,
+      "title": "Great family night",
+      "body": "Catan came out three evenings in a row. Easy to learn and everyone stayed in the game."
+    },
+    {
+      "product": "catan",
+      "author": "Arjun",
+      "rating": 4,
+      "title": "Very good",
+      "body": "Nice quality and a quick game. We would like a few more cards in the box."
+    },
+    {
+      "product": "pop-reveal-housie",
+      "author": "Sana",
+      "rating": 5,
+      "title": "Great family night",
+      "body": "Pop-Reveal Housie came out three evenings in a row. Easy to learn and everyone stayed in the game."
+    },
+    {
+      "product": "pop-reveal-housie",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Loved it",
+      "body": "The rules took a few minutes to explain and the kids were playing on their own after that."
+    },
+    {
+      "product": "pop-reveal-housie",
+      "author": "Ishita",
+      "rating": 4,
+      "title": "Very good",
+      "body": "Nice quality and a quick game. We would like a few more cards in the box."
+    },
+    {
+      "product": "fruit-puzzles",
+      "author": "Meera",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "fruit-puzzles",
+      "author": "Aditya",
+      "rating": 5,
+      "title": "Lovely picture",
+      "body": "Thick pieces that do not bend. Fruit Puzzle, set of 6 was finished in two sittings."
+    },
+    {
+      "product": "fruit-puzzles",
+      "author": "Arjun",
+      "rating": 3,
+      "title": "Okay",
+      "body": "Nice picture, though a few pieces were hard to tell apart."
+    },
+    {
+      "product": "dino-floor-puzzle",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "dino-floor-puzzle",
+      "author": "Asha",
+      "rating": 4,
+      "title": "Good puzzle",
+      "body": "Pieces are a good size for small hands. One edge piece was a little loose but it held."
+    },
+    {
+      "product": "dino-floor-puzzle",
+      "author": "Dev",
+      "rating": 4,
+      "title": "Nice quality",
+      "body": "The box picture matches well. A bit harder than the age on the box suggests."
+    },
+    {
+      "product": "my-first-world-map",
+      "author": "Arjun",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "my-first-world-map",
+      "author": "Ishita",
+      "rating": 5,
+      "title": "Lovely picture",
+      "body": "Thick pieces that do not bend. My First World Map, 24 pieces was finished in two sittings."
+    },
+    {
+      "product": "my-first-world-map",
+      "author": "Sana",
+      "rating": 4,
+      "title": "Good puzzle",
+      "body": "Pieces are a good size for small hands. One edge piece was a little loose but it held."
+    },
+    {
+      "product": "indiascape-map-puzzle",
+      "author": "Divya",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "indiascape-map-puzzle",
+      "author": "Kabir",
+      "rating": 4,
+      "title": "Nice quality",
+      "body": "The box picture matches well. A bit harder than the age on the box suggests."
+    },
+    {
+      "product": "mapology-india",
+      "author": "Meera",
+      "rating": 4,
+      "title": "Nice quality",
+      "body": "The box picture matches well. A bit harder than the age on the box suggests."
+    },
+    {
+      "product": "mapology-india",
+      "author": "Tara",
+      "rating": 4,
+      "title": "Good puzzle",
+      "body": "Pieces are a good size for small hands. One edge piece was a little loose but it held."
+    },
+    {
+      "product": "mapology-india",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "mapology-usa-physical-features",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Lovely picture",
+      "body": "Thick pieces that do not bend. Mapology Physical Features of USA was finished in two sittings."
+    },
+    {
+      "product": "mapology-usa-physical-features",
+      "author": "Tara",
+      "rating": 4,
+      "title": "Nice quality",
+      "body": "The box picture matches well. A bit harder than the age on the box suggests."
+    },
+    {
+      "product": "mapology-usa-physical-features",
+      "author": "Aditya",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "taj-mahal-500",
+      "author": "Asha",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "taj-mahal-500",
+      "author": "Divya",
+      "rating": 5,
+      "title": "Lovely picture",
+      "body": "Thick pieces that do not bend. Taj Mahal Jigsaw, 500 pieces was finished in two sittings."
+    },
+    {
+      "product": "taj-mahal-500",
+      "author": "Dev",
+      "rating": 5,
+      "title": "Hours of quiet",
+      "body": "The pieces fit well and the picture is bright. A good one for a rainy afternoon."
+    },
+    {
+      "product": "tower-bridge-500",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "Lovely picture",
+      "body": "Thick pieces that do not bend. Tower Bridge Jigsaw, 500 pieces was finished in two sittings."
+    },
+    {
+      "product": "tower-bridge-500",
+      "author": "Dev",
+      "rating": 4,
+      "title": "Nice quality",
+      "body": "The box picture matches well. A bit harder than the age on the box suggests."
+    },
+    {
+      "product": "tower-bridge-500",
+      "author": "Ishita",
+      "rating": 4,
+      "title": "Good puzzle",
+      "body": "Pieces are a good size for small hands. One edge piece was a little loose but it held."
+    },
+    {
+      "product": "math-genius",
+      "author": "Karan",
+      "rating": 3,
+      "title": "Decent",
+      "body": "Interesting to build, but the instructions could be clearer in the middle."
+    },
+    {
+      "product": "math-genius",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "math-genius",
+      "author": "Meera",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Math Genius showed it to everyone who visited."
+    },
+    {
+      "product": "magic-of-science",
+      "author": "Dev",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "magic-of-science",
+      "author": "Nisha",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Magic of Science Kit showed it to everyone who visited."
+    },
+    {
+      "product": "magic-of-science",
+      "author": "Kabir",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Magic of Science Kit showed it to everyone who visited."
+    },
+    {
+      "product": "logix-marblz",
+      "author": "Tara",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good quality parts. We wish there were a few spare pieces."
+    },
+    {
+      "product": "logix-marblz",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Logix Marblz showed it to everyone who visited."
+    },
+    {
+      "product": "logix-marblz",
+      "author": "Sana",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "hydraulic-crane",
+      "author": "Aditya",
+      "rating": 4,
+      "title": "Very good kit",
+      "body": "Fun to build and test. An adult helped with a couple of steps."
+    },
+    {
+      "product": "hydraulic-crane",
+      "author": "Dev",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Hydraulic Crane showed it to everyone who visited."
+    },
+    {
+      "product": "hydraulic-crane",
+      "author": "Nisha",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "microscope",
+      "author": "Aditya",
+      "rating": 3,
+      "title": "Decent",
+      "body": "Interesting to build, but the instructions could be clearer in the middle."
+    },
+    {
+      "product": "microscope",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "microscope",
+      "author": "Kabir",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good quality parts. We wish there were a few spare pieces."
+    },
+    {
+      "product": "robotic-arm",
+      "author": "Asha",
+      "rating": 4,
+      "title": "Very good kit",
+      "body": "Fun to build and test. An adult helped with a couple of steps."
+    },
+    {
+      "product": "robotic-arm",
+      "author": "Arjun",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "robotic-arm",
+      "author": "Priya",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. Robotic Arm showed it to everyone who visited."
+    },
+    {
+      "product": "lego-durrr-burger",
+      "author": "Nisha",
+      "rating": 4,
+      "title": "Kids enjoyed it",
+      "body": "Good quality parts. We wish there were a few spare pieces."
+    },
+    {
+      "product": "lego-durrr-burger",
+      "author": "Meera",
+      "rating": 4,
+      "title": "Very good kit",
+      "body": "Fun to build and test. An adult helped with a couple of steps."
+    },
+    {
+      "product": "lego-comic-and-game-store",
+      "author": "Ishita",
+      "rating": 5,
+      "title": "Built it in one go",
+      "body": "Clear steps and everything we needed was in the box. LEGO Friends Comic Book and Game Store 42674 showed it to everyone who visited."
+    },
+    {
+      "product": "lego-comic-and-game-store",
+      "author": "Tara",
+      "rating": 5,
+      "title": "Great for curious kids",
+      "body": "The instructions are easy to follow and the result actually works."
+    },
+    {
+      "product": "wooden-kitchen-set",
+      "author": "Kabir",
+      "rating": 4,
+      "title": "Enjoyed it",
+      "body": "Easy to start and not messy. A good gift for a birthday party."
+    },
+    {
+      "product": "wooden-kitchen-set",
+      "author": "Rohan",
+      "rating": 4,
+      "title": "Nice set",
+      "body": "Good colours and plenty to do. Wish it had a little more in the box."
+    },
+    {
+      "product": "wooden-kitchen-set",
+      "author": "Ishita",
+      "rating": 5,
+      "title": "Bright and cheerful",
+      "body": "Good materials and easy to start. Our child made something to show the family."
+    },
+    {
+      "product": "sandwich-and-burger-set",
+      "author": "Divya",
+      "rating": 4,
+      "title": "Nice set",
+      "body": "Good colours and plenty to do. Wish it had a little more in the box."
+    },
+    {
+      "product": "sandwich-and-burger-set",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Wooden Sandwich and Burger Set was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "wooden-tool-kit",
+      "author": "Meera",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Wooden Tool Kit was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "wooden-tool-kit",
+      "author": "Dev",
+      "rating": 3,
+      "title": "Okay",
+      "body": "Fun for a while, though some parts ran out sooner than we expected."
+    },
+    {
+      "product": "wooden-tool-kit",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Bright and cheerful",
+      "body": "Good materials and easy to start. Our child made something to show the family."
+    },
+    {
+      "product": "magical-friends-foil-art",
+      "author": "Tara",
+      "rating": 3,
+      "title": "Okay",
+      "body": "Fun for a while, though some parts ran out sooner than we expected."
+    },
+    {
+      "product": "magical-friends-foil-art",
+      "author": "Nisha",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Foil Art: Magical Friends was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "magical-friends-foil-art",
+      "author": "Karan",
+      "rating": 5,
+      "title": "Bright and cheerful",
+      "body": "Good materials and easy to start. Our child made something to show the family."
+    },
+    {
+      "product": "design-your-own-bracelets",
+      "author": "Asha",
+      "rating": 4,
+      "title": "Nice set",
+      "body": "Good colours and plenty to do. Wish it had a little more in the box."
+    },
+    {
+      "product": "design-your-own-bracelets",
+      "author": "Tara",
+      "rating": 4,
+      "title": "Enjoyed it",
+      "body": "Easy to start and not messy. A good gift for a birthday party."
+    },
+    {
+      "product": "design-your-own-bracelets",
+      "author": "Vikram",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Design Your Own Bracelets was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "mystery-mosaic-florals",
+      "author": "Tara",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Mystery Mosaic Florals was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "mystery-mosaic-florals",
+      "author": "Meera",
+      "rating": 5,
+      "title": "Bright and cheerful",
+      "body": "Good materials and easy to start. Our child made something to show the family."
+    },
+    {
+      "product": "mystery-mosaic-florals",
+      "author": "Divya",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "Mystery Mosaic Florals was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "classic-magic-kit",
+      "author": "Dev",
+      "rating": 4,
+      "title": "Enjoyed it",
+      "body": "Easy to start and not messy. A good gift for a birthday party."
+    },
+    {
+      "product": "classic-magic-kit",
+      "author": "Aditya",
+      "rating": 4,
+      "title": "Nice set",
+      "body": "Good colours and plenty to do. Wish it had a little more in the box."
+    },
+    {
+      "product": "classic-magic-kit",
+      "author": "Priya",
+      "rating": 5,
+      "title": "So much fun",
+      "body": "The Classic Magic Kit was busy with it for the whole afternoon and wants to do it again."
+    },
+    {
+      "product": "punch-needle-kit",
+      "author": "Rohan",
+      "rating": 4,
+      "title": "Enjoyed it",
+      "body": "Easy to start and not messy. A good gift for a birthday party."
+    },
+    {
+      "product": "punch-needle-kit",
+      "author": "Nisha",
+      "rating": 3,
+      "title": "Okay",
+      "body": "Fun for a while, though some parts ran out sooner than we expected."
+    }
+  ]
+}
