@@ -7,6 +7,13 @@ import {
   type CategoryRepository,
 } from './modules/categories';
 import {
+  createMongoTeamRepository,
+  createTeamController,
+  createTeamService,
+  teamAdminRoutes,
+  type TeamService,
+} from './modules/team';
+import {
   createCustomerController,
   createCustomerService,
   customerAdminRoutes,
@@ -41,13 +48,21 @@ export interface AdminDeps {
 }
 
 /** Wires everything under `/admin`: one router that checks the role, then each module's routes (API.md §9). */
-export function composeAdmin(deps: AdminDeps): { mountApi: (api: Router) => void } {
+export function composeAdmin(deps: AdminDeps): {
+  mountApi: (api: Router) => void;
+  team: TeamService;
+} {
   const { settings, database, identity, storage, categories, products, extraRoutes = [] } = deps;
   const { connection } = database;
   const now = () => new Date();
   const adminOrders = createMongoAdminOrderRepository(connection);
   const imageUrl = (key: string) => storage.publicUrl(key);
 
+  const team = createTeamService({
+    identity,
+    database,
+    repository: createMongoTeamRepository(connection),
+  });
   const controllers = {
     categories: createCategoryAdminController(
       createCategoryAdminService({ categories, productCounts: () => products.countsByCategory() }),
@@ -66,15 +81,18 @@ export function composeAdmin(deps: AdminDeps): { mountApi: (api: Router) => void
       createOrderAdminService({ orders: adminOrders, identity, now }),
     ),
     customers: createCustomerController(createCustomerService(identity)),
+    team: createTeamController(team),
   };
 
   return {
+    team,
     mountApi(api) {
       const admin = createAdminRouter(identity, settings.INTERNAL_API_KEY);
       admin.use(categoryAdminRoutes(controllers.categories));
       admin.use(productAdminRoutes(controllers.products));
       admin.use(orderAdminRoutes(controllers.orders));
       admin.use(customerAdminRoutes(controllers.customers));
+      admin.use(teamAdminRoutes(controllers.team));
       for (const routes of extraRoutes) admin.use(routes);
       api.use('/admin', admin);
     },

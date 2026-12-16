@@ -578,6 +578,12 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 ---
 
+## Follow-up specs (after the first build)
+
+Written from `specs/_TEMPLATE.md`, built only after the spec is agreed.
+
+- [x] `specs/001-roles-and-private-pages.md` (roles, team access and private pages): a `manager` role next to `admin`, one permission map, every admin page and route guarded by its own permission, a Team screen for admins, a record of role changes, a command for the first admin, and tests that walk every page and endpoint as visitor, shopper, manager and admin. Status: verified.
+
 ## Things to take care of
 
 | Risk | What to do |

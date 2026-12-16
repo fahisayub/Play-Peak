@@ -74,7 +74,7 @@ All have `_id`, `createdAt`, `updatedAt`.
 | --- | --- | --- |
 | name | string | 1–80 |
 | email | string | Unique, lowercase, up to 254 |
-| role | `shopper`, `admin` | Never taken from a client |
+| role | `shopper`, `manager`, `admin` | Never taken from a client. Changed only through the team service (screen or command), which records each change |
 | disabled | boolean | Mapped to the ban feature (Q6) |
 | closedAt | date | Set when the account is closed |
 
@@ -87,6 +87,19 @@ All have `_id`, `createdAt`, `updatedAt`.
 - A transaction on the shared client works, so the shop's orders and Better Auth can use one connection.
 - Ending every session of a person is `internalAdapter.deleteUserSessions(userId)`. It is used when an account is disabled, closed or has its password changed.
 - Only the identity adapter reads these collections (`ARCHITECTURE.md`, ports and adapters).
+
+### roleChanges (ours, specs/001)
+| Field | Type | Rules |
+| --- | --- | --- |
+| actorId | ObjectId | Who made the change; empty when the command did |
+| via | `screen`, `command` | |
+| targetId | ObjectId | The person whose role changed |
+| from, to | role | |
+
+Index `createdAt` descending. Written in the same transaction as the role change; never edited or deleted by the app; holds ids only, no personal data.
+
+### locks (ours, specs/001)
+One document, `_id: "team"`, with a counter. Every team change writes it first, so two changes at once cannot both pass the "at least one admin" check: MongoDB makes one wait and run again.
 
 ### categories
 | Field | Type | Rules |

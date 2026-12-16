@@ -3,6 +3,7 @@ import { BOX_AGE_MAX, BOX_AGE_MIN } from '../age-stages';
 import { isValidGtin } from '../gtin';
 import { PAGE_SIZES, PRODUCT_IMAGES, TEXT_LIMITS, UPLOAD } from '../limits';
 import { ORDER_STATUSES, REVIEW_STATUSES } from '../order-status';
+import { STAFF_ROLES } from '../permissions';
 import { PLAYERS_MAX, PLAYERS_MIN, PLAY_TIME_MAX, PLAY_TIME_MIN } from '../players';
 import { cursorQuery, optionalText, pageQuery, queryBool, text } from './common';
 
@@ -144,3 +145,17 @@ export const uploadUrlBody = z.object({
 
 export type CreateProductBody = z.infer<typeof createProductBody>;
 export type UpdateProductBody = z.infer<typeof updateProductBody>;
+
+/** Team access (specs/001). A person is added by the email of an account they already made. */
+export const teamQuery = cursorQuery(PAGE_SIZES.adminCursor.default, PAGE_SIZES.adminCursor.max);
+export const addTeamMemberBody = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email('Enter their email address.')),
+  role: z.enum(STAFF_ROLES, { error: 'Choose a role.' }),
+});
+export const teamRoleBody = z.object({ role: z.enum(STAFF_ROLES, { error: 'Choose a role.' }) });
+export const teamChangesQuery = z.object({
+  limit: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.coerce.number().int().min(1).max(50).default(20),
+  ),
+});

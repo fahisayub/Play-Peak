@@ -9,7 +9,7 @@
 - Success: `{ "data": …, "meta": … }`. Error: `{ "error": { "code", "message", "fields"? } }`.
 - Sign-in is a secure, HTTP-only, `SameSite=Lax` cookie. Requests that change data must send `Content-Type: application/json` and an allowed `Origin`. Provider webhooks are exempt and checked by signature.
 - Amounts: `priceMinor` with `currency`. Dates: ISO 8601 UTC. Ids: strings; a malformed id is 404.
-- Access below: **P** anyone, **S** signed in (shopper or admin), **A** admin, **W** payment provider.
+- Access below: **P** anyone, **S** signed in (any role), **A** staff, each admin endpoint with its own permission (`catalogue:manage`, `orders:manage`, `reviews:moderate`, `customers:view`, `customers:disable`, `team:manage`), **W** payment provider.
 
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "Check the highlighted fields.",
@@ -194,10 +194,16 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `GET /admin/orders/:id` | | Order with payment result and history |
 | `PATCH /admin/orders/:id/status` | `{ "status": "packed" }` | `INVALID_STATE` unless it is the next status |
 | `GET /admin/customers` | `q`, `cursor`, `limit` | id, name, email, createdAt, disabled |
-| `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account |
+| `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account. `customers:disable` (admins only) |
 | `GET /admin/reviews` | `status` (`pending` by default), `cursor`, `limit` (20, max 100) | Review with product name and `version`; `meta.nextCursor`. Waiting reviews come oldest first |
 | `PATCH /admin/reviews/:id` | `{ "status": "published" | "rejected", "version" }` | Review; `STALE_VERSION`. Words and rating cannot be changed |
 | `POST /admin/uploads` | `{ contentType, size }` | `{ uploadUrl, key, headers, expiresAt }` |
+| `GET /admin/team` | `cursor`, `limit` | Staff: id, name, email, role, createdAt; `meta.nextCursor`. `team:manage` |
+| `POST /admin/team` | `{ email, role }`, role `manager` or `admin` | 201 team member; 404 when no account has that email; `INVALID_STATE` for a disabled or closed account. `team:manage` |
+| `PATCH /admin/team/:id` | `{ role }` | Team member; `INVALID_STATE` for your own account or when it would leave no admin. `team:manage` |
+| `DELETE /admin/team/:id` | | `{ role: "shopper" }`; same refusals. `team:manage` |
+| `GET /admin/team/changes` | `limit` (20, max 50) | Latest role changes with both names, newest first. `team:manage` |
+
 
 ### Image upload
 1. Ask for a URL. Only JPG, PNG or WebP up to 2 MB; valid for 5 minutes.

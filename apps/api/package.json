@@ -11,6 +11,7 @@
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
     "refunds:retry": "tsx scripts/retry-refunds.ts",
+    "role:set": "tsx scripts/role.ts",
     "backup": "tsx scripts/backup.ts",
     "restore": "tsx scripts/restore.ts"
   },

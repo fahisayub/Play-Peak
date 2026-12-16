@@ -259,6 +259,12 @@
   }
 }
 
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 /* Cards rise 40ms apart when the results change; --i is set per card (up to 12). */
 @utility animate-card-in {
   animation: page-in var(--duration-slow) var(--ease-out) backwards;
@@ -273,6 +279,9 @@
 @utility animate-sheet-in {
   animation: sheet-in var(--duration-slow) var(--ease-out);
 }
+@utility animate-drawer-in {
+  animation: drawer-in var(--duration-slow) var(--ease-out);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
@@ -280,7 +289,8 @@
   .animate-card-in,
   .animate-pop,
   .animate-settle,
-  .animate-sheet-in {
+  .animate-sheet-in,
+  .animate-drawer-in {
     animation: none;
   }
   /* The skeleton still fades between full and half opacity: that is information, not decoration. */

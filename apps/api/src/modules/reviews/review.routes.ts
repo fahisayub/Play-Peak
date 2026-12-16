@@ -13,6 +13,7 @@ import type { IdentityProvider } from '../../platform/auth/identity.port';
 import { validate } from '../../platform/http/validate';
 import { perMinute, rateLimiter } from '../../platform/rate-limit/rate-limit';
 import type { ReviewAdminController, ReviewController } from './review.controller';
+import { requirePermission } from '../../platform/auth/auth-middleware';
 
 const REVIEWS_PER_MINUTE = 30;
 
@@ -47,9 +48,15 @@ export function reviewRoutes(
 /** Relative to `/admin`; the admin router has already checked the role. */
 export function reviewAdminRoutes(controller: ReviewAdminController): Router {
   const router = Router();
-  router.get('/reviews', validate({ query: adminReviewsQuery }), controller.list);
+  router.get(
+    '/reviews',
+    requirePermission('reviews:moderate'),
+    validate({ query: adminReviewsQuery }),
+    controller.list,
+  );
   router.patch(
     '/reviews/:id',
+    requirePermission('reviews:moderate'),
     validate({ params: idParams, body: moderateReviewBody }),
     controller.moderate,
   );

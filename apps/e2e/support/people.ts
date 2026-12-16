@@ -16,13 +16,20 @@ export async function signUp(page: Page, name = 'Asha Rao'): Promise<string> {
   return email;
 }
 
-export async function logInAsAdmin(page: Page): Promise<void> {
-  await page.goto('/log-in');
-  await page.getByLabel('Email').fill(ADMIN.email);
-  await page.getByLabel('Password', { exact: true }).fill(ADMIN.password);
+/** Fills the log-in form, from `/log-in` or from wherever a private page sent the visitor. */
+export async function fillLogIn(page: Page, email: string, password: string): Promise<void> {
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
+}
+
+export async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {
+  await page.goto('/log-in');
+  await fillLogIn(page, email, password);
   await expect(page).not.toHaveURL(/log-in/);
 }
+
+export const logInAsAdmin = (page: Page): Promise<void> => logIn(page, ADMIN.email, ADMIN.password);
 
 /** Fills the address form (in checkout or on the addresses page) and saves it. */
 export async function addAddress(page: Page): Promise<void> {

@@ -1,11 +1,16 @@
+import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
+import { can, isStaff, type Permission } from '@playpeak/shared';
 import { apiFetch } from '@/lib/api/server-fetch';
 import { AUTH_PATHS } from './auth-paths';
 import { logInAddress } from './safe-next';
 import type { Identity } from './session-types';
 
-/** The signed-in person for Server Components, or `null`. */
-export async function getServerSession(): Promise<Identity | null> {
+/**
+ * The signed-in person for Server Components, or `null`. Cached for one request, so a layout and the page under it
+ * together make one call to the API.
+ */
+export const getServerSession = cache(async (): Promise<Identity | null> => {
   try {
     const response = await apiFetch(AUTH_PATHS.session);
     if (!response.ok) return null;
@@ -14,7 +19,7 @@ export async function getServerSession(): Promise<Identity | null> {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * For pages only a signed-in person may open: sends a visitor to log in and back. This is a convenience;
@@ -26,13 +31,23 @@ export async function requireUser(returnTo: string): Promise<Identity> {
   return user;
 }
 
-/**
- * For admin pages: a shopper sees the not-found page, and the API answers 403 for them anyway.
- * @public The admin screens arrive in Phase 5.
- */
-export async function requireAdmin(returnTo: string): Promise<Identity> {
+/** For the admin area as a whole: a visitor logs in, and anyone who is not staff sees the not-found page. */
+export async function requireStaff(returnTo: string): Promise<Identity> {
   const user = await requireUser(returnTo);
-  if (user.role !== 'admin') notFound();
+  if (!isStaff(user.role)) notFound();
+  return user;
+}
+
+/**
+ * For one admin page: a visitor logs in, and anyone without the permission sees the not-found page, so a page
+ * says nothing about what exists (specs/001). Every admin page calls this itself, not only the layout.
+ */
+export async function requirePermission(
+  permission: Permission,
+  returnTo: string,
+): Promise<Identity> {
+  const user = await requireUser(returnTo);
+  if (!can(user.role, permission)) notFound();
   return user;
 }
 

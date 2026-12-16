@@ -156,7 +156,7 @@ Run each once in a terminal and paste the result into `.env`. Make different val
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `INTERNAL_API_KEY` | `openssl rand -base64 32` (a different value) |
 | `BACKUP_ENCRYPTION_KEY` | `openssl rand -base64 48`, and keep a copy offline: a backup cannot be opened without it |
-| `SEED_ADMIN_EMAIL` | An email you own. It becomes the first admin login |
+| `SEED_ADMIN_EMAIL` | An email you own. It becomes the first admin login. Add more team members later from Admin, Team |
 | `SEED_ADMIN_PASSWORD` | A strong password, different from every other one |
 
 ## 9. Decisions, not accounts

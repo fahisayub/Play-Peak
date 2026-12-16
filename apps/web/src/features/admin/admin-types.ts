@@ -1,4 +1,4 @@
-import type { OrderStatus, ReviewStatus } from '@playpeak/shared';
+import type { OrderStatus, ReviewStatus, UserRole } from '@playpeak/shared';
 import type { OrderData, OrderSummaryData } from '@/features/orders/order-types';
 
 export interface AdminCategory {
@@ -39,4 +39,24 @@ export interface AdminReview {
   createdAt: string;
   status: ReviewStatus;
   version: number;
+}
+
+/** A person with a staff role, as the Team screen shows them. */
+export interface TeamMember {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  createdAt: string;
+}
+
+export interface RoleChange {
+  id: string;
+  /** Null when the command made the change. */
+  actor: { id: string; name: string } | null;
+  via: 'screen' | 'command';
+  target: { id: string; name: string };
+  from: UserRole;
+  to: UserRole;
+  at: string;
 }

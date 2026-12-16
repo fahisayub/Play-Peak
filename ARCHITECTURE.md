@@ -61,7 +61,7 @@ Request path: `middleware → route → controller → service → repository �
 
 - Services receive what they need (repositories, ports) as arguments from `composition.ts`, so tests pass fakes.
 - A module never imports another module's repository or service, only its `index.ts`. Where two modules would import each other (reviews need a delivered order; categories need product counts; closing an account removes reviews, cart and addresses), the composition passes a function in instead (`deliveredOrderId`, `productCounts`, `removers`).
-- Every `/admin` route is registered on the router from `createAdminRouter`, which already checks the role and rate limits. `platform/auth/admin-access.test.ts` lists the admin endpoints; add a new one to that list.
+- Every `/admin` route is registered on the router from `createAdminRouter`, which already checks the person is staff and rate limits, and names its own permission. `platform/auth/admin-access.test.ts` lists the admin endpoints with their permission and runs them as visitor, shopper, manager and admin; add a new one to that list.
 - Transactions go through `database.runInTransaction(...)`; repositories accept the transaction handle without exposing its type.
 - A Mongo repository with many methods is written as a class (`class MongoXRepository implements XRepository`) with a small `createMongoXRepository(connection)` that returns it. The 50-line limit counts a factory function as one function, and a class does not.
 - A repository that reads then writes inside a transaction never relies on catching a duplicate-key error: Mongo aborts the whole transaction on one. Check first, then insert (the webhook event record does this).
@@ -71,7 +71,7 @@ Request path: `middleware → route → controller → service → repository �
 
 - `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
-- `IdentityProvider`: current session, require role, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
+- `IdentityProvider`: current session, `setRole`, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, roles, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
 - `BlobStore` (backup job only): `put`, `get`, `list(prefix)`, `delete`; S3 (R2) and memory adapters share one contract suite. The backup export, encryption, retention and restore live in `src/backup/` and know nothing about R2.
 - `Logger`: our levels and fields.
 - `ErrorReporter`: `report(error, context)`. The context carries the request id and no personal data.
@@ -99,7 +99,9 @@ The status codes and error codes are listed once, in `API.md` §1. In code they 
 ## 5. Sign-in and access
 
 - Better Auth owns users, sessions and password hashes.
-- `requireSession` and `requireRole('admin')` run on the server. The whole `/admin` router uses both.
+- `requireSession` runs on every signed-in route. The `/admin` router starts with `requireStaff` (any staff role), and every admin route then names its permission with `requirePermission('orders:manage')` and so on. Permissions and roles are one map in `packages/shared/src/permissions.ts` (`can(role, permission)`); nothing else compares a role name, so a new role changes that file only.
+- In the web app, every private page and every admin page calls its own guard (`requireUser`, `requireStaff`, `requirePermission` in `features/auth/server-session.ts`); a layout does not protect the pages under it. `packages/shared/src/private-pages.ts` lists them and a test fails if a page is missing or lacks its guard. A person without the permission sees the not-found page.
+- Role changes go through the `team` module only (screen or `bun run role:set`): one transaction takes the team lock, checks the rules (not your own role, at least one admin, active accounts only), changes the role and records it.
 - A disabled user is refused on every request and their sessions are revoked. The session cookie cache stays off so this takes effect at once.
 - Requests that change data must be JSON from an allowed `Origin`.
 - In the web app only `features/auth/` knows Better Auth.

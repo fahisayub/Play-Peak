@@ -1,5 +1,6 @@
 import type { Express, Router } from 'express';
 import { composeAdmin } from './composition-admin';
+import type { TeamService } from './modules/team';
 import { composeBuying } from './composition-buying';
 import { composeReviews } from './composition-reviews';
 import type { ApiSettings } from './config/settings';
@@ -33,6 +34,7 @@ export interface Shop {
   /** Provider webhooks, which read the raw body and so go before the JSON parser. */
   mountWebhooks: (server: Express) => void;
   checkout: CheckoutService;
+  team: TeamService;
 }
 
 /** The shop's own features: catalogue, buying, reviews and account, and admin (ARCHITECTURE.md §3). */
@@ -61,6 +63,7 @@ export function composeShop({ settings, database, identity, storage }: ShopDeps)
   });
   return {
     checkout: buying.checkout,
+    team: admin.team,
     mountWebhooks: buying.mountWebhooks,
     mountApi(api) {
       api.use(categoryRoutes(createCategoryController(createCategoryService(categories))));

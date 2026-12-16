@@ -12,11 +12,14 @@ test('a shopper filters, buys a game, and sees stock drop and the order in histo
 
   await checkOut(page, 'success');
   await expect(page.getByRole('heading', { name: 'Thank you for your order' })).toBeVisible();
-  await expect(page.getByText('PP-000001')).toBeVisible();
+  const orderNumber = (await page
+    .getByText(/PP-\d{6}/)
+    .first()
+    .textContent())!.match(/PP-\d{6}/)![0];
 
   expect(await stockOf(slug)).toBe((before ?? 0) - 1);
 
   await page.goto('/orders');
-  await expect(page.getByText('PP-000001')).toBeVisible();
+  await expect(page.getByText(orderNumber)).toBeVisible();
   await expect(page.getByText('Placed').first()).toBeVisible();
 });

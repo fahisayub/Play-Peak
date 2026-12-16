@@ -21,6 +21,8 @@ interface SelectProps {
   autoComplete?: string;
   disabled?: boolean;
   'aria-invalid'?: true;
+  /** For a select in a table row, where no visible label sits beside it. */
+  'aria-label'?: string;
   'aria-describedby'?: string;
 }
 

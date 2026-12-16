@@ -6,17 +6,23 @@
 
 The API enforces this on every request. "Own" means filtered by the signed-in user id; anything else returns 404.
 
-| Endpoints | Visitor | Shopper | Admin | Disabled user |
-| --- | --- | --- | --- | --- |
-| Catalogue, health | Yes | Yes | Yes | As a visitor |
-| Published reviews | Yes | Yes | Yes | As a visitor |
-| Write, edit, delete a review | 401 | Own, delivered purchases | Own, delivered purchases | 401 |
-| Sign up, log in | Yes | | | Refused at log in |
-| Cart, addresses, checkout | 401 | Own | Own | 401 |
-| Orders, payments | 401 | Own | Own | 401 |
-| Account | 401 | Own | Own | 401 |
-| `/admin/*` | 401 | 403 | Yes | 401 |
-| Payment webhooks | Valid signature only, whoever calls | | | |
+| Endpoints | Visitor | Shopper | Manager | Admin | Disabled user |
+| --- | --- | --- | --- | --- | --- |
+| Catalogue, health | Yes | Yes | Yes | Yes | As a visitor |
+| Published reviews | Yes | Yes | Yes | Yes | As a visitor |
+| Write, edit, delete a review | 401 | Own, delivered purchases | Own, delivered purchases | Own, delivered purchases | 401 |
+| Sign up, log in | Yes | | | | Refused at log in |
+| Cart, addresses, checkout | 401 | Own | Own | Own | 401 |
+| Orders, payments | 401 | Own | Own | Own | 401 |
+| Account | 401 | Own | Own | Own | 401 |
+| `/admin/products`, `categories`, `uploads` | 401 | 403 | Yes | Yes | 401 |
+| `/admin/orders`, `/admin/reviews` | 401 | 403 | Yes | Yes | 401 |
+| `GET /admin/customers` | 401 | 403 | Yes | Yes | 401 |
+| `PATCH /admin/customers/:id` (disable) | 401 | 403 | 403 | Yes | 401 |
+| `/admin/team` | 401 | 403 | 403 | Yes | 401 |
+| Payment webhooks | Valid signature only, whoever calls | | | | |
+
+Which role may use which `/admin` endpoint is one permission map in `packages/shared`; the table above follows it, and an automated test walks every endpoint as each role. On web pages a person without the permission sees the not-found page, and a visitor is sent to log in.
 
 Disabling ends all sessions, so the next request is 401. An automated test walks every row.
 
@@ -27,7 +33,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Password guessing | Rate limit by visitor (slows, never locks an account). A limit by email is deferred to before real sales, with two-step admin sign-in (Q49) |
 | Faked visitor address to dodge limits | The API is public, so set proxy trust exactly and test both through the web app and directly |
 | Reading another person's data | Every owned query includes the user id |
-| Making yourself admin | Role, user id and prices are dropped from all input |
+| Making yourself admin | Role, user id and prices are dropped from all input. Roles change only through the team service: not your own, never leaving zero admins, every change recorded. Better Auth's own admin routes are not exposed |
 | Tampered price | Server reads prices; client values ignored |
 | Database query injection | Shared schemas accept only expected types; an object where text belongs is rejected; search text is escaped |
 | Script injection | React escaping; no raw HTML from data; structured data escaped |

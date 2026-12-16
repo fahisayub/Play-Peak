@@ -19,6 +19,7 @@
     "check": "bun run lint && bun run typecheck && bun run deps && bun run unused && bun run test",
     "prepare": "git config core.hooksPath .githooks || true",
     "seed": "bun run --filter @playpeak/api seed",
+    "role:set": "bun run --filter @playpeak/api role:set --",
     "e2e": "bun run --filter @playpeak/e2e e2e"
   },
   "devDependencies": {

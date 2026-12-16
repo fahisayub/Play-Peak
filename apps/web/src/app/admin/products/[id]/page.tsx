@@ -1,5 +1,8 @@
 import { ProductFormScreen } from '@/features/admin/product-form-screen';
+import { requirePermission } from '@/features/auth/server-session';
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
-  return <ProductFormScreen id={(await params).id} />;
+  const { id } = await params;
+  await requirePermission('catalogue:manage', `/admin/products/${id}`);
+  return <ProductFormScreen id={id} />;
 }

@@ -92,6 +92,13 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 
 **Limits:** visitors who decline or block trackers are not counted, so take order and revenue totals from the database.
 
+## 7a. People and roles
+
+- **First admin:** the seed makes one from `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` when that email has no account. It never changes an account that already exists.
+- **More team members:** an admin opens Admin, Team, types the email of an account the person made themselves, and picks Manager or Admin. A manager runs the shop but cannot disable customers or manage the team. Each change is recorded under "Recent changes".
+- **Recover access** (for example the only admin lost their login, or you need to make yourself admin): from the project folder run `bun run role:set -- <email> admin`. The person must already have an account. The command follows the same rules as the screen (a role is never taken from the last admin) and records the change.
+- A role change applies on the person's next request. A demoted manager is refused at once, and the Admin link disappears after a refresh.
+
 ## 8. When something breaks
 
 | Symptom | First step |

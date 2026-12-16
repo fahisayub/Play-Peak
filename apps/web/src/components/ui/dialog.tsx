@@ -14,6 +14,9 @@ const POSITION = {
   /** The phone filter sheet: slides up from the bottom (DESIGN.md section 7). */
   sheet:
     'inset-x-0 bottom-0 max-h-[85dvh] w-full overflow-y-auto rounded-t-card border-t-[1.5px] border-ink p-5 animate-sheet-in',
+  /** The admin menu on a phone or tablet: slides in from the left. */
+  drawer:
+    'inset-y-0 left-0 w-[min(300px,85vw)] overflow-y-auto rounded-r-card border-r-[1.5px] border-ink p-5 animate-drawer-in',
 } as const;
 
 /**

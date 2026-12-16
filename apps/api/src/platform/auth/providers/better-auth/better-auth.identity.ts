@@ -1,8 +1,9 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { Types, type Connection, type mongo } from 'mongoose';
-import type { UserRole } from '@playpeak/shared';
+import { toRole } from '@playpeak/shared';
 import { escapeRegex } from '../../../database/escape-regex';
+import { sessionOf } from '../../../database/mongo-database';
 import { AppError } from '../../../http/app-error';
 import type { Identity, IdentityProvider } from '../../identity.port';
 import {
@@ -21,7 +22,7 @@ function toIdentity(doc: mongo.Document): Identity {
     id: String(doc._id),
     name: String(doc.name),
     email: String(doc.email),
-    role: (doc.role === 'admin' ? 'admin' : 'shopper') as UserRole,
+    role: toRole(doc.role),
     disabled: Boolean(doc.banned),
     createdAt: new Date(doc.createdAt),
     ...(doc.closedAt ? { closedAt: new Date(doc.closedAt) } : {}),
@@ -33,7 +34,7 @@ type Context = BetterAuthInstance['$context'];
 type Readers = Pick<IdentityProvider, 'getUser' | 'getUsersByIds' | 'listUsers' | 'countAdmins'>;
 type Sessions = Pick<
   IdentityProvider,
-  'currentSession' | 'requireRole' | 'revokeSessions' | 'setDisabled'
+  'currentSession' | 'revokeSessions' | 'setDisabled' | 'setRole'
 >;
 type Accounts = Pick<IdentityProvider, 'verifyPassword' | 'anonymise' | 'createUser'>;
 
@@ -54,13 +55,14 @@ function readers(users: Users): Readers {
           .toArray()
       ).map(toIdentity);
     },
-    async listUsers({ q, cursor, limit }) {
+    async listUsers({ q, roles, cursor, limit }) {
       const size = Math.min(limit, MAX_PAGE);
       const filter: mongo.Document = {};
       if (q) {
         const pattern = new RegExp(escapeRegex(q), 'i');
         filter.$or = [{ name: pattern }, { email: pattern }];
       }
+      if (roles) Object.assign(filter, { role: { $in: [...roles] }, closedAt: { $exists: false } });
       if (cursor && isObjectId(cursor)) filter._id = { $lt: new Types.ObjectId(cursor) };
       const docs = await users()
         .find(filter)
@@ -94,13 +96,13 @@ function sessions(auth: BetterAuthInstance, users: Users, context: () => Context
   }
   return {
     currentSession,
-    async requireRole(headers, role) {
-      const session = await currentSession(headers);
-      if (!session) throw new AppError('UNAUTHENTICATED', 'Please log in.');
-      if (session.user.disabled)
-        throw new AppError('ACCOUNT_DISABLED', 'This account is disabled.');
-      if (session.user.role !== role) throw new AppError('FORBIDDEN', "You can't open this page.");
-      return session.user;
+    async setRole(userId, role, tx) {
+      // The library's own update cannot join our transaction, so this writes the one field directly.
+      await users().updateOne(
+        { _id: new Types.ObjectId(userId) },
+        { $set: { role, updatedAt: new Date() } },
+        { session: sessionOf(tx) },
+      );
     },
     async revokeSessions(userId) {
       await (await context()).internalAdapter.deleteUserSessions(userId);

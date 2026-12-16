@@ -1,27 +1,21 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Container } from '@/components/container';
-import { getServerSession } from '@/features/auth/server-session';
-import { logInAddress } from '@/features/auth/safe-next';
+import { isStaff } from '@playpeak/shared';
 import { AdminShell } from '@/features/admin/admin-shell';
+import { getServerSession } from '@/features/auth/server-session';
 import { privatePageMetadata } from '@/lib/seo/page-metadata';
 
 export const metadata = privatePageMetadata('Admin');
 
 /**
- * Every admin page passes through here. A visitor goes to log in; a shopper is told they cannot open it. This is
- * a convenience: the API refuses a shopper on every admin endpoint anyway (ARCHITECTURE.md section 5).
+ * The frame of every admin page: the sidebar for staff, the not-found page for a signed-in person who is not staff.
+ * A visitor is passed through so that the page itself can send them to log in and back to its own address, which a
+ * layout cannot know. A layout does not protect the pages under it on its own, so every page checks its permission
+ * too, and a test fails if one does not (specs/001).
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await getServerSession();
-  if (!user) redirect(logInAddress('/admin/products'));
-  if (user.role !== 'admin') {
-    return (
-      <Container className="py-12">
-        <h1 className="mb-3">You can&apos;t open this page</h1>
-        <p>This part of the site is for the shop&apos;s admin only.</p>
-      </Container>
-    );
-  }
-  return <AdminShell>{children}</AdminShell>;
+  if (!user) return children;
+  if (!isStaff(user.role)) notFound();
+  return <AdminShell role={user.role}>{children}</AdminShell>;
 }

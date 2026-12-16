@@ -35,7 +35,7 @@ Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.
 | --- | --- |
 | Visitor opens a signed-in page | `/log-in?next=…`, then back. `next` accepts only addresses on this site |
 | Signed-in user opens sign up or log in | Home |
-| Shopper opens an admin page | Not-found page; the API still answers 403 |
+| Signed-in person without the permission opens an admin page (a shopper anywhere in admin, a manager on Team) | Not-found page (404); the API answers 403 |
 | Someone else's order or payment | Not-found page |
 | Archived or unknown product | Not-found page with a link to the list |
 | Session ends while in use | Log in again, then return; typed form data is not promised |
@@ -90,7 +90,7 @@ Invalid values are ignored and dropped from the address. A page past the end sho
 **Store footer:** an ink band with a torn-paper top edge, light text and yellow focus rings. Brand column (logo, "Every age has a new peak", one line on what the shop is), then three link columns: Shop by age (the four stages, each with a yellow peak that grows from Base Camp to Summit), Shop by kind (the four categories) and Help and information (About, Shipping and returns, Contact, Privacy, Terms, Cookie settings). A bottom line holds the demo line and the makers' line. Links are at least 44px tall. Tablet: the brand column on its own row, then three columns. Phone: two columns, with Help and information below in two columns (A11).
 
 **Consent banner (PRIV-1):** small, at the bottom of public pages until answered, with Accept and Decline equally prominent. It never blocks shopping or covers the page's main action. "Cookie settings" in the footer opens it again.
-**Admin shell:** "Admin" marker, Orders, Products, Categories, Customers, Reviews, "View store", log out.
+**Admin shell:** a yellow band under the header on every admin page says "Admin", "You are managing the shop. Shoppers can't see these pages." and links to "View store", so it never looks like the store. Below it, a sidebar on the left lists the pages this person may open, each with an icon: Products, Categories, Orders, Reviews, Customers, and Team for admins only. The current page is marked (yellow tint, `aria-current`). The sidebar stays in view while the page scrolls. Below 1024px the sidebar becomes an "Admin menu" button that opens the same links in a panel from the left, with the current section named beside the button. Anyone signed in without the permission for a page sees the not-found page, and a visitor is sent to log in and back. `/admin` opens Orders, or the first page the person may open.
 
 Dates and times are shown in India time, such as `14 Dec 2026, 11:30 am`.
 
@@ -174,6 +174,9 @@ Edit name; email shown, not editable; change password (current and new); close a
 ## 7. Admin screens
 
 **Admin shell:** a yellow band under the header on every admin page says "Admin", "You are managing the shop. Shoppers can't see these pages." and links to "View store", so it never looks like the store. Tabs below the heading: Products, Categories, Orders, Customers, Reviews. A shopper who opens an admin address sees "You can't open this page"; a visitor is sent to log in.
+
+### Team `/admin/team`
+Admins only. Heading, one line ("Admins and managers can open the admin pages. Everyone else is a shopper."), then "Add a team member": their email (help: "They need an account first. Ask them to sign up, then add them here.") and a role (Manager or Admin, with a one-line help for each) and "Add to team". Below, a table: name, email, role, joined, and Remove. Each other person's role is a drop-down that saves when changed; your own row says "(you)", shows your role as text and has no controls. Remove asks first and says they keep their account but lose the admin pages. "Recent changes" lists the latest 20 in words ("Asha made Ravi a manager.") with the time. Empty: "No team members yet." and "No changes yet."
 
 ### Products `/admin/products`
 Table: image, name, category, price, stock, state. Search, category and archived filters (A2). Row actions: edit, delete or archive, restore. The delete confirm says which of the two will happen. Empty: "Add your first product".

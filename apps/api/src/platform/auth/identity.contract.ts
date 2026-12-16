@@ -1,5 +1,6 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import { describe, expect, it } from 'vitest';
+import type { UserRole } from '@playpeak/shared';
 import { AppError } from '../http/app-error';
 import type { IdentityProvider } from './identity.port';
 
@@ -30,7 +31,7 @@ export function identityProviderContract(
   describe(`IdentityProvider contract: ${name}`, () => {
     async function setup() {
       const harness = await create();
-      const make = (role?: 'admin' | 'shopper', label = unique()) =>
+      const make = (role?: UserRole, label = unique()) =>
         harness.provider.createUser({
           name: `Name ${label}`,
           email: `${label}@Example.com`,
@@ -100,17 +101,31 @@ export function identityProviderContract(
       expect(session?.sessionId).toBeTruthy();
     });
 
-    it('requires a role: signed out, wrong role and right role', async () => {
+    it('changes a role, and the next read and the next request see it', async () => {
       const { provider, make, signIn } = await setup();
-      const shopper = await make('shopper');
-      const admin = await make('admin');
-      expect(await refusedWith(provider.requireRole({}, 'shopper'))).toBe('UNAUTHENTICATED');
-      const shopperHeaders = await signIn(shopper.email, PASSWORD);
-      expect(await refusedWith(provider.requireRole(shopperHeaders, 'admin'))).toBe('FORBIDDEN');
-      expect((await provider.requireRole(shopperHeaders, 'shopper')).id).toBe(shopper.id);
-      expect((await provider.requireRole(await signIn(admin.email, PASSWORD), 'admin')).id).toBe(
-        admin.id,
-      );
+      const person = await make('shopper');
+      const headers = await signIn(person.email, PASSWORD);
+      await provider.setRole(person.id, 'manager');
+      expect((await provider.getUser(person.id))?.role).toBe('manager');
+      expect((await provider.currentSession(headers))?.user.role).toBe('manager');
+      await provider.setRole(person.id, 'shopper');
+      expect((await provider.currentSession(headers))?.user.role).toBe('shopper');
+    });
+
+    it('lists only people with the asked roles, and never a closed account', async () => {
+      const { provider, make } = await setup();
+      const label = unique();
+      const manager = await make('manager', `${label}m`);
+      const admin = await make('admin', `${label}a`);
+      await make('shopper', `${label}s`);
+      const closed = await make('manager', `${label}c`);
+      await provider.anonymise(closed.id);
+      const { users } = await provider.listUsers({
+        q: label,
+        roles: ['manager', 'admin'],
+        limit: 10,
+      });
+      expect(users.map((user) => user.id).sort()).toEqual([manager.id, admin.id].sort());
     });
 
     it('ends every session when asked', async () => {

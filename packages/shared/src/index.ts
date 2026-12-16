@@ -6,6 +6,8 @@ export * from './indian-states';
 export * from './limits';
 export * from './money';
 export * from './order-status';
+export * from './permissions';
+export * from './private-pages';
 export * from './players';
 export * from './slug';
 export * from './schemas/addresses';

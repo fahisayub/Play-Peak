@@ -1,3 +1,4 @@
+import type { UserRole } from '@playpeak/shared';
 import type { IdentityProvider } from '../../platform/auth/identity.port';
 import type { Database } from '../../platform/database';
 import type { TransactionHandle } from '../../platform/database/database.port';
@@ -11,10 +12,7 @@ export interface AccountServiceDeps {
 }
 
 export interface AccountService {
-  close(
-    user: { id: string; role: 'shopper' | 'admin' },
-    password: string,
-  ): Promise<{ outcome: 'closed' }>;
+  close(user: { id: string; role: UserRole }, password: string): Promise<{ outcome: 'closed' }>;
 }
 
 /**

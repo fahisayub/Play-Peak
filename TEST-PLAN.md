@@ -44,6 +44,10 @@ Tests never use production data or a real payment provider. Each test creates wh
 | ADM-4 | Each next step works; skips and reversals refused | Integration |
 | ADM-5 | Disable ends sessions and blocks login; own account refused | Integration |
 | ADM-6 | Search, filters and "Load more" with no repeats | Integration |
+| ADM-7 | Team: add by email, change, remove, own role refused, last admin kept (also when two admins remove each other at once), every change recorded, a record-less change impossible, command path | Integration, E2E |
+| ADM-8 | Sidebar lists only permitted pages; menu on a phone; a page without the permission shows not-found with status 404 | E2E |
+| ROLE-1 | Every admin endpoint as visitor (401), shopper (403), manager and admin per the permission map; unknown admin path never 404 to a shopper | Integration |
+| ROLE-2 | Every private page redirects a visitor to log in and back; each page has its own guard; the list of private pages matches the folders | Unit, E2E |
 | SEO-1 | Metadata, canonical, structured data, sitemap, `noindex` switch, filter rules, real 404 | E2E |
 | INFO-1 | Four pages reachable from the footer | E2E |
 | PRIV-1 | No analytics request before Accept or after Decline; shop works either way; choice remembered and changeable | E2E |

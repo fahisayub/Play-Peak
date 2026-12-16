@@ -22,7 +22,10 @@ Play Peak is an online toy and board game store where parents shop by a child's 
 | --- | --- | --- |
 | Visitor | Browse, search, filter, view products, sign up | Use a cart or order |
 | Shopper | All visitor actions, plus cart, addresses, orders, own account and reviews of delivered products | See others' data or admin screens |
-| Admin | Manage products, categories, order status, customers and reviews | Disable their own account |
+| Manager | Everything a shopper does, plus manage products, categories, orders and reviews, and see customers | Disable customers, manage the team |
+| Admin | Everything a manager does, plus disable customers and manage the team | Disable or change their own account's role, or leave the shop with no admin |
+
+A role is one of `shopper`, `manager`, `admin`, saved on the user and never taken from a request. What each staff role may do is one list of permissions in `packages/shared` (`specs/001`).
 
 **Shopper journey:** choose age and players, open a product, add to cart, enter an address, pay (simulated), see the order in history, and review the product once delivered.
 
@@ -51,7 +54,9 @@ Every requirement is needed for version 1. All changes are saved in the database
 | ADM-2 | Delete and restore products | Never-ordered products are removed; ordered ones are archived |
 | ADM-3 | Add, rename, delete categories | Delete is refused while any product uses the category |
 | ADM-4 | List orders and update status | Only the next status in sequence is allowed |
-| ADM-5 | List, disable and enable customers | A disabled customer is signed out and cannot log in |
+| ADM-5 | List, disable and enable customers | A disabled customer is signed out and cannot log in. Only an admin may disable or enable |
+| ADM-7 | Manage the team | An admin lists team members, adds an existing account as manager or admin by email, changes a role and removes a person from the team. Changes are recorded. Nobody changes their own role and the shop always keeps one admin |
+| ADM-8 | Admin area has a sidebar | The pages a person may open are listed in a sidebar on a desktop and in a menu on a phone or tablet; a page they may not open is not listed and shows the not-found page |
 
 ### Added requirements
 
@@ -152,6 +157,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Admin | `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` | Manage orders |
 | Admin | `GET /admin/customers`, `PATCH /admin/customers/:id` | List, disable, enable |
 | Admin | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Publish or reject reviews |
+| Admin | `GET`, `POST /admin/team`; `PATCH`, `DELETE /admin/team/:id`; `GET /admin/team/changes` | Manage the team (admin only) |
 | Admin | `POST /admin/uploads` | Short-lived image upload URL |
 
 Full requests, responses and limits are in `API.md`. `GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.

@@ -30,6 +30,3 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const REVIEW_STATUSES = ['pending', 'published', 'rejected'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
-
-export const USER_ROLES = ['shopper', 'admin'] as const;
-export type UserRole = (typeof USER_ROLES)[number];

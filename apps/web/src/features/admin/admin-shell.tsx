@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { UserRole } from '@playpeak/shared';
 import { Container } from '@/components/container';
-import { AdminTabs } from './admin-tabs';
+import { AdminMobileMenu, AdminSidebar } from './admin-sidebar';
 
 /**
- * The frame of every admin page: a yellow band so it never looks like the store, and the tabs
- * (SCREENS.md section 7).
+ * The frame of every admin page: a yellow band so it never looks like the store, then a sidebar of the pages this
+ * person may open beside the page itself (SCREENS.md section 7). Below a desktop the sidebar becomes a menu button.
  */
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({ role, children }: { role: UserRole; children: ReactNode }) {
   return (
     <>
       <div className="border-b border-ink bg-primary">
@@ -21,8 +22,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Container>
       </div>
       <Container className="py-6 md:py-8">
-        <AdminTabs />
-        {children}
+        <AdminMobileMenu role={role} />
+        <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+          <AdminSidebar role={role} />
+          <div className="min-w-0">{children}</div>
+        </div>
       </Container>
     </>
   );

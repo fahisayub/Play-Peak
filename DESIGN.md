@@ -148,6 +148,10 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | Review | Stars, title, text, then first name and date. Plain rows with a divider; no avatars, no cards inside cards |
 | Consent banner | Small bar at the bottom, not a dialog; Accept and Decline share one button style and size |
 
+### Admin sidebar
+
+A column of links on the left at 1024px and wider, 220px, sticky: icon (20px) and name, 44px rows, current page in `--pp-yellow-tint` with `aria-current="page"`, others `ink-soft` with a `paper-2` hover. Below 1024px it is an "Admin menu" button that opens the same list in a drawer from the left (`Dialog position="drawer"`, 300px at most, slides in, no motion under reduced motion), and the current section's name sits beside the button. Only links the person may open are shown.
+
 ### States
 
 Every control has: default, hover, focus-visible, pressed, disabled, loading. Every data screen has: loading (skeleton in the final shape), empty (one sentence and one action), error (message and retry).

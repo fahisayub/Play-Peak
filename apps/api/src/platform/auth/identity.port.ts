@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import type { RequestHandler } from 'express';
 import type { UserRole } from '@playpeak/shared';
+import type { TransactionHandle } from '../database/database.port';
 
 /** What the rest of the API may know about a person. Never a password hash or a vendor field. */
 export interface Identity {
@@ -20,6 +21,8 @@ export interface SessionInfo {
 
 export interface ListUsersInput {
   q?: string;
+  /** Only people with one of these roles, and never a closed account. */
+  roles?: readonly UserRole[];
   /** The id of the last user on the previous page. */
   cursor?: string;
   limit: number;
@@ -40,8 +43,8 @@ export interface IdentityProvider {
   /** Express handler for the library's own routes, mounted at `/api/auth/*splat` before the JSON parser. */
   readonly httpHandler: RequestHandler;
   currentSession(headers: IncomingHttpHeaders): Promise<SessionInfo | null>;
-  /** Throws UNAUTHENTICATED, ACCOUNT_DISABLED or FORBIDDEN, so a route cannot forget a case. */
-  requireRole(headers: IncomingHttpHeaders, role: UserRole): Promise<Identity>;
+  /** Changes a person's role. The rules about who may (last admin, own role) live in the team service. */
+  setRole(userId: string, role: UserRole, tx?: TransactionHandle): Promise<void>;
   revokeSessions(userId: string): Promise<void>;
   /** Disabling also ends the person's sessions. */
   setDisabled(userId: string, disabled: boolean): Promise<void>;

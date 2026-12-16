@@ -31,6 +31,7 @@ const ADMIN = [
   '/admin/orders',
   '/admin/customers',
   '/admin/reviews',
+  '/admin/team',
 ];
 
 /** The first few elements poking out past the right edge, so a failure says where to look. */

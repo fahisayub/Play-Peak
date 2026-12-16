@@ -24,6 +24,7 @@ const ADMIN = [
   '/admin/orders',
   '/admin/customers',
   '/admin/reviews',
+  '/admin/team',
 ];
 
 /** The basics a screen reader depends on, checked on the page as rendered (QUALITY.md, accessibility). */

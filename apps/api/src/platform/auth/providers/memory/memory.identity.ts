@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
 import type { RequestHandler } from 'express';
+import type { UserRole } from '@playpeak/shared';
 import { AppError } from '../../../http/app-error';
 import type { Identity, IdentityProvider } from '../../identity.port';
 
@@ -91,6 +92,10 @@ function sessionOperations(store: Store) {
     async revokeSessions(userId: string) {
       revoke(store, userId);
     },
+    async setRole(userId: string, role: UserRole) {
+      const user = store.users.get(userId);
+      if (user) user.role = role;
+    },
   };
 }
 
@@ -103,13 +108,14 @@ function readOperations(store: Store) {
     async getUsersByIds(ids: readonly string[]) {
       return ids.flatMap((id) => (store.users.has(id) ? [strip(store.users.get(id)!)] : []));
     },
-    async listUsers({ q, cursor, limit }: Parameters<IdentityProvider['listUsers']>[0]) {
+    async listUsers({ q, roles, cursor, limit }: Parameters<IdentityProvider['listUsers']>[0]) {
       const needle = q?.toLowerCase();
       const all = [...store.users.values()]
         .filter(
           (user) =>
             !needle || user.name.toLowerCase().includes(needle) || user.email.includes(needle),
         )
+        .filter((user) => !roles || (roles.includes(user.role) && !user.closedAt))
         .sort((a, b) => (a.id < b.id ? 1 : -1))
         .filter((user) => !cursor || user.id < cursor);
       const page = all.slice(0, limit);
@@ -137,14 +143,6 @@ export function createMemoryIdentity(): MemoryIdentity {
   return {
     httpHandler: ((_req, res) => void res.status(404).end()) as RequestHandler,
     currentSession,
-    async requireRole(headers, role) {
-      const session = await currentSession(headers);
-      if (!session) throw new AppError('UNAUTHENTICATED', 'Please log in.');
-      if (session.user.disabled)
-        throw new AppError('ACCOUNT_DISABLED', 'This account is disabled.');
-      if (session.user.role !== role) throw new AppError('FORBIDDEN', "You can't open this page.");
-      return session.user;
-    },
     ...accountOperations(store),
     ...sessionOperations(store),
     ...readOperations(store),

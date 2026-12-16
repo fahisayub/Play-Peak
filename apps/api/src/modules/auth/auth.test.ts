@@ -2,7 +2,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALLOWED_ORIGIN, testSettings } from '../../../test/test-settings';
 import { createApp } from '../../app';
-import { requireRole, requireSession } from '../../platform/auth/auth-middleware';
+import {
+  requirePermission,
+  requireStaff,
+  requireSession,
+} from '../../platform/auth/auth-middleware';
 import type { IdentityProvider } from '../../platform/auth/identity.port';
 import { createBetterAuthIdentity } from '../../platform/auth/providers/better-auth/better-auth.identity';
 import { connectDatabase, type MongoDatabase } from '../../platform/database';
@@ -45,7 +49,8 @@ beforeAll(async () => {
       );
       api.get(
         '/admin-only',
-        requireRole(identity, 'admin'),
+        requireStaff(identity),
+        requirePermission('team:manage'),
         (_req, res) => void res.json({ ok: true }),
       );
     },

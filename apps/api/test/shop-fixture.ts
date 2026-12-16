@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { createHmac, randomUUID } from 'node:crypto';
 import request from 'supertest';
+import type { UserRole } from '@playpeak/shared';
 import { compose, type Composition } from '../src/composition';
 import { signFakeWebhook } from '../src/platform/payments/providers/fake/fake.provider';
 import { createMongoCategoryRepository } from '../src/modules/categories';
@@ -36,6 +37,8 @@ export interface Shop {
   shopper(name?: string): Promise<Shopper>;
   /** A new admin, signed in the same way. */
   admin(name?: string): Promise<Shopper>;
+  /** A new manager, signed in the same way. */
+  manager(name?: string): Promise<Shopper>;
   /** A visitor with no cookie, but the allowed origin. */
   visitor(): Pick<Shopper, 'get' | 'put' | 'post' | 'patch' | 'delete'>;
   /** A provider webhook, signed the way the test payment signs it. */
@@ -45,6 +48,7 @@ export interface Shop {
 
 export interface Shopper {
   id: string;
+  email: string;
   get(path: string): request.Test;
   put(path: string, body?: object): request.Test;
   post(path: string, body?: object): request.Test;
@@ -89,7 +93,7 @@ function visitorOf(c: Composition): ReturnType<Shop['visitor']> {
 /** A new shopper, signed in through the real sign-in route, so every later call carries their cookie. */
 async function signedInShopper(
   c: Composition,
-  who: { internalKey: string; name: string; role?: 'shopper' | 'admin' },
+  who: { internalKey: string; name: string; role?: UserRole },
 ): Promise<Shopper> {
   const { internalKey, name, role = 'shopper' } = who;
   const email = `${randomUUID().slice(0, 8)}@example.com`;
@@ -109,6 +113,7 @@ async function signedInShopper(
       agent[method](api(path)).set('Origin', ALLOWED_ORIGIN).send(body);
   return {
     id: user.id,
+    email,
     get: (path) => agent.get(api(path)),
     put: send('put'),
     post: send('post'),
@@ -147,6 +152,8 @@ export async function startShop(): Promise<Shop> {
       signedInShopper(c, { internalKey: settings.INTERNAL_API_KEY, name }),
     admin: (name = 'Admin') =>
       signedInShopper(c, { internalKey: settings.INTERNAL_API_KEY, name, role: 'admin' }),
+    manager: (name = 'Manager') =>
+      signedInShopper(c, { internalKey: settings.INTERNAL_API_KEY, name, role: 'manager' }),
     visitor: () => visitorOf(c),
     webhook(event, signature) {
       const body = JSON.stringify(event);

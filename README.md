@@ -25,6 +25,7 @@ bun install
 cp .env.example .env        # then fill in the values; development secrets can be any long random text
 docker run -d --name playpeak-mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
 docker exec playpeak-mongo mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+bun run role:set -- <email> <admin|manager|shopper>   # make or remove a team member (the person signs up first)
 bun run seed                # admin, a demo shopper, 4 categories, 33 products, their pictures and 93 demo reviews (--no-reviews to skip)
 bun run dev                 # web on http://localhost:3000, API on http://localhost:4000
 ```

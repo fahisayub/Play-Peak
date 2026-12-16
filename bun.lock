@@ -48,6 +48,7 @@
     "apps/e2e": {
       "name": "@playpeak/e2e",
       "devDependencies": {
+        "@playpeak/shared": "workspace:*",
         "@playwright/test": "^1.60.0",
         "mongoose": "^9",
       },
