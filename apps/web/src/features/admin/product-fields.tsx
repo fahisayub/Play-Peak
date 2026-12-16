@@ -65,15 +65,10 @@ export function IdentityFields({
           <Select
             {...c}
             value={values.categoryId}
-            onChange={(e) => set('categoryId', e.target.value)}
-          >
-            <option value="">Choose a category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
+            onValueChange={(categoryId) => set('categoryId', categoryId)}
+            placeholder="Choose a category"
+            options={categories.map((category) => ({ value: category.id, label: category.name }))}
+          />
         )}
       </FormField>
       <div className="md:col-span-2">

@@ -24,14 +24,14 @@ export function OrdersScreen() {
         <h1 id="orders-heading">Orders</h1>
         <label className="flex flex-col gap-1.5">
           <span className="font-semibold">Status</span>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as '' | OrderStatus)}>
-            <option value="">All</option>
-            {ORDER_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {STATUS_LABEL[value]}
-              </option>
-            ))}
-          </Select>
+          <Select
+            value={status}
+            onValueChange={(value) => setStatus(value as '' | OrderStatus)}
+            options={[
+              { value: '', label: 'All' },
+              ...ORDER_STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] })),
+            ]}
+          />
         </label>
       </div>
       <ListStatus

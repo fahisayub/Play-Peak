@@ -32,28 +32,26 @@ export function ProductFilters({ query, categories, onChange }: ProductFiltersPr
         <span className="font-semibold">Category</span>
         <Select
           value={query.category}
-          onChange={(e) => onChange({ ...query, category: e.target.value })}
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.slug}>
-              {category.name}
-            </option>
-          ))}
-        </Select>
+          onValueChange={(category) => onChange({ ...query, category })}
+          options={[
+            { value: '', label: 'All categories' },
+            ...categories.map((category) => ({ value: category.slug, label: category.name })),
+          ]}
+        />
       </label>
       <label className="flex flex-col gap-1.5">
         <span className="font-semibold">Show</span>
         <Select
           value={query.archived}
-          onChange={(e) =>
-            onChange({ ...query, archived: e.target.value as ProductQuery['archived'] })
+          onValueChange={(archived) =>
+            onChange({ ...query, archived: archived as ProductQuery['archived'] })
           }
-        >
-          <option value="">All</option>
-          <option value="false">Active</option>
-          <option value="true">Archived</option>
-        </Select>
+          options={[
+            { value: '', label: 'All' },
+            { value: 'false', label: 'Active' },
+            { value: 'true', label: 'Archived' },
+          ]}
+        />
       </label>
     </div>
   );

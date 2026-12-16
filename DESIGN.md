@@ -152,7 +152,9 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 
 Every control has: default, hover, focus-visible, pressed, disabled, loading. Every data screen has: loading (skeleton in the final shape), empty (one sentence and one action), error (message and retry).
 
-Focus: 3px `--ring` outline with 2px offset, appearing instantly.
+Focus: 3px `--ring` outline with 2px offset, appearing instantly. Text fields, selects and text areas are the exception: no blue ring, the border turns ink instead (red stays red on an error). Checkboxes, radios, buttons and links keep the ring.
+
+Drop-downs: the closed box looks like a text field; the open list is a card (ink border, soft shadow, 44px rows, yellow-tint highlight, a tick on the chosen one), never the browser's plain list. One `Select` component does this everywhere.
 
 ## 6. Texture
 

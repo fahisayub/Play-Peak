@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { choose } from './dropdown';
 import { ADMIN } from './e2e-env';
 
 export const PASSWORD = 'Shopper-password-1';
@@ -29,7 +30,7 @@ export async function addAddress(page: Page): Promise<void> {
   await page.getByLabel('Phone number').fill('9876543210');
   await page.getByLabel('Address').fill('12 Park Road');
   await page.getByLabel('City').fill('Kochi');
-  await page.getByLabel('State').selectOption('Kerala');
+  await choose(page, 'State', 'Kerala');
   await page.getByLabel('PIN code').fill('682001');
   await page.getByRole('button', { name: 'Save address' }).click();
 }

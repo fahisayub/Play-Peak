@@ -70,7 +70,7 @@ const unlabelled = (page: Page) =>
       );
     };
     const fields = document.querySelectorAll(
-      'input:not([type=hidden]):not([type=file]), select, textarea',
+      'input:not([type=hidden]):not([type=file]), select:not([aria-hidden=true]), textarea, [role=combobox]',
     );
     return [...fields]
       .filter((el) => (el as HTMLElement).offsetParent !== null && !hasLabel(el))

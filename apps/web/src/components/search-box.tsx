@@ -65,7 +65,7 @@ function SearchField({ className }: { className?: string }) {
           onChange={(event) => type(event.target.value)}
           maxLength={TEXT_LIMITS.searchQuery}
           placeholder="Search games"
-          className="pr-12 focus-visible:border-ink focus-visible:outline-none"
+          className="pr-12"
           autoComplete="off"
         />
         <button

@@ -27,13 +27,14 @@ export function ReviewsScreen() {
         <h1 id="reviews-heading">Reviews</h1>
         <label className="flex flex-col gap-1.5">
           <span className="font-semibold">Show</span>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as ReviewStatus)}>
-            {(Object.keys(FILTER_LABEL) as ReviewStatus[]).map((value) => (
-              <option key={value} value={value}>
-                {FILTER_LABEL[value]}
-              </option>
-            ))}
-          </Select>
+          <Select
+            value={status}
+            onValueChange={(value) => setStatus(value as ReviewStatus)}
+            options={(Object.keys(FILTER_LABEL) as ReviewStatus[]).map((value) => ({
+              value,
+              label: FILTER_LABEL[value],
+            }))}
+          />
         </label>
       </div>
       <p className="text-ink-soft">Do not reject a review only because the rating is low.</p>

@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { createAddressBody, INDIAN_STATES } from '@playpeak/shared';
 import { FormField } from '@/components/form-field';
 import { InlineError } from '@/components/inline-error';
@@ -41,6 +41,7 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
   const [message, setMessage] = useState<string | null>(null);
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -87,14 +88,21 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
       </FormField>
       <FormField label="State" error={errors.state?.message}>
         {(c) => (
-          <Select {...c} autoComplete="address-level1" {...register('state')}>
-            <option value="">Choose a state</option>
-            {INDIAN_STATES.map((state) => (
-              <option key={state} value={state}>
-                {state}
-              </option>
-            ))}
-          </Select>
+          <Controller
+            name="state"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...c}
+                name={field.name}
+                value={field.value}
+                onValueChange={field.onChange}
+                autoComplete="address-level1"
+                placeholder="Choose a state"
+                options={INDIAN_STATES.map((state) => ({ value: state, label: state }))}
+              />
+            )}
+          />
         )}
       </FormField>
       <FormField label="PIN code" hint="6 digits" error={errors.pin?.message}>

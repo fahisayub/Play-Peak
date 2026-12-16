@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { choose } from '../support/dropdown';
 import { logInAsAdmin } from '../support/people';
 
 test('an admin adds a product with a picture and it appears on the store', async ({ page }) => {
@@ -10,7 +11,7 @@ test('an admin adds a product with a picture and it appears on the store', async
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Brand').fill('Test Makers');
   await page.getByLabel('SKU').fill(`E2E-${Date.now()}`);
-  await page.getByLabel('Category').selectOption({ index: 1 });
+  await choose(page, 'Category', 0);
   await page.getByLabel('Description').fill('A stacking game made by the end-to-end test.');
   await page.getByLabel('Age on the box').fill('8');
   await page.getByLabel('Fewest players').fill('2');

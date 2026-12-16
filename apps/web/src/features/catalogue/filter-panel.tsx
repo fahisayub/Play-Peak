@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AGE_STAGES, PLAYER_CHOICES } from '@playpeak/shared';
 import { Button } from '@/components/ui/button';
+import { FIELD_FOCUS } from '@/components/ui/input';
 import type { CategoryData } from './catalogue-types';
 import { FilterPill } from './filter-pill';
 import { listHref } from './list-address';
@@ -37,6 +38,7 @@ function PriceForm({
     category: filters.category,
   }).filter(([, value]) => value !== undefined);
   const field = 'h-11 w-full rounded-field border-[1.5px] border-input bg-card px-3 text-ink';
+  const fieldClass = `${field} ${FIELD_FOCUS}`;
   return (
     <form action={basePath} method="get" className="flex flex-col gap-2">
       {hidden.map(([name, value]) => (
@@ -57,7 +59,7 @@ function PriceForm({
               min={0}
               max={1000000}
               defaultValue={filters.priceMin}
-              className={field}
+              className={fieldClass}
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -72,7 +74,7 @@ function PriceForm({
               min={0}
               max={1000000}
               defaultValue={filters.priceMax}
-              className={field}
+              className={fieldClass}
             />
           </div>
         </div>

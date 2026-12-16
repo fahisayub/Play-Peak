@@ -53,7 +53,12 @@ describe('admin orders list', () => {
     apiRequest.mockResolvedValue({ ok: true, data: [order(1)], meta: { nextCursor: null } });
     render(<OrdersScreen />);
     await screen.findByText('PP-0001');
-    await userEvent.selectOptions(screen.getByLabelText('Status'), 'shipped');
+    // jsdom lacks three browser functions the drop-down list uses.
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.releasePointerCapture ??= () => undefined;
+    Element.prototype.scrollIntoView ??= () => undefined;
+    await userEvent.click(screen.getByRole('combobox', { name: 'Status' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Shipped' }));
     await waitFor(() => expect(apiRequest.mock.calls.at(-1)?.[1]).toContain('status=shipped'));
     expect(apiRequest.mock.calls.at(-1)?.[1]).not.toContain('cursor');
   });
