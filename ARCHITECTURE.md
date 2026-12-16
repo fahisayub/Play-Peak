@@ -46,6 +46,7 @@ apps/api/src/
       providers/fake/        later: providers/razorpay/, providers/stripe/
     storage/  auth/  logging/  error-reporting/  database/
   composition.ts             chooses adapters and wires everything
+  composition-*.ts           the feature groups it hands to: shop (catalogue and the groups below), buying, reviews (with account), admin
 ```
 
 Request path: `middleware → route → controller → service → repository → model`.
@@ -59,6 +60,8 @@ Request path: `middleware → route → controller → service → repository �
 | Model | Define shape, constraints, indexes | Be imported outside its repository |
 
 - Services receive what they need (repositories, ports) as arguments from `composition.ts`, so tests pass fakes.
+- A module never imports another module's repository or service, only its `index.ts`. Where two modules would import each other (reviews need a delivered order; categories need product counts; closing an account removes reviews, cart and addresses), the composition passes a function in instead (`deliveredOrderId`, `productCounts`, `removers`).
+- Every `/admin` route is registered on the router from `createAdminRouter`, which already checks the role and rate limits. `platform/auth/admin-access.test.ts` lists the admin endpoints; add a new one to that list.
 - Transactions go through `database.runInTransaction(...)`; repositories accept the transaction handle without exposing its type.
 - A Mongo repository with many methods is written as a class (`class MongoXRepository implements XRepository`) with a small `createMongoXRepository(connection)` that returns it. The 50-line limit counts a factory function as one function, and a class does not.
 - A repository that reads then writes inside a transaction never relies on catching a duplicate-key error: Mongo aborts the whole transaction on one. Check first, then insert (the webhook event record does this).

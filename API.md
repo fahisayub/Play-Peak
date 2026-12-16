@@ -181,7 +181,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 
 | Endpoint | Input | Returns and errors |
 | --- | --- | --- |
-| `GET /admin/products` | `q`, `category`, `archived`, `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
+| `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
 | `POST /admin/products` | All product fields, with `images` as a list of uploaded keys; `minAge` is set from `boxAge` | 201; `DUPLICATE` |
 | `GET /admin/products/:id` | | Full product |
 | `PATCH /admin/products/:id` | Changed fields and `version` | `STALE_VERSION`, `DUPLICATE` |

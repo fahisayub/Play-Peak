@@ -79,8 +79,12 @@ class MongoCartRepository implements CartRepository {
     );
   }
 
-  async clear(userId: string) {
-    await this.Cart.updateOne({ userId: new Types.ObjectId(userId) }, { $set: { items: [] } });
+  async clear(userId: string, tx?: TransactionHandle) {
+    await this.Cart.updateOne(
+      { userId: new Types.ObjectId(userId) },
+      { $set: { items: [] } },
+      tx ? { session: sessionOf(tx) } : {},
+    );
   }
 }
 

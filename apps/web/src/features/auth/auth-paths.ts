@@ -4,6 +4,8 @@ export const AUTH_PATHS = {
   signIn: '/api/auth/sign-in/email',
   signOut: '/api/auth/sign-out',
   session: '/api/auth/get-session',
+  updateName: '/api/auth/update-user',
+  changePassword: '/api/auth/change-password',
 } as const;
 
 export const SESSION_CHANGED = 'pp:session-changed';

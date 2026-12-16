@@ -1,6 +1,10 @@
 export { createCheckoutController } from './checkout.controller';
 export { checkoutRoutes, paymentWebhookRoutes } from './checkout.routes';
 export { createCheckoutService, type CheckoutService } from './checkout.service';
+export { createOrderAdminController } from './order.admin.controller';
+export { createMongoAdminOrderRepository } from './order.admin.repository.mongo';
+export { orderAdminRoutes } from './order.admin.routes';
+export { createOrderAdminService } from './order.admin.service';
 export { createOrderController } from './order.controller';
 export { createMongoOrderRepository } from './order.repository.mongo';
 export { orderRoutes } from './order.routes';

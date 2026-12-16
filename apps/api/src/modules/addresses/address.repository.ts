@@ -1,3 +1,5 @@
+import type { TransactionHandle } from '../../platform/database/database.port';
+
 export interface AddressFields {
   name: string;
   phone: string;
@@ -20,4 +22,6 @@ export interface AddressRepository {
   create(userId: string, fields: AddressFields): Promise<AddressRecord>;
   update(userId: string, id: string, fields: Partial<AddressFields>): Promise<AddressRecord | null>;
   remove(userId: string, id: string): Promise<boolean>;
+  /** Every address of this person, for closing an account (ACC-2). */
+  removeAll(userId: string, tx: TransactionHandle): Promise<void>;
 }

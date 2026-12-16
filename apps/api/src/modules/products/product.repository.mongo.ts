@@ -185,6 +185,26 @@ class MongoProductRepository implements ProductRepository {
     return true;
   }
 
+  async countsByCategory() {
+    const rows = await this.Product.aggregate<{ _id: Types.ObjectId; count: number }>([
+      { $group: { _id: '$categoryId', count: { $sum: 1 } } },
+    ]).exec();
+    return Object.fromEntries(rows.map((row) => [String(row._id), row.count]));
+  }
+
+  async adjustRating(
+    productId: string,
+    change: { count: number; sum: number },
+    tx: TransactionHandle,
+  ) {
+    const result = await this.Product.updateOne(
+      { _id: new Types.ObjectId(productId) },
+      { $inc: { ratingCount: change.count, ratingSum: change.sum } },
+      { session: sessionOf(tx) },
+    );
+    return result.matchedCount === 1;
+  }
+
   async returnStock(lines: readonly StockLine[], tx: TransactionHandle) {
     for (const line of lines) {
       await this.Product.updateOne(

@@ -15,5 +15,6 @@ export interface CartRepository {
    */
   setLine(userId: string, line: CartLineRecord): Promise<boolean>;
   removeLines(userId: string, productIds: readonly string[], tx?: TransactionHandle): Promise<void>;
-  clear(userId: string): Promise<void>;
+  /** With a transaction when the cart is emptied as part of something larger, such as closing an account. */
+  clear(userId: string, tx?: TransactionHandle): Promise<void>;
 }

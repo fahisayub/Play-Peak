@@ -23,7 +23,7 @@ export function OrderDetail({ order }: { order: OrderData }) {
         <OrderTimeline order={order} />
       </Section>
       <Section title="Items">
-        <OrderItems order={order} />
+        <OrderItems order={order} reviewLinks />
       </Section>
       <Section title="Sent to">
         <OrderAddress address={order.address} />

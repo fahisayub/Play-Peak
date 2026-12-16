@@ -66,6 +66,8 @@ export interface OrderRepository {
     userId: string,
     paging: { page: number; pageSize: number },
   ): Promise<{ items: OrderSummaryRecord[]; total: number }>;
+  /** The id of one of this person's Delivered orders that contains the product, or null (REV-1). */
+  findDeliveredOrderId(userId: string, productId: string): Promise<string | null>;
   /** Cancels only an order that is still Placed. Returns it to the one call that changed it, otherwise null. */
   cancelIfPlaced(
     which: { userId: string; id: string; at: Date },

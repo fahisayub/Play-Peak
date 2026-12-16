@@ -8,6 +8,8 @@ const BY_CODE: Record<string, string> = {
   BANNED_USER: 'This account is disabled.',
   USER_ALREADY_EXISTS: 'An account with this email already exists.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account with this email already exists.',
+  INVALID_PASSWORD: "That password isn't right.",
+  PASSWORD_TOO_SHORT: 'Use 8 or more characters.',
   RATE_LIMITED: 'Too many tries. Please wait a moment and try again.',
 };
 

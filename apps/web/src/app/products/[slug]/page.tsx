@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
         <ProductGallery pictures={product.images} name={product.name} />
         <ProductDetails product={product} />
       </div>
-      <ProductReviews />
+      <ProductReviews product={product} />
     </Container>
   );
 }

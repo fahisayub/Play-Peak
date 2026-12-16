@@ -458,64 +458,64 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Admin foundation**
 
-- [ ] Admin routes mounted under `/admin` with `requireSession` and `requireRole('admin')` on the whole router
-- [ ] Web admin layout that redirects non-admins, with the API check as the real protection
-- [ ] Reusable admin table, form and confirm components
+- [x] Admin routes mounted under `/admin` with `requireSession` and `requireRole('admin')` on the whole router
+- [x] Web admin layout that redirects non-admins, with the API check as the real protection
+- [x] Reusable admin table, form and confirm components
 
 **Products (ADM-1, ADM-2) and uploads**
 
-- [ ] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB; R2 cannot enforce size on a signed upload, so the server checks the stored size and the first bytes when the product is saved and deletes a bad file (`API.md` section 9); return the storage key
-- [ ] `GET`, `POST /admin/products`; `GET`, `PATCH /admin/products/:id`; slug generated from the name and kept unique
-- [ ] Web product form with direct image upload, preview, client and server validation, and alt text from the product name
-- [ ] New product appears on the store and in filters straight away (ADM-1)
-- [ ] `DELETE /admin/products/:id`: remove if it was never ordered, otherwise archive; the response says which happened (ADM-2)
-- [ ] `POST /admin/products/:id/restore` unarchives (ADM-2)
-- [ ] Archived products show in admin with an Archived label and a restore action
-- [ ] Admin products list: search by name or SKU, filters for category and archived (ADM-6)
-- [ ] Tests: create appears in list, filter works with the new product, delete vs archive, restore
+- [x] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB; R2 cannot enforce size on a signed upload, so the server checks the stored size and the first bytes when the product is saved and deletes a bad file (`API.md` section 9); return the storage key
+- [x] `GET`, `POST /admin/products`; `GET`, `PATCH /admin/products/:id`; slug generated from the name and kept unique
+- [x] Web product form with direct image upload, preview, client and server validation, and alt text from the product name
+- [x] New product appears on the store and in filters straight away (ADM-1)
+- [x] `DELETE /admin/products/:id`: remove if it was never ordered, otherwise archive; the response says which happened (ADM-2)
+- [x] `POST /admin/products/:id/restore` unarchives (ADM-2)
+- [x] Archived products show in admin with an Archived label and a restore action
+- [x] Admin products list: search by name or SKU, filters for category and archived (ADM-6)
+- [x] Tests: create appears in list, filter works with the new product, delete vs archive, restore
 
 **Categories (ADM-3)**
 
-- [ ] `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id`
-- [ ] Unique name and slug; delete returns 409 with a clear message while any product (including archived) uses it
-- [ ] Web categories screen
-- [ ] Tests: duplicate, rename updates the public list, delete refused when used
+- [x] `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id`
+- [x] Unique name and slug; delete returns 409 with a clear message while any product (including archived) uses it
+- [x] Web categories screen
+- [x] Tests: duplicate, rename updates the public list, delete refused when used
 
 **Orders (ADM-4)**
 
-- [ ] `GET /admin/orders` (filter by status, "Load more" with a cursor, Q24), `GET /admin/orders/:id`
-- [ ] `PATCH /admin/orders/:id/status`: only the next status (Placed → Packed → Shipped → Delivered); Cancelled and Delivered are final; anything else returns 409
-- [ ] Web orders list and detail with one "move to next" button showing the next status name
-- [ ] Tests: each valid step, skipping a step, going backwards, moving a cancelled order
+- [x] `GET /admin/orders` (filter by status, "Load more" with a cursor, Q24), `GET /admin/orders/:id`
+- [x] `PATCH /admin/orders/:id/status`: only the next status (Placed → Packed → Shipped → Delivered); Cancelled and Delivered are final; anything else returns 409
+- [x] Web orders list and detail with one "move to next" button showing the next status name
+- [x] Tests: each valid step, skipping a step, going backwards, moving a cancelled order
 
 **Customers (ADM-5)**
 
-- [ ] `GET /admin/customers` (search by name or email, "Load more" with a cursor, through `IdentityProvider.listUsers`), `PATCH /admin/customers/:id` to disable or enable
-- [ ] Disabling signs the customer out everywhere (revoke sessions) and blocks login; an admin cannot disable themselves
-- [ ] Web customers screen with confirm dialogs
-- [ ] Tests: disabled user cannot log in or use an existing session, self-disable refused
+- [x] `GET /admin/customers` (search by name or email, "Load more" with a cursor, through `IdentityProvider.listUsers`), `PATCH /admin/customers/:id` to disable or enable
+- [x] Disabling signs the customer out everywhere (revoke sessions) and blocks login; an admin cannot disable themselves
+- [x] Web customers screen with confirm dialogs
+- [x] Tests: disabled user cannot log in or use an existing session, self-disable refused
 
 **Reviews (REV-1 to REV-3)**
 
-- [ ] `reviews` module: model, repository and service; delivered-purchase check through `orders`
-- [ ] `GET /products/:slug/reviews`; `GET`, `PUT`, `DELETE /reviews/mine/:productId`, rate limited
-- [ ] `GET /admin/reviews`, `PATCH /admin/reviews/:id` with the version check
-- [ ] Rating totals on the product changed in the same transaction as the review's status
-- [ ] Web: reviews and your-review form on the product page, rating on cards, "Write a review" on delivered orders, admin queue
-- [ ] Rating structured data only when there is a published review (`SEO.md`)
-- [ ] Tests: not delivered refused, one per product, edit and delete update totals, publish twice counts once, edited version refused
+- [x] `reviews` module: model, repository and service; delivered-purchase check through `orders`
+- [x] `GET /products/:slug/reviews`; `GET`, `PUT`, `DELETE /reviews/mine/:productId`, rate limited
+- [x] `GET /admin/reviews`, `PATCH /admin/reviews/:id` with the version check
+- [x] Rating totals on the product changed in the same transaction as the review's status
+- [x] Web: reviews and your-review form on the product page, rating on cards, "Write a review" on delivered orders, admin queue
+- [x] Rating structured data only when there is a published review (`SEO.md`)
+- [x] Tests: not delivered refused, one per product, edit and delete update totals, publish twice counts once, edited version refused
 
 **Account (ACC-1)**
 
-- [ ] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
-- [ ] `POST /account/close`: confirm with password, apply the decision from Phase 0; in this order, one transaction removes reviews, cart and addresses and updates ratings, then `IdentityProvider.anonymise`, then sign out, so running it again finishes an interrupted close; orders are kept; the last admin is refused
-- [ ] Web account page with the three actions
-- [ ] Tests: closed account cannot log in, its orders still load for the admin
+- [x] Edit name; change password (current password required, 8 characters minimum, other sessions signed out)
+- [x] `POST /account/close`: confirm with password, apply the decision from Phase 0; in this order, one transaction removes reviews, cart and addresses and updates ratings, then `IdentityProvider.anonymise`, then sign out, so running it again finishes an interrupted close; orders are kept; the last admin is refused
+- [x] Web account page with the three actions
+- [x] Tests: closed account cannot log in, its orders still load for the admin
 
 **Access control sweep**
 
-- [ ] A test that walks every `/admin` endpoint and confirms a signed-out user gets 401 and a shopper gets 403
-- [ ] A test that confirms a shopper cannot read or change another shopper's cart, addresses, orders or reviews
+- [x] A test that walks every `/admin` endpoint and confirms a signed-out user gets 401 and a shopper gets 403
+- [x] A test that confirms a shopper cannot read or change another shopper's cart, addresses, orders or reviews
 
 **Done when (PRD):** every admin and account action works; a new admin product appears on the store; a shopper is refused on every admin endpoint; only approved reviews of delivered purchases appear.
 

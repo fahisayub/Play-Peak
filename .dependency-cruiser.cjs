@@ -32,6 +32,8 @@ module.exports = {
           'scripts/',
           'test/',
           'server\\.ts$',
+          // Next.js loads these by name, so nothing imports them.
+          'apps/web/src/app/.*(page|layout|template|route)\\.tsx?$',
         ],
       },
       to: {},

@@ -6,12 +6,14 @@ import {
   createAddressController,
   createAddressService,
   createMongoAddressRepository,
+  type AddressRepository,
 } from './modules/addresses';
 import {
   cartRoutes,
   createCartController,
   createCartService,
   createMongoCartRepository,
+  type CartRepository,
 } from './modules/carts';
 import {
   checkoutRoutes,
@@ -45,6 +47,9 @@ export interface Buying {
   /** Provider webhooks, which read the raw body and so go before the JSON parser. */
   mountWebhooks: (server: Express) => void;
   checkout: CheckoutService;
+  /** Shared with the account composition, which empties them when an account is closed. */
+  carts: CartRepository;
+  addresses: AddressRepository;
 }
 
 function paymentRegistry(settings: ApiSettings) {
@@ -97,6 +102,8 @@ export function composeBuying({
   };
   return {
     checkout,
+    carts,
+    addresses,
     mountApi: (api) => {
       api.use(cartRoutes(controllers.cart, identity, key));
       api.use(addressRoutes(controllers.address, identity, key));

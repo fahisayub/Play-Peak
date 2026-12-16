@@ -1,4 +1,5 @@
 import { Types, type Connection } from 'mongoose';
+import { sessionOf } from '../../platform/database/mongo-database';
 import { defineAddressModel, type AddressDoc } from './address.model';
 import type { AddressRecord, AddressRepository } from './address.repository';
 
@@ -50,6 +51,13 @@ export function createMongoAddressRepository(connection: Connection): AddressRep
         { returnDocument: 'after', runValidators: true, lean: true },
       ).exec();
       return doc ? toRecord(doc as Row) : null;
+    },
+
+    async removeAll(userId, tx) {
+      await Address.deleteMany(
+        { userId: new Types.ObjectId(userId) },
+        { session: sessionOf(tx) },
+      ).exec();
     },
 
     async remove(userId, id) {

@@ -3,7 +3,14 @@ import { formatMinor } from '@playpeak/shared';
 import type { OrderData } from './order-types';
 
 /** The items at the prices paid, and the total. A game that is still in the shop links to its page. */
-export function OrderItems({ order }: { order: OrderData }) {
+export function OrderItems({
+  order,
+  reviewLinks = false,
+}: {
+  order: OrderData;
+  /** The shopper's own view of a delivered order links each game to its review form. */
+  reviewLinks?: boolean;
+}) {
   return (
     <div>
       <ul className="divide-y divide-rule rounded-card border border-rule bg-card">
@@ -22,6 +29,14 @@ export function OrderItems({ order }: { order: OrderData }) {
             <span className="font-semibold tabular-nums">
               {formatMinor(line.lineTotalMinor, order.currency)}
             </span>
+            {reviewLinks && order.status === 'delivered' && line.slug ? (
+              <Link
+                href={`/products/${line.slug}#reviews`}
+                className="basis-full text-[15px] font-semibold"
+              >
+                Write a review
+              </Link>
+            ) : null}
           </li>
         ))}
       </ul>

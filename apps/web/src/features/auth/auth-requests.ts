@@ -33,6 +33,10 @@ export const signUp = (input: { name: string; email: string; password: string })
 export const signIn = (input: { email: string; password: string }) =>
   post(AUTH_PATHS.signIn, input);
 export const signOut = () => post(AUTH_PATHS.signOut, {});
+export const updateName = (name: string) => post(AUTH_PATHS.updateName, { name });
+/** Other devices are signed out, so a stolen session ends with the old password (ACC-1). */
+export const changePassword = (input: { currentPassword: string; newPassword: string }) =>
+  post(AUTH_PATHS.changePassword, { ...input, revokeOtherSessions: true });
 
 /** The signed-in person, or `null`. Used by the header, which stays static and asks after the page loads. */
 export async function fetchSession(): Promise<Identity | null> {

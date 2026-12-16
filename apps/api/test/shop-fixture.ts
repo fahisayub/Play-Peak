@@ -6,7 +6,10 @@ import { signFakeWebhook } from '../src/platform/payments/providers/fake/fake.pr
 import { createMongoCategoryRepository } from '../src/modules/categories';
 import { createMongoProductRepository } from '../src/modules/products';
 import { runSeed } from '../src/seed/run-seed';
-import { createMemoryStorage } from '../src/platform/storage/providers/memory/memory.storage';
+import {
+  createMemoryStorage,
+  type MemoryStorage,
+} from '../src/platform/storage/providers/memory/memory.storage';
 import { ALLOWED_ORIGIN, testSettings } from './test-settings';
 
 const PRODUCTS_FILE = resolve(import.meta.dirname, '../../../seed/products.json');
@@ -23,12 +26,18 @@ export const ADDRESS = {
 
 export interface Shop {
   c: Composition;
+  /** The shop's picture storage, held in memory. */
+  storage: MemoryStorage;
   /** The shop's products by slug, read fresh from the database. */
   product(slug: string): Promise<{ id: string; priceMinor: number; stock: number; name: string }>;
   setStock(slug: string, stock: number): Promise<void>;
   setPrice(slug: string, priceMinor: number): Promise<void>;
   /** A new shopper, already signed in: every call carries their cookie and the allowed origin. */
   shopper(name?: string): Promise<Shopper>;
+  /** A new admin, signed in the same way. */
+  admin(name?: string): Promise<Shopper>;
+  /** A visitor with no cookie, but the allowed origin. */
+  visitor(): Pick<Shopper, 'get' | 'put' | 'post' | 'patch' | 'delete'>;
   /** A provider webhook, signed the way the test payment signs it. */
   webhook(event: object, signature?: string): request.Test;
   close(): Promise<void>;
@@ -46,7 +55,7 @@ export interface Shopper {
 const webhookSecret = (authSecret: string) =>
   createHmac('sha256', authSecret).update('fake-payment-webhook').digest('hex');
 
-async function seedShop(c: Composition) {
+async function seedShop(c: Composition, storage: MemoryStorage) {
   const { connection } = c.database;
   await runSeed(
     {
@@ -54,21 +63,37 @@ async function seedShop(c: Composition) {
       admin: { email: 'admin@example.com', password: PASSWORD },
       categories: createMongoCategoryRepository(connection),
       products: createMongoProductRepository(connection),
-      storage: createMemoryStorage(),
+      storage,
       readImage: async () => Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]),
     },
     { production: false, force: false, demo: false, productsFile: PRODUCTS_FILE },
   );
 }
 
+function visitorOf(c: Composition): ReturnType<Shop['visitor']> {
+  const agent = request.agent(c.app);
+  const api = (path: string) => `/api/v1${path}`;
+  const send =
+    (method: 'put' | 'post' | 'patch') =>
+    (path: string, body: object = {}) =>
+      agent[method](api(path)).set('Origin', ALLOWED_ORIGIN).send(body);
+  return {
+    get: (path) => agent.get(api(path)),
+    put: send('put'),
+    post: send('post'),
+    patch: send('patch'),
+    delete: (path) => agent.delete(api(path)).set('Origin', ALLOWED_ORIGIN),
+  };
+}
+
 /** A new shopper, signed in through the real sign-in route, so every later call carries their cookie. */
 async function signedInShopper(
   c: Composition,
-  internalKey: string,
-  name: string,
+  who: { internalKey: string; name: string; role?: 'shopper' | 'admin' },
 ): Promise<Shopper> {
+  const { internalKey, name, role = 'shopper' } = who;
   const email = `${randomUUID().slice(0, 8)}@example.com`;
-  const user = await c.identity.createUser({ name, email, password: PASSWORD });
+  const user = await c.identity.createUser({ name, email, password: PASSWORD, role });
   const agent = request.agent(c.app);
   const login = await agent
     .post('/api/auth/sign-in/email')
@@ -94,10 +119,13 @@ async function signedInShopper(
 
 export async function startShop(): Promise<Shop> {
   const settings = testSettings();
-  const c = await compose(settings);
+  const storage = createMemoryStorage();
+  const c = await compose(settings, { storage });
+  // A unique index is built in the background; wait for it so a test about duplicates never races it.
+  await Promise.all(Object.values(c.database.connection.models).map((model) => model.init()));
   // The raw collection, so tests can change stock and price without importing the model (which stays private).
   const products = c.database.connection.collection('products');
-  await seedShop(c);
+  await seedShop(c, storage);
   const find = async (slug: string) => {
     const doc = await products.findOne({ slug });
     if (!doc) throw new Error(`No seed product ${slug}`);
@@ -110,11 +138,16 @@ export async function startShop(): Promise<Shop> {
   };
   return {
     c,
+    storage,
     product: find,
     setStock: async (slug, stock) => void (await products.updateOne({ slug }, { $set: { stock } })),
     setPrice: async (slug, priceMinor) =>
       void (await products.updateOne({ slug }, { $set: { priceMinor } })),
-    shopper: (name = 'Shopper') => signedInShopper(c, settings.INTERNAL_API_KEY, name),
+    shopper: (name = 'Shopper') =>
+      signedInShopper(c, { internalKey: settings.INTERNAL_API_KEY, name }),
+    admin: (name = 'Admin') =>
+      signedInShopper(c, { internalKey: settings.INTERNAL_API_KEY, name, role: 'admin' }),
+    visitor: () => visitorOf(c),
     webhook(event, signature) {
       const body = JSON.stringify(event);
       const signed = signFakeWebhook(webhookSecret(settings.BETTER_AUTH_SECRET), body);

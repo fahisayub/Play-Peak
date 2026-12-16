@@ -104,6 +104,17 @@ class MongoOrderRepository implements OrderRepository {
     return { total, items: docs.map((doc) => toSummary(asRow(doc))) };
   }
 
+  async findDeliveredOrderId(userId: string, productId: string) {
+    const doc = await this.Order.findOne(
+      { userId: oid(userId), status: 'delivered', 'items.productId': oid(productId) },
+      '_id',
+    )
+      .sort({ _id: -1 })
+      .lean()
+      .exec();
+    return doc ? String(doc._id) : null;
+  }
+
   async cancelIfPlaced(who: { userId: string; id: string; at: Date }, tx: TransactionHandle) {
     const doc = await this.Order.findOneAndUpdate(
       { _id: oid(who.id), userId: oid(who.userId), status: 'placed' },

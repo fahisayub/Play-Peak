@@ -4,7 +4,7 @@ import { isValidGtin } from '../gtin';
 import { PAGE_SIZES, PRODUCT_IMAGES, TEXT_LIMITS, UPLOAD } from '../limits';
 import { ORDER_STATUSES, REVIEW_STATUSES } from '../order-status';
 import { PLAYERS_MAX, PLAYERS_MIN, PLAY_TIME_MAX, PLAY_TIME_MIN } from '../players';
-import { cursorQuery, objectId, optionalText, pageQuery, queryBool, text } from './common';
+import { cursorQuery, optionalText, pageQuery, queryBool, text } from './common';
 
 const imageSchema = z.object({
   key: z.string().min(1).max(200),
@@ -13,11 +13,19 @@ const imageSchema = z.object({
   height: z.number().int().positive().max(10_000).optional(),
 });
 
+/** A whole number in a range, with words a person can act on rather than the library's. */
+const wholeNumber = (min: number, max: number, label: string) =>
+  z
+    .number({ error: `Enter ${label}.` })
+    .int(`${label[0]?.toUpperCase()}${label.slice(1)} must be a whole number.`)
+    .min(min, `Use ${min} or more.`)
+    .max(max, `Use ${max} or fewer.`);
+
 const rangeFields = {
-  minPlayers: z.number().int().min(PLAYERS_MIN).max(PLAYERS_MAX),
-  maxPlayers: z.number().int().min(PLAYERS_MIN).max(PLAYERS_MAX),
-  playTimeMin: z.number().int().min(PLAY_TIME_MIN).max(PLAY_TIME_MAX),
-  playTimeMax: z.number().int().min(PLAY_TIME_MIN).max(PLAY_TIME_MAX),
+  minPlayers: wholeNumber(PLAYERS_MIN, PLAYERS_MAX, 'the fewest players'),
+  maxPlayers: wholeNumber(PLAYERS_MIN, PLAYERS_MAX, 'the most players'),
+  playTimeMin: wholeNumber(PLAY_TIME_MIN, PLAY_TIME_MAX, 'the shortest play time'),
+  playTimeMax: wholeNumber(PLAY_TIME_MIN, PLAY_TIME_MAX, 'the longest play time'),
 };
 
 const productFields = {
@@ -37,8 +45,10 @@ const productFields = {
     .regex(/^([A-Z]{2})?$/, 'Use a two-letter country code, such as IN.')
     .optional(),
   description: text(TEXT_LIMITS.productDescription, { label: 'The description' }),
-  categoryId: objectId,
-  boxAge: z.number().int().min(BOX_AGE_MIN).max(BOX_AGE_MAX),
+  categoryId: z
+    .string({ error: 'Choose a category.' })
+    .regex(/^[a-f\d]{24}$/i, 'Choose a category.'),
+  boxAge: wholeNumber(BOX_AGE_MIN, BOX_AGE_MAX, 'the age on the box'),
   ...rangeFields,
   priceMinor: z.number({ error: 'Enter a price.' }).int().positive('Enter a price above zero.'),
   stock: z.number({ error: 'Enter the stock.' }).int().min(0, "Stock can't be below 0."),

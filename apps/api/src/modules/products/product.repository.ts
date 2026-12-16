@@ -121,6 +121,17 @@ export interface ProductRepository {
    * the caller must then abort the transaction. Never goes below zero (CHK-2).
    */
   takeStock(lines: readonly StockLine[], tx: TransactionHandle): Promise<boolean>;
+  /** How many products (archived too) each category holds, by category id. */
+  countsByCategory(): Promise<Record<string, number>>;
+  /**
+   * Changes the rating totals by these amounts, in the caller's transaction, so they always match the published
+   * reviews (REV-3). Never goes below zero. Returns false when there is no such product.
+   */
+  adjustRating(
+    productId: string,
+    change: { count: number; sum: number },
+    tx: TransactionHandle,
+  ): Promise<boolean>;
   /** Puts stock back after a cancelled order. */
   returnStock(lines: readonly StockLine[], tx: TransactionHandle): Promise<void>;
 }

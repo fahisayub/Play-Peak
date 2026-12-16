@@ -1,8 +1,16 @@
 export type ApiResult<T> =
-  | { ok: true; data: T }
+  | { ok: true; data: T; meta?: ResponseMeta }
   | { ok: false; status: number; code: string; message: string; fields?: Record<string, string> };
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+/** What `meta` holds: page totals for numbered lists, or the cursor for "Load more" lists. */
+export interface ResponseMeta {
+  total?: number;
+  page?: number;
+  pageCount?: number;
+  nextCursor?: string | null;
+}
 
 export const NETWORK_MESSAGE = 'We could not reach the shop. Check your connection and try again.';
 
@@ -12,6 +20,7 @@ interface ErrorBody {
 
 interface Envelope<T> extends ErrorBody {
   data?: T;
+  meta?: ResponseMeta;
 }
 
 const failure = (status: number, error: ErrorBody['error'] = {}): ApiResult<never> => ({
@@ -24,7 +33,9 @@ const failure = (status: number, error: ErrorBody['error'] = {}): ApiResult<neve
 
 /** Turns an API answer into a result. A body that is not the API's shape still gives a usable message. */
 function toResult<T>(ok: boolean, status: number, json: Envelope<T> | null): ApiResult<T> {
-  if (ok && json && 'data' in json) return { ok: true, data: json.data as T };
+  if (ok && json && 'data' in json) {
+    return { ok: true, data: json.data as T, ...(json.meta ? { meta: json.meta } : {}) };
+  }
   return failure(status, json?.error);
 }
 
