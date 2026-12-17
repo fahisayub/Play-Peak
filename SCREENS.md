@@ -211,11 +211,11 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 | Home | Age tiles 2 by 2; pills wrap | Tiles in one row | Peak shape, pickers and button above the fold |
 | Product list | 2 columns; filters in a bottom sheet with "Show N results" | 3 columns; sheet | Sidebar filters; 3 columns, 4 from 1280px |
 | Product page | Stacked; "Add to cart" stays at the bottom | Two columns | Two columns, details beside image |
-| Cart | Stacked lines; total and button pinned at the bottom | Same | Lines left, summary right |
+| Cart | Stacked lines, then the total and button (not pinned) | Same | Lines left, summary right and it stays in view while scrolling |
 | Checkout | One column: address, summary, payment | Same | Form left, summary stays in view |
 | Orders | Cards | Table | Table |
 | Admin tables | Table scrolls sideways inside its own bordered frame | Same | Full table |
-| Admin forms | One column; save button pinned | One column | Two columns |
+| Admin forms | One column; save button at the end of the form (not pinned) | One column | Two columns |
 
 **Everywhere** (details and numbers in `DESIGN.md` section 4)
 - No sideways scrolling from 320px wide; only data tables scroll sideways, inside their own frame.
@@ -224,7 +224,7 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 - Nothing depends on hover.
 - Keyboards match the field: email, telephone, numeric for PIN and price, search.
 - Autocomplete names on sign-in and address fields.
-- Pinned bars (cookie banner, "Add to cart", cart total, save button) take at most a quarter of the screen and sit in the page on a screen under 600px tall, such as a phone on its side.
+- Pinned bars (the cookie banner and the phone "Add to cart" bar, never both at once) take at most a quarter of the screen and sit in the page on a screen under 600px tall, such as a phone on its side.
 - Slow networks: text and layout first, pictures sized for the screen and lazy loaded with fixed dimensions so nothing jumps.
 - Safari: Tab skips links and buttons unless the person turns that on, so nothing may rely on Tab order alone; the page never sets a field under 16px.
 

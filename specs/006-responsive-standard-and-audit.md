@@ -181,7 +181,7 @@ Run on 2026-12-17. **Method:** the measuring function (`apps/e2e/support/respons
 | --- | --- | --- |
 | 6 | My first prose cap squeezed the privacy table so its last column clipped at tablet width (a regression I made) | Fixed: the cap is on paragraphs and list items only; the table has a visible frame, since it may scroll sideways on a phone |
 | 7 | `SCREENS.md` said admin table rows become cards on a phone; the code scrolls the table sideways inside a bordered frame, which the standard allows | Documentation corrected to the code |
-| 8 | `SCREENS.md` said the cart total and button are pinned to the bottom on a phone; they are not (they follow the lines). Pinning them would add a second pinned bar beside the "Add to cart" bar and the banner | **Not changed, needs your decision**: keep as built (recommended; the button is one scroll away and the standard limits pinned bars), or pin it. `SCREENS.md` still says pinned until you decide |
+| 8 | `SCREENS.md` said the cart total and button, and the admin form's save button, are pinned on a phone; they are not | Decided by you on 2026-12-17: keep as built (one scroll away; the standard limits pinned bars). `SCREENS.md` corrected (DECISIONS 155) |
 | 9 | The yellow admin banner takes about 110px at the top of every admin screen on a phone | Recorded, not changed (a design call, no failure of the standard) |
 | 10 | "Status" and "Show" labels sit above their selects on admin phone screens and look slightly detached from the heading | Recorded, minor |
 
