@@ -140,11 +140,14 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 ### `POST /orders` (S)
 
 ```json
-{ "addressId": "…", "expectedTotalMinor": 161820, "idempotencyKey": "uuid",
-  "payment": { "provider": "fake", "simulate": "success" } }
+{ "addressId": "…", "expectedTotalMinor": 166720, "idempotencyKey": "uuid",
+  "payment": { "provider": "fake", "simulate": "success" },
+  "gift": { "style": "peak", "message": "Happy birthday, Aarav!" } }
 ```
 
 `simulate` is `success` or `failure`; `delayed` is accepted outside production for tests. Prices are never read from the request. `expectedTotalMinor` is the total the shopper was shown; if the server's total is different the order is refused with `CART_CHANGED` and "Your total changed. Please review your cart.", and nothing is charged (spec 003, BUN-12).
+
+**Gift wrap (spec 004).** `gift` is optional; absent means no wrap. `style` is `kraft`, `party` or `peak`; `message` is optional, at most 150 characters as people see them (an emoji counts as one), trimmed, line breaks and control characters turned into spaces or removed; more than 150, or more than 1000 raw characters, is a 400 `VALIDATION_ERROR`. The ₹49 (4,900 paise) is added by the server once per order and is never read from the request; `expectedTotalMinor` must include it. The order view gains `giftWrap: { style, label, priceMinor, message } | null`, and `totalMinor` includes the wrap (`subtotalMinor` is still the lines before any deal).
 
 | Result | Status | Body |
 | --- | --- | --- |

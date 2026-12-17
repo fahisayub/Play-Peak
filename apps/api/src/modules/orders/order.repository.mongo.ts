@@ -54,11 +54,12 @@ class MongoOrderRepository implements OrderRepository {
   }
 
   async create(order: NewOrder, tx: TransactionHandle) {
-    const { userId, paymentId, items, placedAt, ...rest } = order;
+    const { userId, paymentId, items, placedAt, giftWrap, ...rest } = order;
     const [doc] = await this.Order.create(
       [
         {
           ...rest,
+          ...(giftWrap ? { giftWrap } : {}),
           userId: oid(userId),
           paymentId: oid(paymentId),
           items: items.map((line) => ({ ...line, productId: oid(line.productId) })),

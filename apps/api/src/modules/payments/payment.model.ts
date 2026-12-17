@@ -1,5 +1,10 @@
 import { Schema, type Connection, type Types } from 'mongoose';
-import { PAYMENT_STATUSES, type DealCopy, type PaymentStatus } from '@playpeak/shared';
+import {
+  PAYMENT_STATUSES,
+  type DealCopy,
+  type GiftStyleId,
+  type PaymentStatus,
+} from '@playpeak/shared';
 import { registerModel } from '../../platform/database/register-model';
 import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
 
@@ -23,6 +28,13 @@ export interface PaymentAddressDoc {
   country: string;
 }
 
+export interface GiftWrapDoc {
+  style: GiftStyleId;
+  label: string;
+  priceMinor: number;
+  message?: string | null;
+}
+
 export interface PaymentDoc {
   userId: Types.ObjectId;
   provider: string;
@@ -32,6 +44,8 @@ export interface PaymentDoc {
   subtotalMinor?: number;
   discountMinor?: number;
   deals?: DealCopy[];
+  /** Missing when no wrap was chosen. */
+  giftWrap?: GiftWrapDoc;
   currency: string;
   status: PaymentStatus;
   items: PaymentLineDoc[];
@@ -63,6 +77,16 @@ const dealSchema = new Schema<DealCopy>(
   { _id: false },
 );
 
+const giftWrapSchema = new Schema<GiftWrapDoc>(
+  {
+    style: { type: String, required: true },
+    label: { type: String, required: true },
+    priceMinor: minorMoney,
+    message: { type: String, maxlength: 1200 },
+  },
+  { _id: false },
+);
+
 const addressSchema = new Schema<PaymentAddressDoc>(
   {
     name: { type: String, required: true },
@@ -85,6 +109,7 @@ const schema = new Schema<PaymentDoc>(
     subtotalMinor: { ...minorMoney, required: false },
     discountMinor: { ...minorMoney, required: false, default: 0 },
     deals: { type: [dealSchema], default: [] },
+    giftWrap: { type: giftWrapSchema, required: false },
     currency: { type: String, required: true },
     status: { type: String, enum: [...PAYMENT_STATUSES], required: true, default: 'pending' },
     items: { type: [lineSchema], required: true },

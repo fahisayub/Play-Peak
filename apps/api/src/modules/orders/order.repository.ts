@@ -1,4 +1,4 @@
-import type { DealCopy, OrderStatus } from '@playpeak/shared';
+import type { DealCopy, GiftWrapCopy, OrderStatus } from '@playpeak/shared';
 import type { TransactionHandle } from '../../platform/database/database.port';
 
 export interface OrderLineRecord {
@@ -11,11 +11,13 @@ export interface OrderLineRecord {
   discountMinor: number;
 }
 
-/** What was charged: `totalMinor` is the subtotal less the discount. */
+/** What was charged: `totalMinor` is the subtotal, less the discount, plus any gift wrap. */
 export interface OrderPricing {
   subtotalMinor: number;
   discountMinor: number;
   deals: DealCopy[];
+  /** The wrap and message the shopper paid for, or null. */
+  giftWrap: GiftWrapCopy | null;
 }
 
 export interface OrderAddressRecord {

@@ -1,5 +1,10 @@
 import { Schema, type Connection, type Types } from 'mongoose';
-import { ORDER_STATUSES, type DealCopy, type OrderStatus } from '@playpeak/shared';
+import {
+  ORDER_STATUSES,
+  type DealCopy,
+  type GiftStyleId,
+  type OrderStatus,
+} from '@playpeak/shared';
 import { registerModel } from '../../platform/database/register-model';
 import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
 
@@ -28,6 +33,13 @@ export interface StatusChangeDoc {
   by?: Types.ObjectId;
 }
 
+export interface GiftWrapDoc {
+  style: GiftStyleId;
+  label: string;
+  priceMinor: number;
+  message?: string | null;
+}
+
 export interface OrderDoc {
   orderNumber: string;
   userId: Types.ObjectId;
@@ -37,6 +49,8 @@ export interface OrderDoc {
   subtotalMinor?: number;
   discountMinor?: number;
   deals?: DealCopy[];
+  /** Missing when no wrap was chosen, and on orders made before gift wrap. */
+  giftWrap?: GiftWrapDoc;
   currency: string;
   address: OrderAddressDoc;
   status: OrderStatus;
@@ -65,6 +79,16 @@ const dealSchema = new Schema<DealCopy>(
     label: { type: String, required: true },
     percentOff: { type: Number, required: true, min: 0, max: 100 },
     amountMinor: minorMoney,
+  },
+  { _id: false },
+);
+
+const giftWrapSchema = new Schema<GiftWrapDoc>(
+  {
+    style: { type: String, required: true },
+    label: { type: String, required: true },
+    priceMinor: minorMoney,
+    message: { type: String, maxlength: 1200 },
   },
   { _id: false },
 );
@@ -100,6 +124,7 @@ const schema = new Schema<OrderDoc>(
     subtotalMinor: { ...minorMoney, required: false },
     discountMinor: { ...minorMoney, required: false, default: 0 },
     deals: { type: [dealSchema], default: [] },
+    giftWrap: { type: giftWrapSchema, required: false },
     currency: { type: String, required: true },
     address: { type: addressSchema, required: true },
     status: { type: String, enum: [...ORDER_STATUSES], required: true, default: 'placed' },

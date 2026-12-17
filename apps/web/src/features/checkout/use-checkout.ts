@@ -4,12 +4,20 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { announceCartChange } from '@/features/cart/cart-events';
 import type { CartData } from '@/features/cart/cart-types';
+import { giftFeeMinor, giftRequest, type GiftChoice } from '@/features/gift/gift-types';
 import { track } from '@/lib/analytics/analytics-runtime';
 import { placeOrder } from './checkout-requests';
 import type { PaymentChoice } from './checkout-types';
 
 /** The cart changed or something sold out: the shopper must go back to the cart (SCREENS.md, Checkout). */
 const CART_CODES = new Set(['CART_CHANGED', 'OUT_OF_STOCK', 'PRODUCT_UNAVAILABLE']);
+
+interface PayInput {
+  addressId: string;
+  payment: PaymentChoice;
+  cart: CartData;
+  gift: GiftChoice;
+}
 
 export interface CheckoutFailure {
   message: string;
@@ -27,17 +35,18 @@ export function useCheckout() {
   const [paying, setPaying] = useState(false);
   const [failure, setFailure] = useState<CheckoutFailure | null>(null);
 
-  /** `cart` is the cart as the shopper saw it: its total is sent so the shop can refuse if it has moved on. */
-  async function pay(addressId: string, payment: PaymentChoice, cart: CartData) {
+  /** `cart` is the cart as the shopper saw it: its total, plus any wrap, is sent so the shop can refuse if it moved. */
+  async function pay({ addressId, payment, cart, gift }: PayInput) {
     if (paying) return;
     setPaying(true);
     setFailure(null);
-    const expectedTotalMinor = cart.totalMinor;
+    const expectedTotalMinor = cart.totalMinor + giftFeeMinor(gift);
     const result = await placeOrder({
       addressId,
       expectedTotalMinor,
       idempotencyKey: key.current,
       payment,
+      gift: giftRequest(gift),
     });
     if (result.ok) {
       announceCartChange();

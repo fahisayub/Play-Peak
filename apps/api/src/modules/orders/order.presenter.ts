@@ -1,4 +1,4 @@
-import type { DealCopy, OrderStatus } from '@playpeak/shared';
+import type { DealCopy, GiftWrapCopy, OrderStatus } from '@playpeak/shared';
 import type { OrderRecord, OrderSummaryRecord } from './order.repository';
 
 export interface OrderSummaryView {
@@ -29,6 +29,8 @@ export interface OrderView extends OrderSummaryView {
   subtotalMinor: number;
   discountMinor: number;
   deals: DealCopy[];
+  /** The wrap and message paid for, or null. `totalMinor` includes the wrap. */
+  giftWrap: GiftWrapCopy | null;
   address: OrderRecord['address'];
   statusHistory: { status: OrderStatus; at: string }[];
 }
@@ -58,6 +60,7 @@ export function toOrderView(order: OrderRecord, slugs: ReadonlyMap<string, strin
     subtotalMinor: order.subtotalMinor,
     discountMinor: order.discountMinor,
     deals: order.deals,
+    giftWrap: order.giftWrap,
     address: order.address,
     statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at: at.toISOString() })),
   };

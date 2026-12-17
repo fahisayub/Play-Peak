@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { PriceRows } from '@/features/deal/price-rows';
+import { GIFT_CART_NOTE } from '@/features/gift/gift-copy';
 import type { CartData } from './cart-types';
 import { dealOf } from './use-cart-actions';
 
@@ -35,6 +36,7 @@ export function CartSummary({ cart, busy, onClear }: CartSummaryProps) {
         size="large"
       />
       <p className="text-[15px] text-ink-soft">No shipping charge.</p>
+      <p className="text-[15px] text-ink-soft">{GIFT_CART_NOTE}</p>
       {cart.canCheckout ? (
         <Button asChild variant="primary">
           <Link href="/checkout">Check out</Link>

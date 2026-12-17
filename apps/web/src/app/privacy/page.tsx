@@ -13,6 +13,11 @@ const KEPT = [
   ['Name, email, password (stored scrambled)', 'To sign you in', 'Removed'],
   ['Addresses and phone numbers', 'Delivery', 'Removed'],
   ['Cart', 'Shopping', 'Removed'],
+  [
+    'The gift message you write at checkout (up to 150 characters), if you choose gift wrap. It is kept with the order and shown to you and to the people who pack it',
+    'To write on the card in your parcel',
+    'Kept with the order',
+  ],
   ['Orders and payment records, with the address used', 'A record of the sale', 'Kept'],
   [
     'Reviews you write (stars, words, first name). Published ones are public',

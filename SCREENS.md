@@ -150,21 +150,22 @@ Plain message, search box and a link home. The error page offers "Try again".
 - **Empty:** "Your cart is empty." and "Browse games".
 
 ### Checkout `/checkout`
-- **Content:** saved addresses with "Add new" opening inline; order summary (with Subtotal, Bundle deal and Total when the deal applies); payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
-- **Rules:** needs an address; an empty or blocked cart returns to `/cart`.
+- **Content:** saved addresses with "Add new" opening inline; **Gift options** (spec 004): one unticked checkbox "Add gift wrap, ₹49"; ticked, it shows three style cards (photo, "Example photo", name, one line, a "See examples" button and a radio), the message box with "n of 150 characters" and the card preview; order summary (with Subtotal, Bundle deal, Gift wrap and Total when they apply); payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
+- **Rules:** needs an address; an empty or blocked cart returns to `/cart`; with wrap ticked a style must be chosen ("Choose a gift wrap style, or untick gift wrap."), and Pay shows the total with the ₹49. Nothing is remembered for the next order.
+- **Examples dialog:** four photos one at a time (three of the style and one of wrapping by hand), each with a caption and the label "Example photo", Previous and Next buttons, arrow keys, a "Good to know" list, Close and "Choose *style*"; Escape closes it and focus returns to "See examples".
 - **States:** paying (button busy, page stays); failure message above the button.
 
 ### Payment confirming `/checkout/processing/[paymentId]`
 "Confirming your payment." Checks every few seconds. After one minute: "This is taking longer than usual. Your order will appear in your history once confirmed."
 
 ### Confirmation `/checkout/confirmation/[orderId]`
-Order number, items (with the deal's saving on each line), Subtotal, Bundle deal and Total, address, links to the order and to the store. Reloading does not order again.
+Order number, items (with the deal's saving on each line), Subtotal, Bundle deal, Gift wrap and Total, a yellow-tint note "Gift wrap: *style*" with the message when one was chosen, address, links to the order and to the store. Reloading does not order again.
 
 ### Order history `/orders`
 Newest first, 12 per page: number, date, total, status. Empty: "No orders yet." and "Browse games".
 
 ### Order detail `/orders/[id]`
-Progress as beads on one line (Placed, Packed, Shipped, Delivered), ticked as each is reached, the line filling up to the latest, with the date under each reached step and nothing under the steps still to come (a cancelled order shows Placed then Cancelled); items at the prices paid; address; total. "Cancel order" only while Placed, after a confirm. Items link to products that still exist. Once Delivered, each of those has "Write a review".
+Progress as beads on one line (Placed, Packed, Shipped, Delivered), ticked as each is reached, the line filling up to the latest, with the date under each reached step and nothing under the steps still to come (a cancelled order shows Placed then Cancelled); items at the prices paid; Subtotal, Bundle deal, Gift wrap and Total; the gift wrap note and message when there is one; address. "Cancel order" only while Placed, after a confirm. Items link to products that still exist. Once Delivered, each of those has "Write a review".
 
 ### Addresses `/addresses`
 List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".
@@ -191,7 +192,7 @@ Fields: name, brand, SKU, barcode (optional), country of origin, description, ca
 List with product counts; add, rename in place, delete. Duplicate names refused.
 
 ### Orders `/admin/orders`, `/[id]`
-Table: number, date, customer, total, status; filter by status (A2); "Load more" (Q24). Detail shows items, address, payment result and one button naming the next status. Delivered and Cancelled have none.
+Table: number, date, customer, total, status; filter by status (A2); "Load more" (Q24). Detail shows items, address, payment result and one button naming the next status. An order with gift wrap leads with a boxed "Gift wrap: pack this order with the style and card below" showing the style and the words to write on the card. Delivered and Cancelled have none.
 
 ### Customers `/admin/customers`
 Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and enable with confirm. An admin's own row has no disable action.

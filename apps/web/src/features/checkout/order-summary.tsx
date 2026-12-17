@@ -4,8 +4,14 @@ import { dealOf } from '@/features/cart/use-cart-actions';
 import { LineSaving } from '@/features/deal/line-saving';
 import { PriceRows } from '@/features/deal/price-rows';
 
-/** The cart as it will be bought: each game, the line total, and the total. */
-export function OrderSummary({ cart }: { cart: CartData }) {
+/** The cart as it will be bought: each game, the line total, any gift wrap, and the total. */
+export function OrderSummary({
+  cart,
+  giftWrapMinor = 0,
+}: {
+  cart: CartData;
+  giftWrapMinor?: number;
+}) {
   return (
     <section
       aria-label="Order summary"
@@ -30,7 +36,8 @@ export function OrderSummary({ cart }: { cart: CartData }) {
         <PriceRows
           subtotalMinor={cart.subtotalMinor}
           discountMinor={cart.discountMinor}
-          totalMinor={cart.totalMinor}
+          totalMinor={cart.totalMinor + giftWrapMinor}
+          giftWrapMinor={giftWrapMinor}
           currency={cart.currency}
           deal={dealOf(cart)}
         />

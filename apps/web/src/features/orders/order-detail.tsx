@@ -1,4 +1,5 @@
 import { formatDate, canCancelOrder } from '@playpeak/shared';
+import { OrderGiftNote } from '@/features/gift/order-gift-note';
 import { CancelOrderButton } from './cancel-order-button';
 import { OrderAddress } from './order-address';
 import { OrderItems } from './order-items';
@@ -25,6 +26,9 @@ export function OrderDetail({ order }: { order: OrderData }) {
       <Section title="Items">
         <OrderItems order={order} reviewLinks />
       </Section>
+      {order.giftWrap ? (
+        <OrderGiftNote giftWrap={order.giftWrap} currency={order.currency} />
+      ) : null}
       <Section title="Sent to">
         <OrderAddress address={order.address} />
       </Section>

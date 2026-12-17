@@ -18,6 +18,17 @@ const isDuplicateKey = (error: unknown): boolean =>
 
 type Row = PaymentDoc & { _id: Types.ObjectId };
 
+/** Payments made before gift wrap, or without it, have no wrap. */
+const toGiftWrap = (wrap: PaymentDoc['giftWrap']): PaymentRecord['giftWrap'] =>
+  wrap
+    ? {
+        style: wrap.style,
+        label: wrap.label,
+        priceMinor: wrap.priceMinor,
+        message: wrap.message ?? null,
+      }
+    : null;
+
 function toRecord(doc: Row): PaymentRecord {
   return {
     id: String(doc._id),
@@ -28,6 +39,7 @@ function toRecord(doc: Row): PaymentRecord {
     subtotalMinor: doc.subtotalMinor ?? doc.amountMinor,
     discountMinor: doc.discountMinor ?? 0,
     deals: (doc.deals ?? []).map((deal) => ({ ...deal })),
+    giftWrap: toGiftWrap(doc.giftWrap),
     currency: doc.currency,
     status: doc.status,
     items: doc.items.map((line) => ({
@@ -79,10 +91,11 @@ class MongoPaymentRepository implements PaymentRepository {
   }
 
   async createOrFind(payment: NewPayment) {
-    const { userId, items, ...rest } = payment;
+    const { userId, items, giftWrap, ...rest } = payment;
     try {
       const doc = await this.Payment.create({
         ...rest,
+        ...(giftWrap ? { giftWrap } : {}),
         userId: oid(userId),
         items: items.map((line) => ({ ...line, productId: oid(line.productId) })),
       });

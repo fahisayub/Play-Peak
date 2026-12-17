@@ -1,5 +1,6 @@
 import { formatMinor } from '@playpeak/shared';
 import { cn } from '@/lib/utils';
+import { wrapRowLabel } from '@/features/gift/gift-copy';
 import { dealRowLabel } from './deal-copy';
 
 interface PriceRowsProps {
@@ -12,11 +13,13 @@ interface PriceRowsProps {
   /** The cart's total is set big; checkout and orders use the normal size. */
   size?: 'large' | 'normal';
   totalLabel?: string;
+  /** What gift wrap adds; 0 or missing when there is none. */
+  giftWrapMinor?: number;
 }
 
 /**
- * Subtotal, the deal and the total, worded and laid out the same in the cart, at checkout and on every order.
- * With no discount only the total shows, as it always did.
+ * Subtotal, the deal, gift wrap and the total, worded and laid out the same in the cart, at checkout and on every
+ * order. With no discount and no wrap only the total shows, as it always did.
  */
 export function PriceRows({
   subtotalMinor,
@@ -26,26 +29,37 @@ export function PriceRows({
   deal,
   size = 'normal',
   totalLabel = 'Total',
+  giftWrapMinor = 0,
 }: PriceRowsProps) {
   const money = (minor: number) => formatMinor(minor, currency);
   const large = size === 'large';
   return (
     <dl className="flex flex-col gap-2">
+      {discountMinor > 0 || giftWrapMinor > 0 ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <dt>Subtotal</dt>
+          <dd className="tabular-nums">{money(subtotalMinor)}</dd>
+        </div>
+      ) : null}
       {discountMinor > 0 ? (
-        <>
-          <div className="flex items-baseline justify-between gap-3">
-            <dt>Subtotal</dt>
-            <dd className="tabular-nums">{money(subtotalMinor)}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 font-semibold text-green">
-            <dt>{deal ? dealRowLabel(deal.label, deal.percentOff) : 'Bundle deal'}</dt>
-            <dd className="whitespace-nowrap tabular-nums">
-              <span aria-hidden="true">&minus;</span>
-              <span className="sr-only">minus </span>
-              {money(discountMinor)}
-            </dd>
-          </div>
-        </>
+        <div className="flex items-baseline justify-between gap-3 font-semibold text-green">
+          <dt>{deal ? dealRowLabel(deal.label, deal.percentOff) : 'Bundle deal'}</dt>
+          <dd className="whitespace-nowrap tabular-nums">
+            <span aria-hidden="true">&minus;</span>
+            <span className="sr-only">minus </span>
+            {money(discountMinor)}
+          </dd>
+        </div>
+      ) : null}
+      {giftWrapMinor > 0 ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <dt>{wrapRowLabel}</dt>
+          <dd className="whitespace-nowrap tabular-nums">
+            <span aria-hidden="true">+</span>
+            <span className="sr-only">plus </span>
+            {money(giftWrapMinor)}
+          </dd>
+        </div>
       ) : null}
       <div className="flex items-baseline justify-between gap-3">
         <dt className="font-semibold">{totalLabel}</dt>

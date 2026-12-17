@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { InlineError } from '@/components/inline-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiRequest } from '@/lib/api/browser-request';
+import { OrderGiftNote } from '@/features/gift/order-gift-note';
 import { STATUS_LABEL } from '@/features/orders/order-status';
 import { OrderAddress } from '@/features/orders/order-address';
 import { OrderItems } from '@/features/orders/order-items';
@@ -41,6 +42,9 @@ export function OrderDetailScreen({ id }: { id: string }) {
       </div>
       <div className="grid gap-8 md:grid-cols-[2fr_1fr] md:items-start">
         <div className="flex flex-col gap-8">
+          {order.giftWrap ? (
+            <OrderGiftNote giftWrap={order.giftWrap} currency={order.currency} forTeam />
+          ) : null}
           <OrderItems order={order} />
           <OrderTimeline order={order} />
         </div>

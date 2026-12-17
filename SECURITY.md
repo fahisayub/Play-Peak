@@ -76,6 +76,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Addresses (name, phone, address) | Delivery | Owner | Removed |
 | Device position, only when "Use my location" is pressed | Fill in city, state and PIN code | Our server for that one request, then OpenStreetMap's Nominatim service (the position rounded to about 11 metres, from our server, with no name or account) | Never stored, so nothing to remove |
 | Cart | Shopping | Owner | Removed |
+| Gift message (up to 150 characters, only when gift wrap is chosen) | Written on the card in the parcel | Owner, admins on the order | **Kept** with the order |
 | Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |
 | Reviews (stars, words, first name) | Help other parents choose | Everyone once published; writer and admins before | Removed |
 | Logs (request id, user id, address of the visitor) | Running the service | Operators | Expire with the host |
@@ -88,6 +89,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 - Analytics loads only after the visitor accepts the banner (PRIV-1).
 - Logs never contain passwords, cookies, delivery addresses, phone numbers or emails.
 - **Device position** (spec 002): asked only after a press; sent in a POST body, never a web address, so access logs and the analytics page address cannot hold it; rounded to 4 decimals on the server; used for one lookup and dropped; never in a log line, error report, analytics event or database; the adapter's errors never quote it. The in-memory answer cache holds a rounded spot with its city, state and PIN, not a person. Only a signed-in person can ask, 10 times a minute.
+- **Gift message** (spec 004): plain text only, stored on the payment and the order, shown as text everywhere (never as markup, in the shopper's pages, the admin order and the preview), never written to a log line, never sent to analytics or error tools; it can hold what the shopper chooses to write, so it is named on the privacy page.
 - How long orders are kept is for a professional to set; until then they are kept.
 - People can ask to see, correct or erase their data through the contact page; answer within a stated time.
 
@@ -111,7 +113,8 @@ Version 1 takes no real money. These come from secondary sources or general know
 - [ ] **E-commerce rules** (not verified here): seller details, grievance officer, country of origin, return and refund terms.
 - [ ] **Packaged goods labelling** (not verified here): maximum retail price, maker or importer.
 - [ ] **CERT-In incident reporting** (not verified here): I understand the deadline is as short as 6 hours.
-- [ ] GST and invoicing.
+- [ ] **Gift wrap fee (spec 004):** India's dark-pattern rules name basket sneaking (a pre-ticked paid add-on); the shop never pre-ticks the wrap, shows ₹49 in the checkbox label, the summary and the Pay button, and checks the total (read from the draft guidelines and press reports, not the final notified text). Confirm that a gift wrap fee disclosed this way is allowed.
+- [ ] GST and invoicing, including whether the ₹49 wrap is inclusive of GST and how it is shown on an invoice.
 
 ## 7. Pages required
 

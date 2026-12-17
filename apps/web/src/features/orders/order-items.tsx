@@ -54,6 +54,7 @@ export function OrderItems({
           subtotalMinor={order.subtotalMinor}
           discountMinor={order.discountMinor}
           totalMinor={order.totalMinor}
+          giftWrapMinor={order.giftWrap?.priceMinor ?? 0}
           currency={order.currency}
           deal={order.deals[0]}
           totalLabel="Total (no shipping charge)"

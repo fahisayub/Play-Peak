@@ -1,5 +1,5 @@
-import type { CreateOrderBody, DealCopy, DealPrice } from '@playpeak/shared';
-import { DEFAULT_COUNTRY, DEFAULT_CURRENCY } from '@playpeak/shared';
+import type { CreateOrderBody, DealCopy, DealPrice, GiftWrapCopy } from '@playpeak/shared';
+import { DEFAULT_COUNTRY, DEFAULT_CURRENCY, priceGiftWrap } from '@playpeak/shared';
 import { AppError } from '../../platform/http/app-error';
 import { loadCart, priceCart, problemsFor } from '../carts';
 import type { PaymentRecord } from '../payments';
@@ -70,9 +70,13 @@ function dealCopies(price: DealPrice): DealCopy[] {
   ];
 }
 
-/** What the shopper was shown must be what is charged. If the cart moved on, they review it first (BUN-12). */
-function checkedTotal(price: DealPrice, expectedTotalMinor: number): void {
-  if (price.totalMinor !== expectedTotalMinor)
+/** What the cart costs plus the wrap, if one was chosen. The server's own sum, never the screen's (GIFT-4). */
+const totalWith = (price: DealPrice, giftWrap: GiftWrapCopy | null): number =>
+  price.totalMinor + (giftWrap?.priceMinor ?? 0);
+
+/** What the shopper was shown must be what is charged. If the cart moved on, they review it first (BUN-12, GIFT-5). */
+function checkedTotal(totalMinor: number, expectedTotalMinor: number): void {
+  if (totalMinor !== expectedTotalMinor)
     throw new AppError('CART_CHANGED', 'Your total changed. Please review your cart.');
 }
 
@@ -136,16 +140,19 @@ export async function placeOrder(
 
   const priced = await pricedLines(deps, userId);
   const price = priceCart(priced, await deps.bundleCategoryId());
-  checkedTotal(price, body.expectedTotalMinor);
+  const giftWrap = priceGiftWrap(body.gift);
+  const totalMinor = totalWith(price, giftWrap);
+  checkedTotal(totalMinor, body.expectedTotalMinor);
   const address = await checkedAddress(deps, userId, body.addressId);
   const provider = checkedProvider(deps, body.payment.provider);
   const { payment, created } = await deps.payments.createOrFind({
     userId,
     provider: provider.id,
-    amountMinor: price.totalMinor,
+    amountMinor: totalMinor,
     subtotalMinor: price.subtotalMinor,
     discountMinor: price.discountMinor,
     deals: dealCopies(price),
+    giftWrap,
     currency: DEFAULT_CURRENCY,
     items: priced.map(({ product, quantity }) => ({
       productId: product.id,

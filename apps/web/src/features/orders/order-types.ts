@@ -1,4 +1,4 @@
-import type { DealCopy, OrderStatus } from '@playpeak/shared';
+import type { DealCopy, GiftWrapCopy, OrderStatus } from '@playpeak/shared';
 
 export interface OrderSummaryData {
   id: string;
@@ -28,6 +28,8 @@ export interface OrderData extends OrderSummaryData {
   subtotalMinor: number;
   discountMinor: number;
   deals: DealCopy[];
+  /** The wrap and message paid for, or null. `totalMinor` includes the wrap. */
+  giftWrap: GiftWrapCopy | null;
   address: {
     name: string;
     phone: string;

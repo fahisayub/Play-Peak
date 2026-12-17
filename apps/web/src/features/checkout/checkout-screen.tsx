@@ -7,11 +7,14 @@ import { InlineError } from '@/components/inline-error';
 import { Button } from '@/components/ui/button';
 import type { AddressData } from '@/features/addresses/address-types';
 import type { CartData } from '@/features/cart/cart-types';
+import { GIFT_HEADING } from '@/features/gift/gift-copy';
+import { GiftSection } from '@/features/gift/gift-section';
+import { useGift } from '@/features/gift/use-gift';
 import { AddressPicker } from './address-picker';
 import type { PaymentChoice, ProviderData } from './checkout-types';
 import { OrderSummary } from './order-summary';
 import { PAYMENT_PANELS } from './payment-panels';
-import { useCheckout } from './use-checkout';
+import { useCheckout, type CheckoutFailure } from './use-checkout';
 
 interface CheckoutScreenProps {
   cart: CartData;
@@ -28,14 +31,35 @@ function Step({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
+/** What went wrong, above the button; "Back to cart" when the cart needs another look. */
+function FailureNotice({ failure }: { failure: CheckoutFailure }) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-col gap-3 rounded-field border border-rule bg-pink-tint p-4"
+    >
+      <p>{failure.message}</p>
+      {failure.backToCart ? (
+        <Button asChild size="small" className="self-start">
+          <Link href="/cart">Back to cart</Link>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Pay needs an address, a way to pay we have a panel for, and a style when wrap is on. */
+const canPay = (addressId: string | null, provider: string, waitingForStyle: boolean): boolean =>
+  Boolean(addressId) && provider in PAYMENT_PANELS && !waitingForStyle;
+
 /** Address, summary and payment on one page, with one primary button: "Pay ₹…". */
 export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutScreenProps) {
   const [addresses, setAddresses] = useState(saved);
   const [addressId, setAddressId] = useState<string | null>(saved[0]?.id ?? null);
   const [payment, setPayment] = useState<PaymentChoice>({ provider: providers[0]?.id ?? '' });
+  const { gift, setGift, wrapMinor, waitingForStyle } = useGift();
   const { paying, failure, pay } = useCheckout();
   const Panel = PAYMENT_PANELS[payment.provider];
-  const ready = Boolean(addressId && Panel);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -51,6 +75,9 @@ export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutSc
             }}
           />
         </Step>
+        <Step title={GIFT_HEADING}>
+          <GiftSection value={gift} onChange={setGift} />
+        </Step>
         <Step title="Pay">
           {Panel ? (
             <Panel value={payment} onChange={setPayment} />
@@ -60,30 +87,23 @@ export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutSc
         </Step>
       </div>
       <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-        <OrderSummary cart={cart} />
-        {failure ? (
-          <div
-            role="alert"
-            className="flex flex-col gap-3 rounded-field border border-rule bg-pink-tint p-4"
-          >
-            <p>{failure.message}</p>
-            {failure.backToCart ? (
-              <Button asChild size="small" className="self-start">
-                <Link href="/cart">Back to cart</Link>
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
+        <OrderSummary cart={cart} giftWrapMinor={wrapMinor} />
+        {failure ? <FailureNotice failure={failure} /> : null}
         <Button
           type="button"
           variant="primary"
           loading={paying}
-          disabled={!ready}
-          onClick={() => addressId && void pay(addressId, payment, cart)}
+          disabled={!canPay(addressId, payment.provider, waitingForStyle)}
+          onClick={() => addressId && void pay({ addressId, payment, cart, gift })}
         >
-          Pay {formatMinor(cart.totalMinor, cart.currency)}
+          Pay {formatMinor(cart.totalMinor + wrapMinor, cart.currency)}
         </Button>
         {!addressId ? <p className="text-[15px] text-ink-soft">Add an address to pay.</p> : null}
+        {waitingForStyle ? (
+          <p className="text-[15px] text-ink-soft">
+            Choose a gift wrap style, or untick gift wrap.
+          </p>
+        ) : null}
       </div>
     </div>
   );

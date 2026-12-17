@@ -100,6 +100,7 @@ describe('order items', () => {
     subtotalMinor: 100000,
     discountMinor: 10000,
     deals: [{ id: 'x', label: 'Bundle deal', percentOff: 10, amountMinor: 10000 }],
+    giftWrap: null,
     address: {
       name: 'A',
       phone: '1',

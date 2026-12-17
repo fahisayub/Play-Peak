@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { OrderGiftNote } from '@/features/gift/order-gift-note';
 import { OrderAddress } from '@/features/orders/order-address';
 import { OrderItems } from '@/features/orders/order-items';
 import type { OrderData } from '@/features/orders/order-types';
@@ -19,6 +20,9 @@ export function Confirmation({ order }: { order: OrderData }) {
         </div>
       </div>
       <OrderItems order={order} />
+      {order.giftWrap ? (
+        <OrderGiftNote giftWrap={order.giftWrap} currency={order.currency} />
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl">Sent to</h2>
         <OrderAddress address={order.address} />

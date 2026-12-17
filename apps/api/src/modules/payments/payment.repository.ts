@@ -1,4 +1,4 @@
-import type { DealCopy, PaymentStatus } from '@playpeak/shared';
+import type { DealCopy, GiftWrapCopy, PaymentStatus } from '@playpeak/shared';
 import type { TransactionHandle } from '../../platform/database/database.port';
 
 export interface PaymentLine {
@@ -24,11 +24,13 @@ export interface PaymentAddress {
 export interface NewPayment {
   userId: string;
   provider: string;
-  /** What is to be paid: the subtotal less the discount. */
+  /** What is to be paid: the subtotal, less the discount, plus any gift wrap. */
   amountMinor: number;
   subtotalMinor: number;
   discountMinor: number;
   deals: DealCopy[];
+  /** The wrap and message the shopper chose, or null. */
+  giftWrap: GiftWrapCopy | null;
   currency: string;
   items: PaymentLine[];
   address: PaymentAddress;

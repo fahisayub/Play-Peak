@@ -164,7 +164,8 @@ Up to 10 per user (Q25).
 | userId | ObjectId | |
 | items | array | productId, sku, name, priceMinor, quantity, discountMinor (what the bundle deal took off the line; missing on old orders, read as 0) |
 | subtotalMinor, discountMinor, deals | | The lines before the deal, what the deal took off, and a copy of each deal used (id, label, percentOff, amountMinor). Missing on orders made before the bundle deal: read as subtotal = total, discount 0, no deals |
-| totalMinor, currency | | What was paid; computed on the server |
+| giftWrap | object | Optional copy of the wrap paid for: style, label, priceMinor, message (plain text, at most 150 characters as shown; stored up to 1200 units). Missing when none was chosen and on orders made before gift wrap: read as null. The same field is kept on the payment |
+| totalMinor, currency | | What was paid, wrap included; computed on the server |
 | address | object | Copy |
 | status | `placed`, `packed`, `shipped`, `delivered`, `cancelled` | |
 | statusHistory | array | status, at, by |

@@ -44,6 +44,7 @@ async function placeInTransaction(
         subtotalMinor: payment.subtotalMinor,
         discountMinor: payment.discountMinor,
         deals: payment.deals,
+        giftWrap: payment.giftWrap,
         totalMinor: totalOf(payment),
         currency: payment.currency,
         address: payment.address,
