@@ -25,6 +25,9 @@ function toRecord(doc: Row): PaymentRecord {
     provider: doc.provider,
     ...(doc.providerRef ? { providerRef: doc.providerRef } : {}),
     amountMinor: doc.amountMinor,
+    subtotalMinor: doc.subtotalMinor ?? doc.amountMinor,
+    discountMinor: doc.discountMinor ?? 0,
+    deals: (doc.deals ?? []).map((deal) => ({ ...deal })),
     currency: doc.currency,
     status: doc.status,
     items: doc.items.map((line) => ({
@@ -33,6 +36,7 @@ function toRecord(doc: Row): PaymentRecord {
       name: line.name,
       priceMinor: line.priceMinor,
       quantity: line.quantity,
+      discountMinor: line.discountMinor ?? 0,
     })),
     address: {
       name: doc.address.name,

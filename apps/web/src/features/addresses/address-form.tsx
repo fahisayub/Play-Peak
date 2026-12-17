@@ -3,12 +3,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm, type Resolver } from 'react-hook-form';
-import { createAddressBody, INDIAN_STATES } from '@playpeak/shared';
+import { createAddressBody, INDIAN_STATES, type LocatedAddress } from '@playpeak/shared';
 import { FormField } from '@/components/form-field';
 import { InlineError } from '@/components/inline-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { UseMyLocation } from './use-my-location';
 import { addAddress, changeAddress, type AddressInput } from './address-requests';
 import type { AddressData } from './address-types';
 
@@ -44,6 +45,7 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(createAddressBody) as unknown as Resolver<Values>,
@@ -62,6 +64,14 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
     }
     setMessage(result.message);
   });
+
+  /** Only the parts the map found are filled; the rest stay as typed. Each is checked as if typed. */
+  const fillFrom = (found: LocatedAddress) => {
+    for (const field of ['city', 'state', 'pin'] as const) {
+      const value = found[field];
+      if (value) setValue(field, value, { shouldValidate: true, shouldDirty: true });
+    }
+  };
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -83,6 +93,7 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
       <FormField label="Address" error={errors.line?.message}>
         {(c) => <Input {...c} autoComplete="street-address" {...register('line')} />}
       </FormField>
+      <UseMyLocation onFound={fillFrom} />
       <FormField label="City" error={errors.city?.message}>
         {(c) => <Input {...c} autoComplete="address-level2" {...register('city')} />}
       </FormField>

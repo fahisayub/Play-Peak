@@ -20,7 +20,7 @@ async function buyerWith(slug: string, quantity = 1) {
 }
 
 const payDelayed = (buyer: Shopper, addressId: string, key = randomUUID()) =>
-  buyer.post('/orders', {
+  buyer.placeOrder({
     addressId,
     idempotencyKey: key,
     payment: { provider: 'fake', simulate: 'delayed' },
@@ -150,7 +150,7 @@ describe('the last item (CHK-2 and the concurrency test)', () => {
     const b = await buyerWith('lego-comic-and-game-store');
     const orders = await orderCount();
     const pay = (who: typeof a) =>
-      who.buyer.post('/orders', {
+      who.buyer.placeOrder({
         addressId: who.addressId,
         idempotencyKey: randomUUID(),
         payment: { provider: 'fake' },

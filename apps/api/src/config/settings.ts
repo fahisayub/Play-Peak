@@ -33,6 +33,8 @@ export const apiSettingsSchema = z.object({
   /** Sign-in and sign-up tries per visitor per minute. Leave at 5; only the end-to-end tests raise it. */
   AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(5),
   ENABLED_PAYMENT_PROVIDERS: csv,
+  /** Who turns a device location into a city and PIN code. `fake` invents answers and is refused in production. */
+  GEOCODING_PROVIDER: z.enum(['nominatim', 'fake']).default('nominatim'),
   S3_ENDPOINT: optional(z.url()),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: optional(z.string()),

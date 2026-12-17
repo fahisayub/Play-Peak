@@ -22,6 +22,7 @@ export function cartRoutes(
   );
   router.get('/cart', controller.get);
   router.get('/cart/count', controller.count);
+  router.get('/cart/suggestions', controller.suggestions);
   router.put(
     '/cart/items/:productId',
     validate({ params: productIdParams, body: putCartItemBody }),

@@ -148,6 +148,10 @@ Build on shadcn/ui and restyle with tokens. Do not create a second button, input
 | Review | Stars, title, text, then first name and date. Plain rows with a divider; no avatars, no cards inside cards |
 | Consent banner | Small bar at the bottom, not a dialog; Accept and Decline share one button style and size |
 
+### Bundle deal
+
+Quiet, factual and the same everywhere (spec 003). **Two peaks** (58 by 30, `aria-hidden`): filled yellow with an ink outline while the shopper is on the way, filled `--pp-green` once the deal applies, a dashed `ink-soft` outline when empty; the fill is a plain colour change, nothing moves. **Prompt** (one board game in the cart): `--pp-yellow-tint` card with the peaks, a heading, "You have 1 of 2", then "Plays well with *game*" and up to three tiles (picture, two-line name, stage badge, ages and players, what it shares, price, secondary button "Add, save ₹…" 52px). **Applied strip:** card colour, 1px `--pp-green` border, green heading, "You save ₹…". **Deal rows:** Subtotal, then the deal row in green with a minus sign (screen readers hear "minus"), then Total; "Bundle deal −₹…" in green under a line's total. Green text is used for the deal because `--pp-green` reaches 4.5:1 on the card colour. The prompt sits under the cart lines on desktop, aligned with them in the same card style, and directly above the total on a phone; tiles are three across from 640px and stacked rows below. Never a timer, scarcity text, pop-up, promo-code box, struck-out price or pre-added item.
+
 ### Admin sidebar
 
 A column of links on the left at 1024px and wider, 220px, sticky: icon (20px) and name, 44px rows, current page in `--pp-yellow-tint` with `aria-current="page"`, others `ink-soft` with a `paper-2` hover. Below 1024px it is an "Admin menu" button that opens the same list in a drawer from the left (`Dialog position="drawer"`, 300px at most, slides in, no motion under reduced motion), and the current section's name sits beside the button. Only links the person may open are shown.

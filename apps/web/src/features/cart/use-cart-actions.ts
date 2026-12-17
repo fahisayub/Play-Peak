@@ -2,13 +2,21 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { CART_LIMITS } from '@playpeak/shared';
+import { CART_LIMITS, type DealStatus } from '@playpeak/shared';
+import { track } from '@/lib/analytics/analytics-runtime';
 import type { ApiResult } from '@/lib/api/browser-request';
 import { clearCart, readCart, removeFromCart, setCartQuantity } from './cart-requests';
 import type { CartData, CartLineData } from './cart-types';
 
 /** The most of one game this line can hold right now. */
 export const mostFor = (line: CartLineData): number => Math.min(line.stock, CART_LIMITS.quantity);
+
+/** The bundle deal is the only deal for now; the list is for the day there are more (spec 003, BUN-14). */
+export const dealOf = (cart: CartData): DealStatus | undefined => cart.deals[0];
+
+/** A short summary of the lines, so anything built from the cart can tell when the cart changed. */
+export const cartSignature = (cart: CartData): string =>
+  cart.items.map((line) => `${line.productId}:${line.quantity}`).join(',');
 
 /** Lines whose price or stock changed and need the shopper's eye. Unavailable lines must be removed instead. */
 export const needsReview = (line: CartLineData): boolean =>
@@ -25,6 +33,11 @@ async function recordSeenPrices(lines: CartLineData[]): Promise<string | null> {
     if (!result.ok) problem ??= result.message;
   }
   return problem;
+}
+
+/** The message after a removal, with a way to put the game back. */
+function toastRemoved(line: CartLineData, undo: () => void): void {
+  toast(`Removed ${line.name}.`, { action: { label: 'Undo', onClick: undo } });
 }
 
 /** The cart screen's state and every change a shopper can make. Each change answers with the whole cart. */
@@ -57,13 +70,13 @@ export function useCartActions(initial: CartData) {
   async function remove(line: CartLineData) {
     const removed = await run(line.productId, () => removeFromCart(line.productId));
     if (!removed) return;
-    toast(`Removed ${line.name}.`, {
-      action: {
-        label: 'Undo',
-        onClick: () =>
-          void run(line.productId, () => setCartQuantity(line.productId, line.quantity)),
-      },
-    });
+    toastRemoved(line, () => void changeQuantity(line, line.quantity));
+  }
+
+  async function addGame(productId: string, slug: string) {
+    const added = await run(productId, () => setCartQuantity(productId, 1));
+    if (added) track({ name: 'deal_suggestion_added', product: slug });
+    return added;
   }
 
   async function acceptChanges() {
@@ -79,6 +92,7 @@ export function useCartActions(initial: CartData) {
     error,
     changeQuantity,
     remove,
+    addGame,
     acceptChanges,
     clear: () => run('all', clearCart),
   };

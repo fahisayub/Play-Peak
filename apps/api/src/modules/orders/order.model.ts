@@ -1,5 +1,5 @@
 import { Schema, type Connection, type Types } from 'mongoose';
-import { ORDER_STATUSES, type OrderStatus } from '@playpeak/shared';
+import { ORDER_STATUSES, type DealCopy, type OrderStatus } from '@playpeak/shared';
 import { registerModel } from '../../platform/database/register-model';
 import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
 
@@ -9,6 +9,7 @@ export interface OrderLineDoc {
   name: string;
   priceMinor: number;
   quantity: number;
+  discountMinor?: number;
 }
 
 export interface OrderAddressDoc {
@@ -31,7 +32,11 @@ export interface OrderDoc {
   orderNumber: string;
   userId: Types.ObjectId;
   items: OrderLineDoc[];
+  /** What was paid. Orders made before the bundle deal have no subtotal, discount or deals: they read as none. */
   totalMinor: number;
+  subtotalMinor?: number;
+  discountMinor?: number;
+  deals?: DealCopy[];
   currency: string;
   address: OrderAddressDoc;
   status: OrderStatus;
@@ -49,6 +54,17 @@ const lineSchema = new Schema<OrderLineDoc>(
     name: { type: String, required: true },
     priceMinor: minorMoney,
     quantity: { type: Number, required: true, min: 1 },
+    discountMinor: { ...minorMoney, required: false, default: 0 },
+  },
+  { _id: false },
+);
+
+const dealSchema = new Schema<DealCopy>(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true },
+    percentOff: { type: Number, required: true, min: 0, max: 100 },
+    amountMinor: minorMoney,
   },
   { _id: false },
 );
@@ -81,6 +97,9 @@ const schema = new Schema<OrderDoc>(
     userId: { type: Schema.Types.ObjectId, required: true },
     items: { type: [lineSchema], validate: (items: unknown[]) => items.length > 0 },
     totalMinor: { ...minorMoney, min: 1 },
+    subtotalMinor: { ...minorMoney, required: false },
+    discountMinor: { ...minorMoney, required: false, default: 0 },
+    deals: { type: [dealSchema], default: [] },
     currency: { type: String, required: true },
     address: { type: addressSchema, required: true },
     status: { type: String, enum: [...ORDER_STATUSES], required: true, default: 'placed' },

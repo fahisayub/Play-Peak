@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { formatMinor } from '@playpeak/shared';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,7 +11,9 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { PriceRows } from '@/features/deal/price-rows';
 import type { CartData } from './cart-types';
+import { dealOf } from './use-cart-actions';
 
 interface CartSummaryProps {
   cart: CartData;
@@ -25,12 +26,14 @@ export function CartSummary({ cart, busy, onClear }: CartSummaryProps) {
   const [confirming, setConfirming] = useState(false);
   return (
     <aside className="flex flex-col gap-4 rounded-card border border-rule bg-card p-5 lg:sticky lg:top-4 lg:self-start">
-      <p className="flex items-baseline justify-between gap-3">
-        <span className="font-semibold">Total</span>
-        <span className="font-heading text-3xl font-bold tabular-nums">
-          {formatMinor(cart.totalMinor, cart.currency)}
-        </span>
-      </p>
+      <PriceRows
+        subtotalMinor={cart.subtotalMinor}
+        discountMinor={cart.discountMinor}
+        totalMinor={cart.totalMinor}
+        currency={cart.currency}
+        deal={dealOf(cart)}
+        size="large"
+      />
       <p className="text-[15px] text-ink-soft">No shipping charge.</p>
       {cart.canCheckout ? (
         <Button asChild variant="primary">

@@ -1,5 +1,8 @@
 import { formatMinor } from '@playpeak/shared';
 import type { CartData } from '@/features/cart/cart-types';
+import { dealOf } from '@/features/cart/use-cart-actions';
+import { LineSaving } from '@/features/deal/line-saving';
+import { PriceRows } from '@/features/deal/price-rows';
 
 /** The cart as it will be bought: each game, the line total, and the total. */
 export function OrderSummary({ cart }: { cart: CartData }) {
@@ -14,16 +17,24 @@ export function OrderSummary({ cart }: { cart: CartData }) {
             <span className="min-w-0">
               {line.name} <span className="text-ink-soft">× {line.quantity}</span>
             </span>
-            <span className="tabular-nums">{formatMinor(line.lineTotalMinor, cart.currency)}</span>
+            <span className="text-right">
+              <span className="block tabular-nums">
+                {formatMinor(line.lineTotalMinor, cart.currency)}
+              </span>
+              <LineSaving discountMinor={line.discountMinor} currency={cart.currency} />
+            </span>
           </li>
         ))}
       </ul>
-      <p className="flex items-baseline justify-between gap-3 border-t border-rule pt-3">
-        <span className="font-semibold">Total</span>
-        <span className="font-heading text-2xl font-bold tabular-nums">
-          {formatMinor(cart.totalMinor, cart.currency)}
-        </span>
-      </p>
+      <div className="border-t border-rule pt-3">
+        <PriceRows
+          subtotalMinor={cart.subtotalMinor}
+          discountMinor={cart.discountMinor}
+          totalMinor={cart.totalMinor}
+          currency={cart.currency}
+          deal={dealOf(cart)}
+        />
+      </div>
       <p className="text-[15px] text-ink-soft">No shipping charge.</p>
     </section>
   );

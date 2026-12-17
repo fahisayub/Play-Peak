@@ -1,4 +1,4 @@
-import type { PaymentStatus } from '@playpeak/shared';
+import type { DealCopy, PaymentStatus } from '@playpeak/shared';
 import type { TransactionHandle } from '../../platform/database/database.port';
 
 export interface PaymentLine {
@@ -7,6 +7,8 @@ export interface PaymentLine {
   name: string;
   priceMinor: number;
   quantity: number;
+  /** What a deal took off this line. 0 when none. */
+  discountMinor: number;
 }
 
 export interface PaymentAddress {
@@ -22,7 +24,11 @@ export interface PaymentAddress {
 export interface NewPayment {
   userId: string;
   provider: string;
+  /** What is to be paid: the subtotal less the discount. */
   amountMinor: number;
+  subtotalMinor: number;
+  discountMinor: number;
+  deals: DealCopy[];
   currency: string;
   items: PaymentLine[];
   address: PaymentAddress;

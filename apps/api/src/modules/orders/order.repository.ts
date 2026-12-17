@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@playpeak/shared';
+import type { DealCopy, OrderStatus } from '@playpeak/shared';
 import type { TransactionHandle } from '../../platform/database/database.port';
 
 export interface OrderLineRecord {
@@ -7,6 +7,15 @@ export interface OrderLineRecord {
   name: string;
   priceMinor: number;
   quantity: number;
+  /** What a deal took off this line. 0 when none. */
+  discountMinor: number;
+}
+
+/** What was charged: `totalMinor` is the subtotal less the discount. */
+export interface OrderPricing {
+  subtotalMinor: number;
+  discountMinor: number;
+  deals: DealCopy[];
 }
 
 export interface OrderAddressRecord {
@@ -19,7 +28,7 @@ export interface OrderAddressRecord {
   country: string;
 }
 
-export interface NewOrder {
+export interface NewOrder extends OrderPricing {
   orderNumber: string;
   userId: string;
   items: OrderLineRecord[];
@@ -32,7 +41,7 @@ export interface NewOrder {
   placedAt: Date;
 }
 
-export interface OrderRecord {
+export interface OrderRecord extends OrderPricing {
   id: string;
   orderNumber: string;
   userId: string;

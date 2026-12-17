@@ -32,6 +32,7 @@ function checkoutWithRefund(refund: PaymentProvider['refund']) {
     addresses: createMongoAddressRepository(connection),
     products: createMongoProductRepository(connection),
     registry: createPaymentRegistry(['fake'], { fake: () => provider }),
+    bundleCategoryId: async () => null,
     nextOrderNumber: () => nextOrderNumber(connection),
     now: () => new Date(),
     presentOrder: async () => {
@@ -50,6 +51,7 @@ async function soldOutPurchase(service: ReturnType<typeof checkoutWithRefund>['s
   const addressId = (await buyer.post('/addresses', ADDRESS)).body.data.id;
   const placed = await service.place(buyer.id, {
     addressId,
+    expectedTotalMinor: game.priceMinor,
     idempotencyKey: randomUUID(),
     payment: { provider: 'fake', simulate: 'delayed' },
   });

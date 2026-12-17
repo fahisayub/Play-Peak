@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ProductImage } from '@/features/catalogue/product-image';
 import { QuantityStepper } from '@/features/catalogue/quantity-stepper';
 import { SmallPartsWarning } from '@/features/catalogue/small-parts-warning';
+import { LineSaving } from '@/features/deal/line-saving';
 import { cn } from '@/lib/utils';
 import type { CartLineData } from './cart-types';
 import { mostFor } from './use-cart-actions';
@@ -70,9 +71,12 @@ export function CartLine({ line, currency, busy, onQuantity, onRemove }: CartLin
             <QuantityStepper value={line.quantity} max={mostFor(line)} onChange={onQuantity} />
           </div>
         )}
-        <p className="font-heading text-xl font-bold tabular-nums">
-          {unavailable ? '' : formatMinor(line.lineTotalMinor, currency)}
-        </p>
+        <div className="text-right">
+          <p className="font-heading text-xl font-bold tabular-nums">
+            {unavailable ? '' : formatMinor(line.lineTotalMinor, currency)}
+          </p>
+          <LineSaving discountMinor={line.discountMinor} currency={currency} />
+        </div>
         <Button type="button" variant="ghost" size="small" onClick={onRemove} disabled={busy}>
           <Trash2 className="size-5" aria-hidden="true" />
           Remove

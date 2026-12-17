@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { formatMinor } from '@playpeak/shared';
+import { BUNDLE_DEAL, formatMinor } from '@playpeak/shared';
+import { ProductDealNote } from '@/features/deal/product-deal-note';
 import type { ProductDetailData } from './catalogue-types';
 import { BuyBox } from './buy-box';
 import { playersValue, playTimeValue } from './catalogue-format';
@@ -24,6 +25,9 @@ export function ProductDetails({ product }: { product: ProductDetailData }) {
       <p className="font-heading text-[34px] font-bold leading-[1.1] tabular-nums">
         {formatMinor(product.priceMinor, product.currency)}
       </p>
+      {product.category.slug === BUNDLE_DEAL.categorySlug ? (
+        <ProductDealNote productId={product.id} priceMinor={product.priceMinor} />
+      ) : null}
       <Rating average={product.ratingAverage} count={product.ratingCount} />
       <div className="flex flex-wrap items-center gap-3">
         <StageBadge minAge={product.minAge} />

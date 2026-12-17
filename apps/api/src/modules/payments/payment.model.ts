@@ -1,5 +1,5 @@
 import { Schema, type Connection, type Types } from 'mongoose';
-import { PAYMENT_STATUSES, type PaymentStatus } from '@playpeak/shared';
+import { PAYMENT_STATUSES, type DealCopy, type PaymentStatus } from '@playpeak/shared';
 import { registerModel } from '../../platform/database/register-model';
 import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
 
@@ -10,6 +10,7 @@ export interface PaymentLineDoc {
   name: string;
   priceMinor: number;
   quantity: number;
+  discountMinor?: number;
 }
 
 export interface PaymentAddressDoc {
@@ -27,6 +28,10 @@ export interface PaymentDoc {
   provider: string;
   providerRef?: string;
   amountMinor: number;
+  /** Missing on payments made before the bundle deal: read as the amount paid. */
+  subtotalMinor?: number;
+  discountMinor?: number;
+  deals?: DealCopy[];
   currency: string;
   status: PaymentStatus;
   items: PaymentLineDoc[];
@@ -43,6 +48,17 @@ const lineSchema = new Schema<PaymentLineDoc>(
     name: { type: String, required: true },
     priceMinor: minorMoney,
     quantity: { type: Number, required: true, min: 1 },
+    discountMinor: { ...minorMoney, required: false, default: 0 },
+  },
+  { _id: false },
+);
+
+const dealSchema = new Schema<DealCopy>(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true },
+    percentOff: { type: Number, required: true, min: 0, max: 100 },
+    amountMinor: minorMoney,
   },
   { _id: false },
 );
@@ -66,6 +82,9 @@ const schema = new Schema<PaymentDoc>(
     provider: { type: String, required: true },
     providerRef: String,
     amountMinor: { ...minorMoney, min: 1 },
+    subtotalMinor: { ...minorMoney, required: false },
+    discountMinor: { ...minorMoney, required: false, default: 0 },
+    deals: { type: [dealSchema], default: [] },
     currency: { type: String, required: true },
     status: { type: String, enum: [...PAYMENT_STATUSES], required: true, default: 'pending' },
     items: { type: [lineSchema], required: true },

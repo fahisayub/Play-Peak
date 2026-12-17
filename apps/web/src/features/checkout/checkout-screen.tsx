@@ -79,7 +79,7 @@ export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutSc
           variant="primary"
           loading={paying}
           disabled={!ready}
-          onClick={() => addressId && void pay(addressId, payment)}
+          onClick={() => addressId && void pay(addressId, payment, cart)}
         >
           Pay {formatMinor(cart.totalMinor, cart.currency)}
         </Button>

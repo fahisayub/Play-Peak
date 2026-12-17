@@ -33,6 +33,14 @@ async function person(name = 'Closing Soon') {
       agent.post(`/api/v1${path}`).set('Origin', ALLOWED_ORIGIN).send(body),
     put: (path: string, body: object = {}) =>
       agent.put(`/api/v1${path}`).set('Origin', ALLOWED_ORIGIN).send(body),
+    /** Pays for the cart as it is, sending the total the cart shows. */
+    placeOrder: async (body: object) => {
+      const cart = await agent.get('/api/v1/cart');
+      return agent
+        .post('/api/v1/orders')
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ expectedTotalMinor: Math.max(1, cart.body.data.totalMinor), ...body });
+    },
   };
   return { id: user.id, email, agent, logIn, ...call };
 }
@@ -52,7 +60,7 @@ describe('close an account (ACC-2)', () => {
     const game = await shop.product('monopoly');
     await me.put(`/cart/items/${game.id}`, { quantity: 1 });
     const addressId = (await me.post('/addresses', ADDRESS)).body.data.id;
-    const order = await me.post('/orders', {
+    const order = await me.placeOrder({
       addressId,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },
@@ -91,7 +99,7 @@ describe('close an account (ACC-2)', () => {
     const game = await shop.product('ballaroo');
     await me.put(`/cart/items/${game.id}`, { quantity: 1 });
     const addressId = (await me.post('/addresses', ADDRESS)).body.data.id;
-    const placed = await me.post('/orders', {
+    const placed = await me.placeOrder({
       addressId,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },

@@ -545,6 +545,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch (16.5.2 installed; confirm it carries the 15 December fix at launch)
 - [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
 - [ ] Before real sales: remove the demo reviews in `seed/reviews.json` from the live database and the seed (they are invented; `DECISIONS.md` 130)
+- [ ] Before real sales: replace the public OpenStreetMap geocoder behind "Use my location" with a keyed or self-hosted one (its policy is for light use; `OPERATIONS.md` §7b, Q62)
 - [ ] Before real sales: a sign-in rate limit by email as well as by visitor (Q49, deferred from the eng review)
 - [ ] Before the first real payment provider: a sweeper that asks the provider about payments left `pending` for over 15 minutes. A crash between a failed stock check and saving `refund_pending` would otherwise leave a charged shopper with no order and no record (eng review, Failure modes; Q50)
 - [x] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
@@ -689,3 +690,6 @@ Every PRD requirement and where it is planned. Use this to check nothing was mis
 ## Out of scope for version 1
 
 Real payments, password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations (PRD section 1). If a task above starts to need one of these, stop and add it to a version 2 list instead.
+- [x] `specs/002-use-my-location.md` (use my location): a button on the address form that fills city, state and PIN code from the browser's location, through a `Geocoder` port in the API with an OpenStreetMap adapter, limits, a privacy line and a `Permissions-Policy` header. Status: built, verified.
+- [x] `specs/003-bundle-deal.md` (bundle deal): any 2 board games get 10% off automatically, shown in the cart. Cart prompt with progress and suggestions matched by age and players, offer line on the product and category pages, a Subtotal, Bundle deal and Total at checkout and on orders, the deal copied onto the payment and the order, and a check that the total charged equals the total shown. Status: built and verified 2026-12-17.
+

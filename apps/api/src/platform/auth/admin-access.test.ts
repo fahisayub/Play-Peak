@@ -100,7 +100,7 @@ describe('one shopper cannot reach another’s data', () => {
     const game = await shop.product('monopoly');
     await owner.put(`/cart/items/${game.id}`, { quantity: 2 });
     const addressId = (await owner.post('/addresses', ADDRESS)).body.data.id as string;
-    const placed = await owner.post('/orders', {
+    const placed = await owner.placeOrder({
       addressId,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },

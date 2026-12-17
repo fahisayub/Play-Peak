@@ -194,7 +194,7 @@ describe('delete, archive and restore (ADM-2)', () => {
     const sold = (await admin.post('/admin/products', await game({ name: 'Sold Once' }))).body.data;
     await buyer.put(`/cart/items/${sold.id}`, { quantity: 1 });
     const addressId = (await buyer.post('/addresses', ADDRESS)).body.data.id;
-    const order = await buyer.post('/orders', {
+    const order = await buyer.placeOrder({
       addressId,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },

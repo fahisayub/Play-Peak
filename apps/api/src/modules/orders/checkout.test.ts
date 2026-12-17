@@ -24,7 +24,7 @@ const pay = (
   addressId: string,
   extra: { simulate?: string; key?: string; provider?: string } = {},
 ) =>
-  buyer.post('/orders', {
+  buyer.placeOrder({
     addressId,
     idempotencyKey: extra.key ?? randomUUID(),
     payment: { provider: extra.provider ?? 'fake', simulate: extra.simulate ?? 'success' },
@@ -37,7 +37,7 @@ describe('checkout success', () => {
   it('makes an order priced by the server, lowers stock, empties the bought lines and copies the address', async () => {
     const before = await stockOf('jenga-classic');
     const { buyer, game, addressId } = await buyerWith('jenga-classic', 2);
-    const res = await buyer.post('/orders', {
+    const res = await buyer.placeOrder({
       addressId,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },
@@ -49,7 +49,10 @@ describe('checkout success', () => {
     const { order } = res.body.data;
     expect(order).toMatchObject({
       status: 'placed',
-      totalMinor: game.priceMinor * 2,
+      // Two board games: the bundle deal takes 10% off, and the order keeps that as a copy.
+      subtotalMinor: game.priceMinor * 2,
+      discountMinor: (game.priceMinor * 2) / 10,
+      totalMinor: game.priceMinor * 2 - (game.priceMinor * 2) / 10,
       currency: 'INR',
       address: { ...ADDRESS, phone: '+919876543210', country: 'IN' },
     });

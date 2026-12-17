@@ -19,6 +19,8 @@ export const SERVER_ENV = {
   BETTER_AUTH_SECRET: 'e2e-secret-e2e-secret-e2e-secret-0123456789',
   BETTER_AUTH_URL: WEB_URL,
   ENABLED_PAYMENT_PROVIDERS: 'fake',
+  // The end-to-end run never reaches the real map service.
+  GEOCODING_PROVIDER: 'fake',
   // Every test signs in from the same address, so the production limit of 5 a minute would stop the run.
   AUTH_ATTEMPTS_PER_MINUTE: '1000',
   SEED_ADMIN_EMAIL: ADMIN.email,

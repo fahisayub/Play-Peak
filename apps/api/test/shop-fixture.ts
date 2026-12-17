@@ -54,6 +54,8 @@ export interface Shopper {
   post(path: string, body?: object): request.Test;
   patch(path: string, body?: object): request.Test;
   delete(path: string): request.Test;
+  /** Places an order for the cart as it is, sending the total the cart shows, as the shop's own pages do. */
+  placeOrder(body: object): Promise<request.Response>;
 }
 
 const webhookSecret = (authSecret: string) =>
@@ -119,6 +121,14 @@ async function signedInShopper(
     post: send('post'),
     patch: send('patch'),
     delete: (path) => agent.delete(api(path)).set('Origin', ALLOWED_ORIGIN),
+    async placeOrder(body) {
+      const cart = await agent.get(api('/cart'));
+      const expectedTotalMinor = Math.max(1, cart.body.data?.totalMinor ?? 1);
+      return agent
+        .post(api('/orders'))
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ expectedTotalMinor, ...body });
+    },
   };
 }
 

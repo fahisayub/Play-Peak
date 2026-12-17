@@ -35,18 +35,40 @@ const line = (over: Partial<CartLineData> = {}): CartLineData => ({
   priceMinor: 50000,
   priceSeenMinor: 50000,
   lineTotalMinor: 100000,
+  discountMinor: 0,
+  inDeal: false,
   stock: 9,
   hasSmallParts: false,
   problems: [],
   ...over,
 });
 
-const cartOf = (items: CartLineData[], canCheckout = true): CartData => ({
-  items,
-  totalMinor: items.reduce((sum, l) => sum + l.lineTotalMinor, 0),
-  currency: 'INR',
-  canCheckout,
-});
+const noDeal = {
+  id: 'bundle-board-games',
+  label: 'Bundle deal',
+  percentOff: 10,
+  eligibleUnits: 0,
+  minUnits: 2,
+  applied: false,
+  savedMinor: 0,
+};
+
+const cartOf = (items: CartLineData[], canCheckout = true): CartData => {
+  const subtotalMinor = items.reduce((sum, l) => sum + l.lineTotalMinor, 0);
+  const discountMinor = items.reduce((sum, l) => sum + l.discountMinor, 0);
+  const units = items.filter((l) => l.inDeal).reduce((sum, l) => sum + l.quantity, 0);
+  return {
+    items,
+    subtotalMinor,
+    discountMinor,
+    totalMinor: subtotalMinor - discountMinor,
+    deals: [
+      { ...noDeal, eligibleUnits: units, applied: discountMinor > 0, savedMinor: discountMinor },
+    ],
+    currency: 'INR',
+    canCheckout,
+  };
+};
 
 beforeEach(() => {
   for (const fn of [setCartQuantity, readCart, removeFromCart, clearCart, toast]) fn.mockReset();

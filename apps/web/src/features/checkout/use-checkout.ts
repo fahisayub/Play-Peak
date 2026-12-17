@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { announceCartChange } from '@/features/cart/cart-events';
+import type { CartData } from '@/features/cart/cart-types';
+import { track } from '@/lib/analytics/analytics-runtime';
 import { placeOrder } from './checkout-requests';
 import type { PaymentChoice } from './checkout-types';
 
@@ -25,13 +27,22 @@ export function useCheckout() {
   const [paying, setPaying] = useState(false);
   const [failure, setFailure] = useState<CheckoutFailure | null>(null);
 
-  async function pay(addressId: string, payment: PaymentChoice) {
+  /** `cart` is the cart as the shopper saw it: its total is sent so the shop can refuse if it has moved on. */
+  async function pay(addressId: string, payment: PaymentChoice, cart: CartData) {
     if (paying) return;
     setPaying(true);
     setFailure(null);
-    const result = await placeOrder({ addressId, idempotencyKey: key.current, payment });
+    const expectedTotalMinor = cart.totalMinor;
+    const result = await placeOrder({
+      addressId,
+      expectedTotalMinor,
+      idempotencyKey: key.current,
+      payment,
+    });
     if (result.ok) {
       announceCartChange();
+      if (cart.discountMinor > 0)
+        track({ name: 'deal_applied_at_checkout', deal: cart.deals[0]?.id ?? '' });
       const next =
         result.data.status === 'completed'
           ? `/checkout/confirmation/${result.data.order.id}`

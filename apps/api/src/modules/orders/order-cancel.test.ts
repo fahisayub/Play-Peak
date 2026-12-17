@@ -13,7 +13,7 @@ async function placed(slug: string, quantity = 2) {
   const game = await shop.product(slug);
   await buyer.put(`/cart/items/${game.id}`, { quantity });
   const addressId = (await buyer.post('/addresses', ADDRESS)).body.data.id;
-  const res = await buyer.post('/orders', {
+  const res = await buyer.placeOrder({
     addressId,
     idempotencyKey: randomUUID(),
     payment: { provider: 'fake' },

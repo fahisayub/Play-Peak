@@ -3,6 +3,8 @@ import type { PaymentChoice, PaymentStatusData, PlacedData } from './checkout-ty
 
 export interface PlaceOrderInput {
   addressId: string;
+  /** The total the shopper was shown. If the shop's total is different the order is refused (BUN-12). */
+  expectedTotalMinor: number;
   idempotencyKey: string;
   payment: PaymentChoice;
 }

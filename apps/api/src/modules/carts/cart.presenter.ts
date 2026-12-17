@@ -1,5 +1,6 @@
-import { DEFAULT_CURRENCY, type CartProblem } from '@playpeak/shared';
+import { DEFAULT_CURRENCY, type CartProblem, type DealStatus } from '@playpeak/shared';
 import type { ProductStockRecord } from '../products';
+import { priceCart } from './cart.pricing';
 import type { CartLineRecord } from './cart.repository';
 
 export interface CartLineView {
@@ -10,7 +11,12 @@ export interface CartLineView {
   quantity: number;
   priceMinor: number;
   priceSeenMinor: number;
+  /** Price times quantity, before any deal. */
   lineTotalMinor: number;
+  /** What the deal takes off this line. 0 when none. */
+  discountMinor: number;
+  /** Whether the line counts toward the bundle deal (the right category and can be bought). */
+  inDeal: boolean;
   stock: number;
   hasSmallParts: boolean;
   problems: CartProblem[];
@@ -18,12 +24,25 @@ export interface CartLineView {
 
 export interface CartView {
   items: CartLineView[];
+  /** What the lines that can be bought cost before any deal. */
+  subtotalMinor: number;
+  discountMinor: number;
+  /** What will be paid. */
   totalMinor: number;
+  deals: DealStatus[];
   currency: string;
   canCheckout: boolean;
 }
 
 export type ImageUrl = (key: string) => string;
+
+/** What turning cart lines into a view needs besides the lines. */
+export interface CartContext {
+  products: ReadonlyMap<string, ProductStockRecord>;
+  imageUrl: ImageUrl;
+  /** The category the deal applies to, if the shop has it. */
+  bundleCategoryId: string | null;
+}
 
 /** What is wrong with one line right now. Out of stock and archived are the same to the shopper: not available. */
 export function problemsFor(line: CartLineRecord, product: ProductStockRecord): CartProblem[] {
@@ -48,6 +67,8 @@ function toLine(
     priceMinor: product.priceMinor,
     priceSeenMinor: line.priceSeenMinor,
     lineTotalMinor: product.priceMinor * line.quantity,
+    discountMinor: 0,
+    inDeal: false,
     stock: product.stock,
     hasSmallParts: product.hasSmallParts,
     problems: problemsFor(line, product),
@@ -55,21 +76,33 @@ function toLine(
 }
 
 /** Lines that cannot be bought stay in the list but are not counted in the total (SCREENS.md, Cart). */
-export function toCartView(
-  lines: readonly CartLineRecord[],
-  products: ReadonlyMap<string, ProductStockRecord>,
-  imageUrl: ImageUrl,
-): CartView {
+export function toCartView(lines: readonly CartLineRecord[], context: CartContext): CartView {
+  const { products, imageUrl, bundleCategoryId } = context;
   const items = lines.flatMap((line) => {
     const product = products.get(line.productId);
     return product ? [toLine(line, product, imageUrl)] : [];
   });
-  const totalMinor = items
-    .filter((item) => !item.problems.includes('UNAVAILABLE'))
-    .reduce((sum, item) => sum + item.lineTotalMinor, 0);
+  const buyable = items.filter((item) => !item.problems.includes('UNAVAILABLE'));
+  const priced = priceCart(
+    buyable.flatMap((item) => {
+      const product = products.get(item.productId);
+      return product ? [{ product, quantity: item.quantity }] : [];
+    }),
+    bundleCategoryId,
+  );
   return {
-    items,
-    totalMinor,
+    items: items.map((item) => ({
+      ...item,
+      discountMinor: priced.lineDiscounts[item.productId] ?? 0,
+      inDeal:
+        bundleCategoryId !== null &&
+        products.get(item.productId)?.categoryId === bundleCategoryId &&
+        !item.problems.includes('UNAVAILABLE'),
+    })),
+    subtotalMinor: priced.subtotalMinor,
+    discountMinor: priced.discountMinor,
+    totalMinor: priced.totalMinor,
+    deals: [priced.deal],
     currency: DEFAULT_CURRENCY,
     canCheckout: items.length > 0 && items.every((item) => item.problems.length === 0),
   };

@@ -1,5 +1,7 @@
-import { ADDRESSES_PER_USER } from '@playpeak/shared';
+import { ADDRESSES_PER_USER, type LocateAddressBody, type LocatedAddress } from '@playpeak/shared';
+import type { Geocoder } from '../../platform/geocoding/geocoder.port';
 import { AppError } from '../../platform/http/app-error';
+import { locateAddress } from './address-location';
 import type { AddressFields, AddressRecord, AddressRepository } from './address.repository';
 
 export interface AddressService {
@@ -7,11 +9,16 @@ export interface AddressService {
   create(userId: string, fields: AddressFields): Promise<AddressRecord>;
   update(userId: string, id: string, fields: Partial<AddressFields>): Promise<AddressRecord>;
   remove(userId: string, id: string): Promise<void>;
+  /** City, state and PIN code for a device position. Nothing is saved. */
+  locate(point: LocateAddressBody): Promise<LocatedAddress>;
 }
 
 const notFound = () => new AppError('NOT_FOUND', "We couldn't find that address.");
 
-export function createAddressService(addresses: AddressRepository): AddressService {
+export function createAddressService(
+  addresses: AddressRepository,
+  geocoder: Geocoder,
+): AddressService {
   return {
     list: (userId) => addresses.list(userId),
 
@@ -34,5 +41,7 @@ export function createAddressService(addresses: AddressRepository): AddressServi
     async remove(userId, id) {
       if (!(await addresses.remove(userId, id))) throw notFound();
     },
+
+    locate: (point) => locateAddress(geocoder, point),
   };
 }

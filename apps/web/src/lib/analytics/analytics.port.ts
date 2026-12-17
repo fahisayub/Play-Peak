@@ -7,6 +7,9 @@ export type AnalyticsEvent =
   | { name: 'filter'; stage?: string; players?: string }
   | { name: 'product_view'; product: string }
   | { name: 'add_to_cart'; product: string; quantity: number }
+  | { name: 'deal_prompt_shown'; deal: string }
+  | { name: 'deal_suggestion_added'; product: string }
+  | { name: 'deal_applied_at_checkout'; deal: string }
   | { name: 'checkout_start' }
   | { name: 'order_placed' };
 

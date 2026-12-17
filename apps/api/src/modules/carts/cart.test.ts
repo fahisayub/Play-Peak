@@ -26,7 +26,10 @@ describe('cart', () => {
     const cart = await asha.get('/cart');
     expect(cart.body.data).toEqual({
       items: [],
+      subtotalMinor: 0,
+      discountMinor: 0,
       totalMinor: 0,
+      deals: [expect.objectContaining({ id: 'bundle-board-games', applied: false })],
       currency: 'INR',
       canCheckout: false,
     });
@@ -49,8 +52,10 @@ describe('cart', () => {
     });
     expect(Object.keys(line).sort()).toEqual(
       [
+        'discountMinor',
         'hasSmallParts',
         'imageUrl',
+        'inDeal',
         'lineTotalMinor',
         'name',
         'priceMinor',
@@ -62,7 +67,14 @@ describe('cart', () => {
         'stock',
       ].sort(),
     );
-    expect(res.body.data).toMatchObject({ totalMinor: jenga.priceMinor * 2, canCheckout: true });
+    // Two board games in the cart: the bundle deal takes 10% off (see bundle-deal.test.ts).
+    const full = jenga.priceMinor * 2;
+    expect(res.body.data).toMatchObject({
+      subtotalMinor: full,
+      discountMinor: full / 10,
+      totalMinor: full - full / 10,
+      canCheckout: true,
+    });
     expect((await asha.get('/cart/count')).body.data.count).toBe(2);
   });
 
@@ -138,7 +150,7 @@ describe('cart', () => {
     const counted = gone.items
       .filter((i: { problems: string[] }) => !i.problems.includes('UNAVAILABLE'))
       .reduce((sum: number, i: { lineTotalMinor: number }) => sum + i.lineTotalMinor, 0);
-    expect(gone.totalMinor).toBe(counted);
+    expect(gone.totalMinor).toBe(counted - gone.discountMinor);
     await shop.setStock(slug, 20);
   });
 

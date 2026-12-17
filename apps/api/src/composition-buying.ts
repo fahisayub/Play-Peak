@@ -11,6 +11,7 @@ import {
 import {
   cartRoutes,
   createCartController,
+  createBundleCategoryId,
   createCartService,
   createMongoCartRepository,
   type CartRepository,
@@ -26,10 +27,12 @@ import {
   paymentWebhookRoutes,
   type CheckoutService,
 } from './modules/orders';
+import type { CategoryRepository } from './modules/categories';
 import { createMongoPaymentRepository } from './modules/payments';
 import type { ProductRepository } from './modules/products';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import { nextOrderNumber, type MongoDatabase } from './platform/database';
+import { chooseGeocoder } from './platform/geocoding/geocoder.choice';
 import { createPaymentRegistry } from './platform/payments/payment.registry';
 import { createFakeProvider } from './platform/payments/providers/fake/fake.provider';
 
@@ -38,6 +41,7 @@ export interface BuyingDeps {
   database: MongoDatabase;
   identity: IdentityProvider;
   products: ProductRepository;
+  categories: Pick<CategoryRepository, 'findBySlug'>;
   imageUrl: (key: string) => string;
 }
 
@@ -71,6 +75,7 @@ export function composeBuying({
   database,
   identity,
   products,
+  categories,
   imageUrl,
 }: BuyingDeps): Buying {
   const { connection } = database;
@@ -81,6 +86,7 @@ export function composeBuying({
   const payments = createMongoPaymentRepository(connection);
   const registry = paymentRegistry(settings);
   const now = () => new Date();
+  const bundleCategoryId = createBundleCategoryId(categories);
   const orderService = createOrderService({ orders, products, database, now });
   const checkout = createCheckoutService({
     database,
@@ -90,13 +96,14 @@ export function composeBuying({
     addresses,
     products,
     registry,
+    bundleCategoryId,
     nextOrderNumber: () => nextOrderNumber(connection),
     now,
     presentOrder: (order) => orderService.present(order),
   });
   const controllers = {
-    cart: createCartController(createCartService({ carts, products, imageUrl })),
-    address: createAddressController(createAddressService(addresses)),
+    cart: createCartController(createCartService({ carts, products, imageUrl, bundleCategoryId })),
+    address: createAddressController(createAddressService(addresses, chooseGeocoder(settings))),
     checkout: createCheckoutController(checkout),
     order: createOrderController(orderService),
   };

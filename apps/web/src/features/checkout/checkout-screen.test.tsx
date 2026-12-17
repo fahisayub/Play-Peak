@@ -27,12 +27,17 @@ const cart: CartData = {
       priceMinor: 50000,
       priceSeenMinor: 50000,
       lineTotalMinor: 100000,
+      discountMinor: 0,
+      inDeal: false,
       stock: 9,
       hasSmallParts: false,
       problems: [],
     },
   ],
+  subtotalMinor: 100000,
+  discountMinor: 0,
   totalMinor: 100000,
+  deals: [],
   currency: 'INR',
   canCheckout: true,
 };
@@ -77,10 +82,51 @@ describe('checkout screen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Pay ₹1,000' }));
     expect(placeOrder).toHaveBeenCalledWith({
       addressId: 'a1',
+      expectedTotalMinor: 100000,
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
       payment: { provider: 'fake' },
     });
     await waitFor(() => expect(push).toHaveBeenCalledWith('/checkout/confirmation/o1'));
+  });
+
+  it('shows the bundle deal rows and asks to pay the discounted total, sending that total', async () => {
+    const deal = {
+      id: 'bundle-board-games',
+      label: 'Bundle deal',
+      percentOff: 10,
+      eligibleUnits: 2,
+      minUnits: 2,
+      applied: true,
+      savedMinor: 10000,
+    };
+    const discounted: CartData = {
+      ...cart,
+      items: [{ ...cart.items[0]!, inDeal: true, discountMinor: 10000 }],
+      subtotalMinor: 100000,
+      discountMinor: 10000,
+      totalMinor: 90000,
+      deals: [deal],
+    };
+    placeOrder.mockResolvedValue({ ok: true, data: { status: 'completed', order: { id: 'o1' } } });
+    render(<CheckoutScreen cart={discounted} addresses={[address]} providers={providers} />);
+    expect(screen.getByText('Subtotal')).toBeTruthy();
+    expect(screen.getByText('Bundle deal (10% off board games)')).toBeTruthy();
+    expect(document.body.textContent).toContain('₹100');
+    await userEvent.click(screen.getByRole('button', { name: 'Pay ₹900' }));
+    expect(placeOrder.mock.calls[0]![0].expectedTotalMinor).toBe(90000);
+  });
+
+  it('sends the shopper back to the cart when the total moved on', async () => {
+    placeOrder.mockResolvedValue({
+      ok: false,
+      status: 409,
+      code: 'CART_CHANGED',
+      message: 'Your total changed. Please review your cart.',
+    });
+    render(<CheckoutScreen cart={cart} addresses={[address]} providers={providers} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Pay ₹1,000' }));
+    expect(await screen.findByText('Your total changed. Please review your cart.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Back to cart' }).getAttribute('href')).toBe('/cart');
   });
 
   it('goes to the processing page when the payment is still being confirmed', async () => {

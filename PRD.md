@@ -46,6 +46,8 @@ Every requirement is needed for version 1. All changes are saved in the database
 | CAT-4 | Product page | Shows image, price, stage and age, players, play time, stock and warning |
 | CART-1 | Add, view, change, remove, clear | Cart persists across devices; quantity cannot exceed stock |
 | ADDR-1 | Add, list, edit, delete addresses | Only the owner can see or change them |
+| ADDR-2 | "Use my location" fills city, state and PIN code in the address form | After the person agrees in the browser, the three fields are filled from where the device is, in India only; they stay editable; the location is never saved or logged (`specs/002-use-my-location.md`) |
+| DEAL-1 | Bundle deal: any 2 board games in the cart get 10% off, applied automatically and shown in the cart | The server prices it; the cart, checkout and every order show Subtotal, Bundle deal and Total; the total charged equals the total shown, or the payment is refused and the shopper reviews the cart; unit prices are never struck through; no timers, scarcity or pre-added items (`specs/003-bundle-deal.md`) |
 | CHK-1 | Fake checkout with success or failure | Failure creates no order and keeps the cart |
 | CHK-2 | Place order | Stock drops, cart empties, one order even on a repeated click or repeated payment confirmation; if stock ran out while paying, the payment is refunded and no order is made |
 | ORD-1 | Order history and detail | Shows own orders only, with prices paid |
@@ -157,6 +159,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Admin | `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` | Manage orders |
 | Admin | `GET /admin/customers`, `PATCH /admin/customers/:id` | List, disable, enable |
 | Admin | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Publish or reject reviews |
+| Shopper | `POST /addresses/locate` | City, state and PIN code for a device position; saves nothing |
 | Admin | `GET`, `POST /admin/team`; `PATCH`, `DELETE /admin/team/:id`; `GET /admin/team/changes` | Manage the team (admin only) |
 | Admin | `POST /admin/uploads` | Short-lived image upload URL |
 

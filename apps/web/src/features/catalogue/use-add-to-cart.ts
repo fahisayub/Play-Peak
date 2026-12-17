@@ -7,6 +7,8 @@ import { track } from '@/lib/analytics/analytics-runtime';
 import { logInAddress } from '@/features/auth/safe-next';
 import { useSession } from '@/features/auth/use-session';
 import { setCartQuantity } from '@/features/cart/cart-requests';
+import { dealOf } from '@/features/cart/use-cart-actions';
+import { addedMessage } from '@/features/deal/deal-copy';
 
 /**
  * "Add to cart" for one game. A visitor is sent to log in and comes back to the product page (CAT-4);
@@ -25,7 +27,7 @@ export function useAddToCart(productId: string, slug: string) {
     setAdding(true);
     const result = await setCartQuantity(productId, inCart + chosen);
     setAdding(false);
-    toast(result.ok ? 'Added to your cart.' : result.message);
+    toast(result.ok ? addedMessage(dealOf(result.data), result.data.currency) : result.message);
     if (result.ok) track({ name: 'add_to_cart', product: slug, quantity: chosen });
     return result.ok;
   }

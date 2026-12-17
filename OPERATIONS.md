@@ -27,6 +27,7 @@ There is no staging server in version 1.
 | `INTERNAL_API_KEY` | Both, server only | Yes |
 | `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE` | Web | No |
 | `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE` | API (`TIME_ZONE` both) | No |
+| `GEOCODING_PROVIDER` | API | No |
 | `SENTRY_DSN` | API | No |
 | `NEXT_PUBLIC_SENTRY_DSN` (needed at build) | Web | No |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDERS`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` (needed at build) | Web | No |
@@ -78,7 +79,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 
 **Tools:** Google Analytics for visits and the shopping funnel, Microsoft Clarity for recordings and heatmaps. Both are free. Nothing is stored in our database.
 
-**Events:** `search`, `filter`, `product_view`, `add_to_cart`, `checkout_start`, `order_placed`. Feature code calls `track(event, details)` in our own `Analytics` port; each adapter translates to its tool's names.
+**Events:** `search`, `filter`, `product_view`, `add_to_cart`, `deal_prompt_shown`, `deal_suggestion_added` and `deal_applied_at_checkout` (each carries only the deal's id or a product's address name, spec 003), `checkout_start`, `order_placed`. Feature code calls `track(event, details)` in our own `Analytics` port; each adapter translates to its tool's names.
 
 **Plug and play:** `NEXT_PUBLIC_ANALYTICS_PROVIDERS` lists what is on, for example `ga4,clarity`. To add a tool, write one adapter and register it. To remove one, delete its folder, its registry line and its settings.
 
@@ -98,6 +99,14 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - **More team members:** an admin opens Admin, Team, types the email of an account the person made themselves, and picks Manager or Admin. A manager runs the shop but cannot disable customers or manage the team. Each change is recorded under "Recent changes".
 - **Recover access** (for example the only admin lost their login, or you need to make yourself admin): from the project folder run `bun run role:set -- <email> admin`. The person must already have an account. The command follows the same rules as the screen (a role is never taken from the last admin) and records the change.
 - A role change applies on the person's next request. A demoted manager is refused at once, and the Admin link disappears after a refresh.
+
+## 7b. The location lookup ("Use my location")
+
+- It asks OpenStreetMap's public Nominatim server through the `Geocoder` port. The server is free and needs no account, but its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one call a second for the whole shop, requires a User-Agent that names the app (ours is `PlayPeak/1.0 (+<site address>)`), asks for caching and credit, and may block heavy use. Our adapter keeps to that, and answers are remembered for a day per spot.
+- A busy moment shows shoppers "Location lookup isn't available right now" and they type their city and PIN code. Nothing else is affected. If the 503 rate climbs, check the Sentry reports (they carry no position) and the Nominatim status.
+- **Before real sales** switch to a keyed service (for example LocationIQ, whose answers are close to Nominatim's) or a Nominatim you host: add `providers/<name>/` that passes `geocoder.contract.ts`, add its name to `GEOCODING_PROVIDER` and `geocoder.choice.ts`, and set its key as a host secret.
+- `GEOCODING_PROVIDER=fake` invents addresses for development and tests. The API refuses to start with it in production.
+- A person's position is never stored or logged. Do not add it to a log line while debugging.
 
 ## 8. When something breaks
 

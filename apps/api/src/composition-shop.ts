@@ -43,7 +43,7 @@ export function composeShop({ settings, database, identity, storage }: ShopDeps)
   const products = createMongoProductRepository(database.connection);
   const imageUrl = (key: string) => storage.publicUrl(key);
   const catalogue = createProductService({ products, categories, imageUrl });
-  const buying = composeBuying({ settings, database, identity, products, imageUrl });
+  const buying = composeBuying({ settings, database, identity, products, categories, imageUrl });
   const reviews = composeReviews({
     settings,
     database,

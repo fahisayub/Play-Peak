@@ -7,6 +7,7 @@ export type {
   ProductImageInput,
   ProductRepository,
   ProductStockRecord,
+  ProductSummaryRecord,
 } from './product.repository';
 export { createMongoProductRepository } from './product.repository.mongo';
 export { productRoutes } from './product.routes';

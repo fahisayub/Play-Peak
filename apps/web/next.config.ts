@@ -26,6 +26,8 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          // Only our own pages may ask for the device location (spec 002); a page we embed or are embedded in may not.
+          { key: 'Permissions-Policy', value: 'geolocation=(self)' },
         ],
       },
     ];

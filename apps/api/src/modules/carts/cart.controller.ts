@@ -8,6 +8,7 @@ export interface CartController {
   setItem: RequestHandler;
   removeItem: RequestHandler;
   clear: RequestHandler;
+  suggestions: RequestHandler;
 }
 
 /** The signed-in person's id comes from the session that `requireSession` attached, never from the request. */
@@ -46,6 +47,13 @@ export function createCartController(service: CartService): CartController {
     async clear(req, res, next) {
       try {
         sendData(res, await service.clear(user(req)));
+      } catch (error) {
+        next(error);
+      }
+    },
+    async suggestions(req, res, next) {
+      try {
+        sendData(res, await service.suggestions(user(req)));
       } catch (error) {
         next(error);
       }

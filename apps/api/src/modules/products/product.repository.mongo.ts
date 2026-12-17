@@ -80,7 +80,8 @@ function toDocument(input: ProductInput) {
   };
 }
 
-const STOCK_FIELDS = 'slug name sku priceMinor currency images hasSmallParts stock archived';
+const STOCK_FIELDS =
+  'slug name sku priceMinor currency images hasSmallParts stock archived categoryId minAge minPlayers maxPlayers';
 
 function toStockRecord(doc: Row): ProductStockRecord {
   return {
@@ -94,6 +95,10 @@ function toStockRecord(doc: Row): ProductStockRecord {
     hasSmallParts: doc.hasSmallParts,
     stock: doc.stock,
     archived: doc.archived,
+    categoryId: String(doc.categoryId),
+    minAge: doc.minAge,
+    minPlayers: doc.minPlayers,
+    maxPlayers: doc.maxPlayers,
   };
 }
 

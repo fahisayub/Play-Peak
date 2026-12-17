@@ -27,6 +27,7 @@
 | 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
+| 503 | `LOOKUP_UNAVAILABLE` | The map service behind "Use my location" cannot answer |
 
 ### Rate limits
 
@@ -36,6 +37,7 @@
 | `POST /orders` | 10 a minute per user |
 | Save or delete a review | 5 a minute per user |
 | Upload URL | 30 a minute per admin |
+| `POST /addresses/locate` | 10 a minute per user (it asks an outside service) |
 | Public reads | 120 a minute per visitor |
 | Everything else signed in | 120 a minute per user |
 
@@ -98,6 +100,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | --- | --- | --- | --- |
 | `GET /cart` | | Cart | |
 | `GET /cart/count` | | `{ count }` for the header | |
+| `GET /cart/suggestions` | | `{ forName, items }`: up to 3 board games that share the age group or player count of the one board game in the cart, each with `savingMinor` and `match` (`age_and_players`, `age` or `players`). Empty unless the cart holds exactly one board game that counts toward the deal | |
 | `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
 | `DELETE /cart/items/:productId` | | Cart | |
 | `DELETE /cart` | | Empty cart | |
@@ -107,12 +110,17 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 ```json
 { "data": { "items": [ { "productId": "…", "name": "River Race", "slug": "river-race",
       "imageUrl": "…", "quantity": 2, "priceMinor": 69900, "priceSeenMinor": 64900,
-      "lineTotalMinor": 139800, "stock": 6, "hasSmallParts": true,
-      "problems": ["PRICE_CHANGED"] } ],
-    "totalMinor": 139800, "currency": "INR", "canCheckout": false } }
+      "lineTotalMinor": 139800, "discountMinor": 0, "inDeal": false, "stock": 6,
+      "hasSmallParts": true, "problems": ["PRICE_CHANGED"] } ],
+    "subtotalMinor": 139800, "discountMinor": 0, "totalMinor": 139800,
+    "deals": [ { "id": "bundle-board-games", "label": "Bundle deal", "percentOff": 10,
+      "eligibleUnits": 0, "minUnits": 2, "applied": false, "savedMinor": 0 } ],
+    "currency": "INR", "canCheckout": false } }
 ```
 
 `problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`.
+
+**Bundle deal (spec 003).** `lineTotalMinor` is price times quantity before any deal; `discountMinor` on a line is its share of the deal; `inDeal` says the line counts toward it (a board game that can be bought). `subtotalMinor` is what the buyable lines cost, `discountMinor` what the deal takes off and `totalMinor` what will be paid. Any 2 board games (units, so two copies count) get 10% off every board game unit, worked out once in whole paise on the server (round half up) and shared back to the lines so they add up exactly. Unit prices never change. `deals` is a list so a second deal can be added later.
 
 ## 5. Addresses (S)
 
@@ -120,6 +128,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | --- | --- | --- |
 | `GET /addresses` | | |
 | `POST /addresses` | name, phone, line, city, state, pin, country | `LIMIT_REACHED` |
+| `POST /addresses/locate` | `{ lat, lng }` numbers (rounded to 4 decimals) | `{ city, state, pin }`, each text or `null`, at least one text; saves nothing. `VALIDATION_ERROR` (not numbers, outside India, or the map puts it in another country), `NOT_FOUND` (no address there), `LOOKUP_UNAVAILABLE` (503, map service cannot answer). A POST so the position never sits in a web address |
 | `PATCH /addresses/:id` | any of the above | `NOT_FOUND` |
 | `DELETE /addresses/:id` | | `NOT_FOUND`; answers `{ "outcome": "deleted" }` |
 
@@ -131,11 +140,11 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 ### `POST /orders` (S)
 
 ```json
-{ "addressId": "…", "idempotencyKey": "uuid",
+{ "addressId": "…", "expectedTotalMinor": 161820, "idempotencyKey": "uuid",
   "payment": { "provider": "fake", "simulate": "success" } }
 ```
 
-`simulate` is `success` or `failure`; `delayed` is accepted outside production for tests. Prices are never read from the request.
+`simulate` is `success` or `failure`; `delayed` is accepted outside production for tests. Prices are never read from the request. `expectedTotalMinor` is the total the shopper was shown; if the server's total is different the order is refused with `CART_CHANGED` and "Your total changed. Please review your cart.", and nothing is charged (spec 003, BUN-12).
 
 | Result | Status | Body |
 | --- | --- | --- |
@@ -159,7 +168,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | Endpoint | Returns | Errors |
 | --- | --- | --- |
 | `GET /orders?page&pageSize` (12, max 50) | id, orderNumber, createdAt, totalMinor, currency, status | |
-| `GET /orders/:id` | items, address, total, status, statusHistory `{ status, at }` | `NOT_FOUND` |
+| `GET /orders/:id` | items (each with `lineTotalMinor` before any deal and `discountMinor`), `subtotalMinor`, `discountMinor`, `deals` `{ id, label, percentOff, amountMinor }` (a copy, so later changes to the deal never alter it), `totalMinor` (what was paid), address, status, statusHistory `{ status, at }`. Orders made before the bundle deal read as no discount | `NOT_FOUND` |
 | `POST /orders/:id/cancel` | Order | `INVALID_STATE` unless Placed |
 
 ## 7. Reviews (S, own)

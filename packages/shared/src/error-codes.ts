@@ -17,6 +17,7 @@ export const ERROR_CODES = {
   REVIEW_NOT_ALLOWED: 409,
   RATE_LIMITED: 429,
   INTERNAL: 500,
+  LOOKUP_UNAVAILABLE: 503,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

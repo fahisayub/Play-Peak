@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@playpeak/shared';
+import type { DealCopy, OrderStatus } from '@playpeak/shared';
 import type { OrderRecord, OrderSummaryRecord } from './order.repository';
 
 export interface OrderSummaryView {
@@ -15,13 +15,20 @@ export interface OrderLineView {
   name: string;
   priceMinor: number;
   quantity: number;
+  /** Price times quantity, before any deal. */
   lineTotalMinor: number;
+  /** What the deal took off this line. 0 when none. */
+  discountMinor: number;
   /** Set only while the game is still in the shop, so the order page can link to it. */
   slug: string | null;
 }
 
 export interface OrderView extends OrderSummaryView {
   items: OrderLineView[];
+  /** The lines' total before any deal; `totalMinor` is what was paid. */
+  subtotalMinor: number;
+  discountMinor: number;
+  deals: DealCopy[];
   address: OrderRecord['address'];
   statusHistory: { status: OrderStatus; at: string }[];
 }
@@ -45,8 +52,12 @@ export function toOrderView(order: OrderRecord, slugs: ReadonlyMap<string, strin
       priceMinor: line.priceMinor,
       quantity: line.quantity,
       lineTotalMinor: line.priceMinor * line.quantity,
+      discountMinor: line.discountMinor,
       slug: slugs.get(line.productId) ?? null,
     })),
+    subtotalMinor: order.subtotalMinor,
+    discountMinor: order.discountMinor,
+    deals: order.deals,
     address: order.address,
     statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at: at.toISOString() })),
   };

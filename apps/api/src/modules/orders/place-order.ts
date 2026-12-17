@@ -1,7 +1,7 @@
-import type { CreateOrderBody } from '@playpeak/shared';
+import type { CreateOrderBody, DealCopy, DealPrice } from '@playpeak/shared';
 import { DEFAULT_COUNTRY, DEFAULT_CURRENCY } from '@playpeak/shared';
 import { AppError } from '../../platform/http/app-error';
-import { problemsFor, loadCart } from '../carts';
+import { loadCart, priceCart, problemsFor } from '../carts';
 import type { PaymentRecord } from '../payments';
 import type { ProductStockRecord } from '../products';
 import type { CheckoutDeps } from './checkout.deps';
@@ -59,6 +59,21 @@ async function pricedLines(deps: CheckoutDeps, userId: string) {
   if (blocks.PRICE_CHANGED)
     throw new AppError('CART_CHANGED', 'A price changed. Please review your cart.');
   return priced;
+}
+
+/** The deal as the order will keep it: a copy, so later changes to the deal never alter it. */
+function dealCopies(price: DealPrice): DealCopy[] {
+  const { deal, discountMinor } = price;
+  if (!deal.applied) return [];
+  return [
+    { id: deal.id, label: deal.label, percentOff: deal.percentOff, amountMinor: discountMinor },
+  ];
+}
+
+/** What the shopper was shown must be what is charged. If the cart moved on, they review it first (BUN-12). */
+function checkedTotal(price: DealPrice, expectedTotalMinor: number): void {
+  if (price.totalMinor !== expectedTotalMinor)
+    throw new AppError('CART_CHANGED', 'Your total changed. Please review your cart.');
 }
 
 async function checkedAddress(deps: CheckoutDeps, userId: string, addressId: string) {
@@ -120,15 +135,17 @@ export async function placeOrder(
   if (seen) return answerFor(deps, seen);
 
   const priced = await pricedLines(deps, userId);
+  const price = priceCart(priced, await deps.bundleCategoryId());
+  checkedTotal(price, body.expectedTotalMinor);
   const address = await checkedAddress(deps, userId, body.addressId);
   const provider = checkedProvider(deps, body.payment.provider);
   const { payment, created } = await deps.payments.createOrFind({
     userId,
     provider: provider.id,
-    amountMinor: priced.reduce(
-      (sum, { product, quantity }) => sum + product.priceMinor * quantity,
-      0,
-    ),
+    amountMinor: price.totalMinor,
+    subtotalMinor: price.subtotalMinor,
+    discountMinor: price.discountMinor,
+    deals: dealCopies(price),
     currency: DEFAULT_CURRENCY,
     items: priced.map(({ product, quantity }) => ({
       productId: product.id,
@@ -136,6 +153,7 @@ export async function placeOrder(
       name: product.name,
       priceMinor: product.priceMinor,
       quantity,
+      discountMinor: price.lineDiscounts[product.id] ?? 0,
     })),
     address,
     idempotencyKey: body.idempotencyKey,

@@ -1,4 +1,4 @@
-import type { CreateAddressBody } from '@playpeak/shared';
+import type { CreateAddressBody, LocateAddressBody } from '@playpeak/shared';
 import type { RequestHandler } from 'express';
 import { sendData } from '../../platform/http/responses';
 import type { AddressService } from './address.service';
@@ -8,6 +8,7 @@ export interface AddressController {
   create: RequestHandler;
   update: RequestHandler;
   remove: RequestHandler;
+  locate: RequestHandler;
 }
 
 export function createAddressController(service: AddressService): AddressController {
@@ -32,6 +33,13 @@ export function createAddressController(service: AddressService): AddressControl
     async update(req, res, next) {
       try {
         sendData(res, await service.update(user(req), String(req.params.id), req.body));
+      } catch (error) {
+        next(error);
+      }
+    },
+    async locate(req, res, next) {
+      try {
+        sendData(res, await service.locate(req.body as LocateAddressBody));
       } catch (error) {
         next(error);
       }

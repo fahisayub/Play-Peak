@@ -155,13 +155,16 @@ Up to 10 per user (Q25).
 | pin | string | 6 digits, stored as text |
 | country | string | `IN` |
 
+"Use my location" (spec 002) stores nothing: it only fills the form, and the person saves as usual. No coordinates are kept on an address.
+
 ### orders
 | Field | Type | Rules |
 | --- | --- | --- |
 | orderNumber | string | Unique |
 | userId | ObjectId | |
-| items | array | productId, sku, name, priceMinor, quantity |
-| totalMinor, currency | | Computed on the server |
+| items | array | productId, sku, name, priceMinor, quantity, discountMinor (what the bundle deal took off the line; missing on old orders, read as 0) |
+| subtotalMinor, discountMinor, deals | | The lines before the deal, what the deal took off, and a copy of each deal used (id, label, percentOff, amountMinor). Missing on orders made before the bundle deal: read as subtotal = total, discount 0, no deals |
+| totalMinor, currency | | What was paid; computed on the server |
 | address | object | Copy |
 | status | `placed`, `packed`, `shipped`, `delivered`, `cancelled` | |
 | statusHistory | array | status, at, by |
@@ -176,7 +179,8 @@ Orders are never deleted.
 | --- | --- | --- |
 | userId | ObjectId | |
 | provider, providerRef | string | Unique together once a reference exists |
-| amountMinor, currency | | |
+| amountMinor, currency | | `amountMinor` is what is charged: the subtotal less the discount |
+| subtotalMinor, discountMinor, deals | | The priced cart as the order will keep it; items carry `discountMinor` too |
 | status | `pending`, `completed`, `failed`, `refund_pending`, `refunded` | |
 | items, address | | Copies used to create the order |
 | idempotencyKey | string | Unique with userId |

@@ -8,6 +8,7 @@ import type {
   OrderSummaryRecord,
 } from './order.repository';
 import type { TransactionHandle } from '../../platform/database/database.port';
+import { toLineRecords, toPricingRecord } from './order.mapping';
 
 type Row = OrderDoc & { _id: Types.ObjectId; createdAt: Date };
 
@@ -33,13 +34,8 @@ function toRecord(doc: Row): OrderRecord {
     id: String(doc._id),
     orderNumber: doc.orderNumber,
     userId: String(doc.userId),
-    items: doc.items.map((line) => ({
-      productId: String(line.productId),
-      sku: line.sku,
-      name: line.name,
-      priceMinor: line.priceMinor,
-      quantity: line.quantity,
-    })),
+    items: toLineRecords(doc.items),
+    ...toPricingRecord(doc),
     totalMinor: doc.totalMinor,
     currency: doc.currency,
     address: { ...doc.address },

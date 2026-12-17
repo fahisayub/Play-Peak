@@ -32,7 +32,7 @@ const box = (stock: number, inStock = true) => (
 beforeEach(() => {
   push.mockReset();
   toast.mockReset();
-  setCartQuantity.mockReset().mockResolvedValue({ ok: true, data: {} });
+  setCartQuantity.mockReset().mockResolvedValue({ ok: true, data: { currency: 'INR', deals: [] } });
   session = { status: 'signed-out' };
   inCart = null;
 });

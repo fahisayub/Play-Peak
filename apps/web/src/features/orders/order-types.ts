@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@playpeak/shared';
+import type { DealCopy, OrderStatus } from '@playpeak/shared';
 
 export interface OrderSummaryData {
   id: string;
@@ -14,13 +14,20 @@ export interface OrderLineData {
   name: string;
   priceMinor: number;
   quantity: number;
+  /** Price times quantity, before any deal. */
   lineTotalMinor: number;
+  /** What the bundle deal took off this line. */
+  discountMinor: number;
   /** Set only while the game is still in the shop. */
   slug: string | null;
 }
 
 export interface OrderData extends OrderSummaryData {
   items: OrderLineData[];
+  /** The lines' total before any deal; `totalMinor` is what was paid. */
+  subtotalMinor: number;
+  discountMinor: number;
+  deals: DealCopy[];
   address: {
     name: string;
     phone: string;

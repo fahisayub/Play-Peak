@@ -58,6 +58,15 @@ export default function PrivacyPage() {
         </table>
       </div>
       <p>We never ask for your child&apos;s name or birthday, and we never receive card details.</p>
+      <h2>Use my location</h2>
+      <p>
+        On the address form, &ldquo;Use my location&rdquo; fills in your city, state and PIN code.
+        Your browser asks you first, and nothing is read until you press the button. If you agree,
+        your position, rounded to about 11 metres, goes to our server, which asks
+        OpenStreetMap&rsquo;s Nominatim service which city, state and PIN code it is in.
+        OpenStreetMap sees the rounded position from our server, not your name or account. We do not
+        save your position or write it in our logs. You can always type the address instead.
+      </p>
       <h2>Analytics, only if you accept</h2>
       <p>
         Google Analytics counts visits and shopping steps. Microsoft Clarity records clicks and

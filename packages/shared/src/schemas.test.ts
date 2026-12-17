@@ -183,11 +183,19 @@ describe('cart, orders and reviews', () => {
   it('never reads a price from an order request', () => {
     const body = {
       addressId: 'b'.repeat(24),
+      expectedTotalMinor: 161_820,
       idempotencyKey: randomUUID(),
       payment: { provider: 'fake' },
       totalMinor: 1,
     };
-    expect('totalMinor' in createOrderBody.parse(body)).toBe(false);
+    // Only the total the shopper saw is read, to be checked; a price field is dropped.
+    const parsed = createOrderBody.parse(body);
+    expect('totalMinor' in parsed).toBe(false);
+    expect(parsed.expectedTotalMinor).toBe(161_820);
+    const { expectedTotalMinor: _seen, ...noTotal } = body;
+    expect(createOrderBody.safeParse(noTotal).success).toBe(false);
+    expect(createOrderBody.safeParse({ ...body, expectedTotalMinor: 0 }).success).toBe(false);
+    expect(createOrderBody.safeParse({ ...body, expectedTotalMinor: 10.5 }).success).toBe(false);
     expect(createOrderBody.safeParse({ ...body, idempotencyKey: 'not-a-uuid' }).success).toBe(
       false,
     );

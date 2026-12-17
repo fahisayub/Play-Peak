@@ -95,6 +95,12 @@ export interface ProductStockRecord {
   hasSmallParts: boolean;
   stock: number;
   archived: boolean;
+  /** Which category it is in, for deals that apply to one category. */
+  categoryId: string;
+  /** What the cart needs to suggest a second game that suits the same children (spec 003). */
+  minAge: number;
+  minPlayers: number;
+  maxPlayers: number;
 }
 
 export interface StockLine {

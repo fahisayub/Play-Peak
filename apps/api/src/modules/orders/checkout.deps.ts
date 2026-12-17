@@ -1,7 +1,7 @@
 import type { Database } from '../../platform/database';
 import type { PaymentRegistry } from '../../platform/payments/payment.registry';
 import type { AddressRepository } from '../addresses';
-import type { CartRepository } from '../carts';
+import type { BundleCategoryId, CartRepository } from '../carts';
 import type { PaymentRepository } from '../payments';
 import type { ProductRepository } from '../products';
 import type { OrderView } from './order.presenter';
@@ -16,6 +16,8 @@ export interface CheckoutDeps {
   addresses: AddressRepository;
   products: Pick<ProductRepository, 'findStockByIds' | 'takeStock'>;
   registry: PaymentRegistry;
+  /** The category the bundle deal applies to, so checkout prices the cart exactly as the cart screen does. */
+  bundleCategoryId: BundleCategoryId;
   /** Taken before the checkout transaction, never inside it (DATA-MODEL.md §1). */
   nextOrderNumber: () => Promise<string>;
   now: () => Date;

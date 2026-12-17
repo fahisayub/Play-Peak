@@ -6,6 +6,7 @@ import type {
   AdminOrderRepository,
   AdminOrderRow,
 } from './order.admin.repository';
+import { toLineRecords, toPricingRecord } from './order.mapping';
 
 type Row = OrderDoc & { _id: Types.ObjectId; createdAt: Date };
 const asRow = (doc: unknown): Row => doc as Row;
@@ -25,13 +26,8 @@ const toRow = (row: Row): AdminOrderRow => ({
 function toRecord(doc: Row): AdminOrderRecord {
   return {
     ...toRow(doc),
-    items: doc.items.map((line) => ({
-      productId: String(line.productId),
-      sku: line.sku,
-      name: line.name,
-      priceMinor: line.priceMinor,
-      quantity: line.quantity,
-    })),
+    items: toLineRecords(doc.items),
+    ...toPricingRecord(doc),
     address: { ...doc.address },
     statusHistory: doc.statusHistory.map(({ status, at }) => ({ status, at })),
     paymentId: String(doc.paymentId),

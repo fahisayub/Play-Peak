@@ -1,5 +1,7 @@
 import { Suspense } from 'react';
+import { BUNDLE_DEAL } from '@playpeak/shared';
 import { Container } from '@/components/container';
+import { CategoryOffer } from '@/features/deal/category-offer';
 import { JsonLd } from '@/components/json-ld';
 import { breadcrumbJsonLd } from '@/lib/seo/structured-data';
 import { fetchCategories } from './catalogue-api';
@@ -54,6 +56,7 @@ export async function ProductListPage({
       ) : null}
       <h1>{title}</h1>
       <p className="mt-2 max-w-[60ch] text-ink-soft">{description}</p>
+      {category?.slug === BUNDLE_DEAL.categorySlug ? <CategoryOffer /> : null}
       <div className="mt-4 lg:hidden">
         <FilterSheet activeCount={chips.length}>{panel('sheet')}</FilterSheet>
       </div>

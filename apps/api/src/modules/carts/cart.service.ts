@@ -1,12 +1,15 @@
 import { AppError } from '../../platform/http/app-error';
 import type { ProductRepository, ProductStockRecord } from '../products';
+import type { BundleCategoryId } from './cart.pricing';
 import { toCartView, type CartView, type ImageUrl } from './cart.presenter';
+import { suggestSecondGame, type SuggestionsView } from './cart.suggestions';
 import type { CartLineRecord, CartRepository } from './cart.repository';
 
 export interface CartServiceDeps {
   carts: CartRepository;
-  products: Pick<ProductRepository, 'findStockByIds'>;
+  products: Pick<ProductRepository, 'findStockByIds' | 'search'>;
   imageUrl: ImageUrl;
+  bundleCategoryId: BundleCategoryId;
 }
 
 export interface CartService {
@@ -16,11 +19,16 @@ export interface CartService {
   setItem(userId: string, productId: string, quantity: number): Promise<CartView>;
   removeItem(userId: string, productId: string): Promise<CartView>;
   clear(userId: string): Promise<CartView>;
+  /** Board games that suit the same children as the one game in the cart, for the bundle deal (spec 003). */
+  suggestions(userId: string): Promise<SuggestionsView>;
 }
 
 /** The lines and what is known about their products, read together so a cart never costs a query per line. */
 export async function loadCart(
-  { carts, products }: Pick<CartServiceDeps, 'carts' | 'products'>,
+  {
+    carts,
+    products,
+  }: { carts: CartRepository; products: Pick<ProductRepository, 'findStockByIds'> },
   userId: string,
 ): Promise<{ lines: CartLineRecord[]; byId: Map<string, ProductStockRecord> }> {
   const lines = await carts.lines(userId);
@@ -29,14 +37,18 @@ export async function loadCart(
 }
 
 export function createCartService(deps: CartServiceDeps): CartService {
-  const { carts, products, imageUrl } = deps;
+  const { carts, products, imageUrl, bundleCategoryId } = deps;
 
   async function view(userId: string): Promise<CartView> {
     const { lines, byId } = await loadCart(deps, userId);
     const gone = lines.filter((line) => !byId.has(line.productId)).map((line) => line.productId);
     // A product an admin deleted cannot be shown or removed from the screen, so it is dropped here.
     if (gone.length) await carts.removeLines(userId, gone);
-    return toCartView(lines, byId, imageUrl);
+    return toCartView(lines, {
+      products: byId,
+      imageUrl,
+      bundleCategoryId: await bundleCategoryId(),
+    });
   }
 
   return {
@@ -72,6 +84,10 @@ export function createCartService(deps: CartServiceDeps): CartService {
     async clear(userId) {
       await carts.clear(userId);
       return view(userId);
+    },
+
+    async suggestions(userId) {
+      return suggestSecondGame(deps, await loadCart(deps, userId));
     },
   };
 }

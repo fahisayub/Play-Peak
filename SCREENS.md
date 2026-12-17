@@ -122,7 +122,7 @@ Unless a screen says otherwise:
 - **Empty:** "We don't have a game for exactly this yet." and "Clear filters", then up to three games under each heading that applies: "For this age, with fewer players" (the chosen age or younger, most players first) and "For this many players, made for older children" (older stage, youngest first; each card still shows its stage and warning). Other filters stay applied. A shopper is never left with a blank page after choosing an age and players (Q43).
 
 ### Product page `/products/[slug]`
-- **Content, in order:** breadcrumbs; main image with thumbnails; name; price; stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link; reviews.
+- **Content, in order:** breadcrumbs; main image with thumbnails; name; price; for board games one line under the price: "Bundle deal: any 2 board games, 10% off. Applied automatically in your cart.", which for a signed-in shopper with one other board game in the cart becomes "…buy this with *game* and save ₹… on both." and "applied in your cart." once it applies (spec 003); stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link; reviews.
 - **Actions:** add to cart. A visitor is sent to log in and returns here.
 - **States:** out of stock disables the button; "Only N left" when 5 or fewer (A14); already in cart shows the quantity and a link to the cart.
 - **Reviews:** average rating and count, then published reviews (stars, first name, date, title, text), newest first, 10 at a time with "Show more". None: "No reviews yet." If they fail to load, the rest of the page still works.
@@ -143,13 +143,14 @@ Plain message, search box and a link home. The error page offers "Try again".
 ## 6. Shopper screens
 
 ### Cart `/cart`
-- **Content:** review banner if anything changed; lines (image, name, unit price, quantity stepper, line total, warning, remove); total; "No shipping charge"; "Check out"; "Clear cart".
+- **Content:** review banner if anything changed; lines (image, name, unit price, quantity stepper, line total, "Bundle deal −₹…" when the deal took something off, warning, remove); the bundle deal block under the lines (below); Subtotal, Bundle deal and Total (only the total when there is no discount); "No shipping charge"; "Check out"; "Clear cart".
+- **Bundle deal block (spec 003):** with no board game, nothing. With **one** board game: a yellow-tint prompt with two small peaks (first filled), "Add one more board game, save 10%", "You have 1 of 2. The 10% comes off both games automatically.", then "Plays well with *game*" and up to three tiles (picture, name, stage badge, "Ages 8+, 2 to 4 players", what it shares, price, button "Add, save ₹…") and a "See all board games" link; if the suggestions cannot load the words and link still show. With **two or more**: a green-outlined strip, "Bundle deal applied: 10% off your 2 board games." ("all 3" for three or more) and "You save ₹…". When a removal ends the deal: "The bundle deal no longer applies. Add one more board game to get it back." A game is added only by tapping its button. Desktop: in the left column under the lines; phone: directly above the total. Changes are announced in a polite status line.
 - **Unavailable lines:** a game that is out of stock or archived stays in the list, dimmed, with "Out of stock" and "This game is not available now. Remove it to check out." It is not counted in the total and "Check out" stays off until it is removed.
 - **Actions:** change quantity (saved at once), remove with undo, clear after confirm.
 - **Empty:** "Your cart is empty." and "Browse games".
 
 ### Checkout `/checkout`
-- **Content:** saved addresses with "Add new" opening inline; order summary; payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
+- **Content:** saved addresses with "Add new" opening inline; order summary (with Subtotal, Bundle deal and Total when the deal applies); payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
 - **Rules:** needs an address; an empty or blocked cart returns to `/cart`.
 - **States:** paying (button busy, page stays); failure message above the button.
 
@@ -157,7 +158,7 @@ Plain message, search box and a link home. The error page offers "Try again".
 "Confirming your payment." Checks every few seconds. After one minute: "This is taking longer than usual. Your order will appear in your history once confirmed."
 
 ### Confirmation `/checkout/confirmation/[orderId]`
-Order number, items, total, address, links to the order and to the store. Reloading does not order again.
+Order number, items (with the deal's saving on each line), Subtotal, Bundle deal and Total, address, links to the order and to the store. Reloading does not order again.
 
 ### Order history `/orders`
 Newest first, 12 per page: number, date, total, status. Empty: "No orders yet." and "Browse games".
@@ -167,6 +168,8 @@ Progress as beads on one line (Placed, Packed, Shipped, Delivered), ticked as ea
 
 ### Addresses `/addresses`
 List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".
+
+**Use my location** (ADDR-2, `specs/002-use-my-location.md`; the same form on this page and in checkout): a secondary "Use my location" button with a pin icon sits between Address and City, with one hint line under it ("Fills in the city, state and PIN code from where you are. Your location is not saved. Map data from OpenStreetMap contributors.", the credit a link). The browser asks the person only after the press. While it works the button shows a spinner and "Finding your location" and is off. Then one polite status line under the hint says what was filled ("Filled in Bengaluru, Karnataka 560001. Please check them before saving.") or names what is missing ("We could not find the PIN code. Please type it."), and City, State and PIN fill and stay editable; name, phone and the address line are never touched. Failures use the same line in red text with a way forward: blocked ("Location is blocked for this site. You can allow it in your browser's site settings and try again. You can type your city and PIN code instead."), cannot be found, too slow, nothing at that spot, outside India, lookup unavailable. The button is not shown where the browser has no location feature or the page is not secure.
 
 ### Account `/account`
 Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept and reviews are removed.
@@ -230,7 +233,7 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 | CAT-1 to CAT-3 | Product list, header search |
 | CAT-4 | Product page |
 | CART-1 | Cart, card, product page |
-| ADDR-1 | Addresses, checkout |
+| ADDR-1, ADDR-2 | Addresses, checkout |
 | CHK-1, CHK-2 | Checkout, confirming, confirmation |
 | ORD-1, ORD-2 | History, detail |
 | ADM-1, ADM-2 | Admin products and form |

@@ -5,9 +5,13 @@ import { objectId, pageQuery } from './common';
 
 export const PAYMENT_SIMULATIONS = ['success', 'failure', 'delayed'] as const;
 
-/** Prices are never read from the request; the server prices the cart itself. */
+/**
+ * Prices are never read from the request; the server prices the cart itself. `expectedTotalMinor` is the total the
+ * shopper was shown: if the server's total differs the order is refused, so what is charged is what was shown (BUN-12).
+ */
 export const createOrderBody = z.object({
   addressId: objectId,
+  expectedTotalMinor: z.number().int().min(1),
   idempotencyKey: z.uuid('Something went wrong. Please try again.'),
   payment: z.object({
     provider: z.string().min(1).max(40),

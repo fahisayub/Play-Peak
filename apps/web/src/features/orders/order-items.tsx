@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { formatMinor } from '@playpeak/shared';
+import { LineSaving } from '@/features/deal/line-saving';
+import { PriceRows } from '@/features/deal/price-rows';
 import type { OrderData } from './order-types';
 
 /** The items at the prices paid, and the total. A game that is still in the shop links to its page. */
@@ -26,8 +28,15 @@ export function OrderItems({
                 × {line.quantity} at {formatMinor(line.priceMinor, order.currency)}
               </span>
             </span>
-            <span className="font-semibold tabular-nums">
-              {formatMinor(line.lineTotalMinor, order.currency)}
+            <span className="text-right">
+              <span className="block font-semibold tabular-nums">
+                {formatMinor(line.lineTotalMinor, order.currency)}
+              </span>
+              <LineSaving
+                discountMinor={line.discountMinor}
+                currency={order.currency}
+                label={order.deals[0]?.label}
+              />
             </span>
             {reviewLinks && order.status === 'delivered' && line.slug ? (
               <Link
@@ -40,12 +49,16 @@ export function OrderItems({
           </li>
         ))}
       </ul>
-      <p className="mt-3 flex items-baseline justify-between gap-3 px-1">
-        <span className="font-semibold">Total (no shipping charge)</span>
-        <span className="font-heading text-2xl font-bold tabular-nums">
-          {formatMinor(order.totalMinor, order.currency)}
-        </span>
-      </p>
+      <div className="mt-3 px-1">
+        <PriceRows
+          subtotalMinor={order.subtotalMinor}
+          discountMinor={order.discountMinor}
+          totalMinor={order.totalMinor}
+          currency={order.currency}
+          deal={order.deals[0]}
+          totalLabel="Total (no shipping charge)"
+        />
+      </div>
     </div>
   );
 }

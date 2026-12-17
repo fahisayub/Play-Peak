@@ -50,9 +50,11 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Leaked secrets | Secrets only in host settings; never in Git or browser code; rotate on any exposure |
 | Vulnerable packages | Lockfile, dependency audit in CI, updates reviewed |
 | Heavy requests | Size and page limits, query time limit, rate limits |
+| Using the location lookup to burn the map service's allowance, or to reach another host | Signed in only, 10 a minute per person, one call a second and at most 5 waiting for the whole shop, a fixed host with only numbers sent, answers checked with a schema before use |
+| Another site asking for the visitor's location through ours | `Permissions-Policy: geolocation=(self)` on every page |
 | Misuse of the internal key | It only relaxes rate limits, grants no access, is compared in constant time and is never sent to browsers |
 
-**Headers:** HTTPS with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, and a Content Security Policy allowing only our own site, the image storage and the addresses of the analytics and error tools that are switched on. Each adapter lists its own addresses, so removing a tool removes them. Version 1 allows inline scripts, because per-request nonces force every page to render on demand ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)).
+**Headers:** HTTPS with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, `Permissions-Policy: geolocation=(self)`, and a Content Security Policy allowing only our own site, the image storage and the addresses of the analytics and error tools that are switched on. Each adapter lists its own addresses, so removing a tool removes them. Version 1 allows inline scripts, because per-request nonces force every page to render on demand ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)).
 
 **Sessions and passwords:** 7 days, renewed with use; ended on password change, disable and account closure. Passwords 8 to 128 characters, hashed by Better Auth.
 
@@ -72,6 +74,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Name, email | Account | Owner, admins | Removed |
 | Password hash, sessions | Sign-in | Nobody reads them | Removed |
 | Addresses (name, phone, address) | Delivery | Owner | Removed |
+| Device position, only when "Use my location" is pressed | Fill in city, state and PIN code | Our server for that one request, then OpenStreetMap's Nominatim service (the position rounded to about 11 metres, from our server, with no name or account) | Never stored, so nothing to remove |
 | Cart | Shopping | Owner | Removed |
 | Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |
 | Reviews (stars, words, first name) | Help other parents choose | Everyone once published; writer and admins before | Removed |
@@ -84,6 +87,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 - Analytics and error tools receive no name, email, phone, address, user id, order number or search text. The full rules are in `OPERATIONS.md` §6 and §7.
 - Analytics loads only after the visitor accepts the banner (PRIV-1).
 - Logs never contain passwords, cookies, delivery addresses, phone numbers or emails.
+- **Device position** (spec 002): asked only after a press; sent in a POST body, never a web address, so access logs and the analytics page address cannot hold it; rounded to 4 decimals on the server; used for one lookup and dropped; never in a log line, error report, analytics event or database; the adapter's errors never quote it. The in-memory answer cache holds a rounded spot with its city, state and PIN, not a person. Only a signed-in person can ask, 10 times a minute.
 - How long orders are kept is for a professional to set; until then they are kept.
 - People can ask to see, correct or erase their data through the contact page; answer within a stated time.
 
@@ -101,6 +105,7 @@ Name one responsible person before launch.
 Version 1 takes no real money. These come from secondary sources or general knowledge and must be confirmed.
 
 - [ ] **Toy safety:** the Toys (Quality Control) Order requires BIS certification and the ISI mark for covered toys, and sources say it applies to online sellers ([India Briefing](https://www.india-briefing.com/news/bis-toy-certification-india-manufacturers-importers-guide-44957.html/)). Stock only certified toys.
+- [ ] **Price and discount display (bundle deal):** [India's 2023 dark-patterns guidelines](https://pib.gov.in/PressReleasePage.aspx?PRID=1983994) name false urgency, basket sneaking and drip pricing; the shop has no timers, scarcity text, pre-added items or hidden conditions, and the total charged must equal the total shown (`CART_CHANGED`). Reports describe an e-commerce rule from 1 January 2027 that requires a "prior price" (the lowest of the last 30 days) next to an advertised price cut, with sources disagreeing on the notification date; I have not read the notice. The shop never strikes out a price, but ask whether a percentage-off offer needs it.
 - [ ] **Online reviews:** [IS 19000:2022](https://pib.gov.in/PressReleasePage.aspx?PRID=1882828) covers how reviews are collected, checked and published. It began as voluntary; a [2026 BIS scheme document](https://www.bis.gov.in/wp-content/uploads/2026/02/scheme-online-review-Feb-26.pdf) reads as if publishers must follow it. Not confirmed either way, and I have not read the standard itself.
 - [ ] **Data protection:** the DPDP Rules 2025 take full effect around May 2027 ([summary](https://www.sansalegal.com/post/how-to-comply-with-the-dpdp-act-2023-before-the-may-2027-enforcement-deadline)): notice and consent, breach notification, data requests. Under-18s need verifiable parental consent, so limit accounts to adults and collect nothing from children.
 - [ ] **E-commerce rules** (not verified here): seller details, grievance officer, country of origin, return and refund terms.
@@ -112,7 +117,7 @@ Version 1 takes no real money. These come from secondary sources or general know
 
 | Page | Must say |
 | --- | --- |
-| Privacy | The table in §4, purposes, retention, rights, contact; name Google, Microsoft and Sentry and say how to decline |
+| Privacy | The table in §4, purposes, retention, rights, contact; name Google, Microsoft, Sentry and OpenStreetMap (the location lookup) and say how to decline |
 | Terms | Accounts for adults (18+), prices, orders, cancellation, review rules |
 | Shipping and returns | What is offered; say plainly that version 1 ships nothing |
 | Contact | Email or form, grievance contact, response time |
