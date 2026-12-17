@@ -35,11 +35,10 @@ async function applyFailure(deps: CheckoutDeps, payment: PaymentRecord, event: W
   await deps.database.runInTransaction(async (tx) => {
     const mark = { provider: payment.provider, eventId: event.eventId, paymentId: payment.id };
     if (!(await deps.payments.recordEvent(mark, tx))) return;
-    await deps.payments.markFailed(
-      payment.id,
-      event.reason ?? 'The payment did not go through.',
-      tx,
-    );
+    const reason = event.reason ?? 'The payment did not go through.';
+    if (await deps.payments.markFailed(payment.id, reason, tx)) {
+      await deps.products.releaseStock(payment.items, payment.id, tx);
+    }
   });
 }
 

@@ -10,12 +10,6 @@ import type {
 import type { TransactionHandle } from '../../platform/database/database.port';
 import { defineWebhookEventModel } from './webhook-event.model';
 
-const DUPLICATE_KEY = 11000;
-const isDuplicateKey = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  (error as { code?: number }).code === DUPLICATE_KEY;
-
 type Row = PaymentDoc & { _id: Types.ObjectId };
 
 /** Payments made before gift wrap, or without it, have no wrap. */
@@ -90,22 +84,21 @@ class MongoPaymentRepository implements PaymentRepository {
     return doc ? toRecord(doc as Row) : null;
   }
 
-  async createOrFind(payment: NewPayment) {
+  async create(payment: NewPayment, tx: TransactionHandle) {
     const { userId, items, giftWrap, ...rest } = payment;
-    try {
-      const doc = await this.Payment.create({
-        ...rest,
-        ...(giftWrap ? { giftWrap } : {}),
-        userId: oid(userId),
-        items: items.map((line) => ({ ...line, productId: oid(line.productId) })),
-      });
-      return { payment: toRecord(doc.toObject() as Row), created: true };
-    } catch (error) {
-      if (!isDuplicateKey(error)) throw error;
-      const existing = await this.findByKey(userId, payment.idempotencyKey);
-      if (!existing) throw error;
-      return { payment: existing, created: false };
-    }
+    const [doc] = await this.Payment.create(
+      [
+        {
+          ...rest,
+          ...(giftWrap ? { giftWrap } : {}),
+          userId: oid(userId),
+          items: items.map((line) => ({ ...line, productId: oid(line.productId) })),
+        },
+      ],
+      { session: sessionOf(tx) },
+    );
+    if (!doc) throw new Error('The payment was not saved.');
+    return toRecord(doc.toObject() as Row);
   }
 
   async findByKey(userId: string, idempotencyKey: string) {

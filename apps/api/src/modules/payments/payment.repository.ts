@@ -52,10 +52,10 @@ export interface WebhookRecord {
 
 export interface PaymentRepository {
   /**
-   * Saves a new pending payment, or returns the one already saved for this person and key (`created: false`),
-   * so a repeated click can never make two payments.
+   * Saves a new pending payment inside the caller's transaction. Fails when this person already has a payment
+   * with the same key, so a repeated click can never make two.
    */
-  createOrFind(payment: NewPayment): Promise<{ payment: PaymentRecord; created: boolean }>;
+  create(payment: NewPayment, tx: TransactionHandle): Promise<PaymentRecord>;
   findByKey(userId: string, idempotencyKey: string): Promise<PaymentRecord | null>;
   findOwned(userId: string, id: string): Promise<PaymentRecord | null>;
   findById(id: string): Promise<PaymentRecord | null>;

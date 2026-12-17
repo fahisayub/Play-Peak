@@ -35,7 +35,8 @@ async function placeInTransaction(
       return { kind: 'duplicate' };
     }
     if (!(await deps.payments.claimCompleted(payment.id, tx))) return { kind: 'ignored' };
-    if (!(await deps.products.takeStock(payment.items, tx))) throw new StockShort();
+    const owner = { paymentId: payment.id, userId: payment.userId };
+    if (!(await deps.products.takeStock(payment.items, owner, tx))) throw new StockShort();
     const order = await deps.orders.create(
       {
         orderNumber,
@@ -89,6 +90,7 @@ export async function completeCheckout(
     return result.kind === 'ignored' ? existingOrder(deps, paymentId) : result;
   } catch (error) {
     if (!(error instanceof StockShort)) throw error;
+    await deps.products.releaseStock(payment.items, payment.id);
     await refundPayment(deps, payment);
     return { kind: 'out_of_stock' };
   }

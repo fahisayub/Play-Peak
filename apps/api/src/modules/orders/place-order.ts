@@ -1,11 +1,18 @@
-import type { CreateOrderBody, DealCopy, DealPrice, GiftWrapCopy } from '@playpeak/shared';
+import type {
+  CartProblem,
+  CreateOrderBody,
+  DealCopy,
+  DealPrice,
+  GiftWrapCopy,
+} from '@playpeak/shared';
 import { DEFAULT_COUNTRY, DEFAULT_CURRENCY, priceGiftWrap } from '@playpeak/shared';
 import { AppError } from '../../platform/http/app-error';
-import { loadCart, priceCart, problemsFor } from '../carts';
+import { loadCart, priceCart, problemsFor, reservedMessage } from '../carts';
 import type { PaymentRecord } from '../payments';
 import type { ProductStockRecord } from '../products';
 import type { CheckoutDeps } from './checkout.deps';
 import { completeCheckout } from './complete-checkout';
+import { openPayment } from './open-payment';
 import type { OrderRecord } from './order.repository';
 
 export type PlaceResult =
@@ -37,28 +44,36 @@ async function answerFor(deps: CheckoutDeps, payment: PaymentRecord): Promise<Pl
   throw new AppError('OUT_OF_STOCK', OUT_OF_STOCK_MESSAGE);
 }
 
+/** What stops checkout, the most final reason first: gone, then short, then held by others, then a new price. */
+function firstBlock(lines: readonly { problems: CartProblem[]; product: ProductStockRecord }[]) {
+  const having = (problem: CartProblem) => lines.find((line) => line.problems.includes(problem));
+  if (having('UNAVAILABLE'))
+    return new AppError('PRODUCT_UNAVAILABLE', 'A game in your cart is not available now.');
+  if (having('NOT_ENOUGH_STOCK'))
+    return new AppError('OUT_OF_STOCK', 'There is not enough stock for a game in your cart.');
+  const held = having('RESERVED')?.product;
+  if (held)
+    return new AppError('STOCK_RESERVED', reservedMessage(held.name, held.stock - held.reserved));
+  if (having('PRICE_CHANGED'))
+    return new AppError('CART_CHANGED', 'A price changed. Please review your cart.');
+  return null;
+}
+
 /** The cart as it is now, priced by the server. Throws the first thing that blocks checkout. */
 async function pricedLines(deps: CheckoutDeps, userId: string) {
   const { lines, byId } = await loadCart(deps, userId);
   if (!lines.length) throw new AppError('VALIDATION_ERROR', 'Your cart is empty.');
-  const priced: { product: ProductStockRecord; quantity: number }[] = [];
-  const blocks = { UNAVAILABLE: 0, NOT_ENOUGH_STOCK: 0, PRICE_CHANGED: 0 };
-  for (const line of lines) {
+  const found = lines.flatMap((line) => {
     const product = byId.get(line.productId);
-    if (!product) {
-      blocks.UNAVAILABLE++;
-      continue;
-    }
-    for (const problem of problemsFor(line, product)) blocks[problem]++;
-    priced.push({ product, quantity: line.quantity });
-  }
-  if (blocks.UNAVAILABLE)
+    return product
+      ? [{ product, quantity: line.quantity, problems: problemsFor(line, product) }]
+      : [];
+  });
+  if (found.length < lines.length)
     throw new AppError('PRODUCT_UNAVAILABLE', 'A game in your cart is not available now.');
-  if (blocks.NOT_ENOUGH_STOCK)
-    throw new AppError('OUT_OF_STOCK', 'There is not enough stock for a game in your cart.');
-  if (blocks.PRICE_CHANGED)
-    throw new AppError('CART_CHANGED', 'A price changed. Please review your cart.');
-  return priced;
+  const block = firstBlock(found);
+  if (block) throw block;
+  return found.map(({ product, quantity }) => ({ product, quantity }));
 }
 
 /** The deal as the order will keep it: a copy, so later changes to the deal never alter it. */
@@ -116,6 +131,7 @@ async function takePayment(
   if (outcome.providerRef) await deps.payments.setProviderRef(payment.id, outcome.providerRef);
   if (outcome.status === 'failed') {
     await deps.payments.markFailed(payment.id, outcome.reason);
+    await deps.products.releaseStock(payment.items, payment.id);
     throw new AppError('PAYMENT_FAILED', outcome.reason);
   }
   if (outcome.status === 'requires_action') {
@@ -145,7 +161,7 @@ export async function placeOrder(
   checkedTotal(totalMinor, body.expectedTotalMinor);
   const address = await checkedAddress(deps, userId, body.addressId);
   const provider = checkedProvider(deps, body.payment.provider);
-  const { payment, created } = await deps.payments.createOrFind({
+  const { payment, created } = await openPayment(deps, {
     userId,
     provider: provider.id,
     amountMinor: totalMinor,

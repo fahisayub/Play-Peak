@@ -14,7 +14,7 @@ export interface CheckoutDeps {
   payments: PaymentRepository;
   carts: CartRepository;
   addresses: AddressRepository;
-  products: Pick<ProductRepository, 'findStockByIds' | 'takeStock'>;
+  products: Pick<ProductRepository, 'findStockByIds' | 'holdStock' | 'releaseStock' | 'takeStock'>;
   registry: PaymentRegistry;
   /** The category the bundle deal applies to, so checkout prices the cart exactly as the cart screen does. */
   bundleCategoryId: BundleCategoryId;

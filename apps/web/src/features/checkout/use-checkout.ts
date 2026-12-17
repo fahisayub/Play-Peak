@@ -10,7 +10,12 @@ import { placeOrder } from './checkout-requests';
 import type { PaymentChoice } from './checkout-types';
 
 /** The cart changed or something sold out: the shopper must go back to the cart (SCREENS.md, Checkout). */
-const CART_CODES = new Set(['CART_CHANGED', 'OUT_OF_STOCK', 'PRODUCT_UNAVAILABLE']);
+const CART_CODES = new Set([
+  'CART_CHANGED',
+  'OUT_OF_STOCK',
+  'STOCK_RESERVED',
+  'PRODUCT_UNAVAILABLE',
+]);
 
 interface PayInput {
   addressId: string;

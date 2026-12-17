@@ -18,9 +18,13 @@ export const dealOf = (cart: CartData): DealStatus | undefined => cart.deals[0];
 export const cartSignature = (cart: CartData): string =>
   cart.items.map((line) => `${line.productId}:${line.quantity}`).join(',');
 
-/** Lines whose price or stock changed and need the shopper's eye. Unavailable lines must be removed instead. */
+/**
+ * Lines whose price or stock changed and that the shopper can accept as they now are. Unavailable lines must be
+ * removed instead, and a game someone else is paying for can only be waited for.
+ */
 export const needsReview = (line: CartLineData): boolean =>
-  !line.problems.includes('UNAVAILABLE') && line.problems.length > 0;
+  mostFor(line) > 0 &&
+  line.problems.some((problem) => problem === 'PRICE_CHANGED' || problem === 'NOT_ENOUGH_STOCK');
 
 /**
  * Accepting a changed price asks for the same quantity again, which records the price as seen (ARCHITECTURE.md §6).

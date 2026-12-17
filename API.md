@@ -24,7 +24,7 @@
 | 401 | `UNAUTHENTICATED` | Signed out |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` | Wrong role, disabled |
 | 404 | `NOT_FOUND` | Missing, or not yours |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `STALE_STOCK`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
+| 409 | `OUT_OF_STOCK`, `STOCK_RESERVED` (other shoppers are paying for the units), `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `STALE_STOCK`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
 | 503 | `LOOKUP_UNAVAILABLE` | The map service behind "Use my location" cannot answer |
@@ -105,7 +105,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | `GET /cart` | | Cart | |
 | `GET /cart/count` | | `{ count }` for the header | |
 | `GET /cart/suggestions` | | `{ forName, items }`: up to 3 board games that share the age group or player count of the one board game in the cart, each with `savingMinor` and `match` (`age_and_players`, `age` or `players`). Empty unless the cart holds exactly one board game that counts toward the deal | |
-| `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
+| `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `STOCK_RESERVED`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
 | `DELETE /cart/items/:productId` | | Cart | |
 | `DELETE /cart` | | Empty cart | |
 
@@ -122,7 +122,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
     "currency": "INR", "canCheckout": false } }
 ```
 
-`problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`.
+`problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `RESERVED` (there is stock, but other shoppers are paying for it), `UNAVAILABLE`. A line's `stock` is the units free to this shopper now.
 
 **Bundle deal (spec 003).** `lineTotalMinor` is price times quantity before any deal; `discountMinor` on a line is its share of the deal; `inDeal` says the line counts toward it (a board game that can be bought). `subtotalMinor` is what the buyable lines cost, `discountMinor` what the deal takes off and `totalMinor` what will be paid. Any 2 board games (units, so two copies count) get 10% off every board game unit, worked out once in whole paise on the server (round half up) and shared back to the lines so they add up exactly. Unit prices never change. `deals` is a list so a second deal can be added later.
 
@@ -159,7 +159,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | Needs another step | 202 | `{ "status": "requires_action", "paymentId", "provider", "clientData" }` |
 | Same key, first payment still pending | 202 | `{ "status": "processing", "paymentId" }`; the web app shows the confirming screen |
 | Payment failed | 409 | `PAYMENT_FAILED`; cart kept |
-| Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE` |
+| Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `STOCK_RESERVED`, `PRODUCT_UNAVAILABLE` |
 | Empty cart | 400 | `VALIDATION_ERROR` |
 
 Sending the same key again returns the first result (200 for a completed order). A new attempt after a failure needs a new key.

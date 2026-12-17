@@ -127,6 +127,7 @@ One document, `_id: "team"`, with a counter. Every team change writes it first, 
 | priceMinor | integer | Above 0 |
 | currency | string | `INR` |
 | stock | integer | 0 or more |
+| holds | list of `{ paymentId, userId, quantity, until }` | Units reserved for 15 minutes while a shopper pays (spec 007). Free to buy = `stock` less the holds whose `until` is in the future. Empty by default |
 | images | array | 1–6 of `{ key, alt, width, height }`; the first is the main image. `key` is in storage, not a full address (Q39) |
 | hasSmallParts | boolean | |
 | archived | boolean | Default false |

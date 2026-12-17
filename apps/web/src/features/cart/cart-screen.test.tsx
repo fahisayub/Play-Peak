@@ -153,3 +153,20 @@ describe('cart screen', () => {
     expect(readCart).toHaveBeenCalled();
   });
 });
+
+describe('a game someone else is paying for', () => {
+  it('says so when it is the last one, and offers only to remove it', () => {
+    render(<CartScreen initial={cartOf([line({ stock: 0, problems: ['RESERVED'] })], false)} />);
+    expect(screen.getByText(/Someone else is paying for the last one/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /more|increase/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Check out' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('says how many are free when only some are held, and does not offer to accept it as a change', () => {
+    render(<CartScreen initial={cartOf([line({ stock: 1, problems: ['RESERVED'] })], false)} />);
+    expect(screen.getByText(/Only 1 free right now, because someone else is paying/)).toBeTruthy();
+    expect(screen.queryByText(/changed since/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /accept|update/i })).toBeNull();
+  });
+});
