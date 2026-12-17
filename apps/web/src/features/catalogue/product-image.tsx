@@ -1,8 +1,14 @@
+'use client';
+
+import Image from 'next/image';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ProductImageProps {
   src: string | null;
   alt: string;
+  /** How wide the picture is drawn at each screen width, so a phone is sent a small copy (spec 006, DESIGN.md section 4). */
+  sizes: string;
   className?: string;
   priority?: boolean;
   width?: number;
@@ -10,10 +16,22 @@ interface ProductImageProps {
 }
 
 /**
- * The one place a product picture is drawn, so the way it is served can change in one file. The picture is
- * always shown whole on the card colour, never cropped through the box art (DESIGN.md section 8).
+ * The one place a product picture is drawn, so the way it is served can change in one file. Next.js makes copies
+ * sized for the screen from the original in storage. If its image service cannot (a storage address it is not set
+ * up for, or it is down), the original is shown as it is: a large picture is better than none. The picture is always
+ * shown whole on the card colour, never cropped through the box art (DESIGN.md section 8).
  */
-export function ProductImage({ src, alt, className, priority, width, height }: ProductImageProps) {
+export function ProductImage({
+  src,
+  alt,
+  sizes,
+  className,
+  priority,
+  width,
+  height,
+}: ProductImageProps) {
+  const [failed, setFailed] = useState(false);
+  const classes = cn('aspect-square w-full object-contain', className);
   if (!src) {
     return (
       <div
@@ -23,17 +41,22 @@ export function ProductImage({ src, alt, className, priority, width, height }: P
       />
     );
   }
+  if (failed) {
+    return (
+      // The fallback when the image service cannot serve the picture.
+      <img src={src} alt={alt} width={width ?? 1200} height={height ?? 1200} className={classes} />
+    );
+  }
   return (
-    // A plain image: the pictures come from the storage adapter's address, which Next's image proxy is not set up for.
-    <img
+    <Image
       src={src}
       alt={alt}
+      sizes={sizes}
       width={width ?? 1200}
       height={height ?? 1200}
-      loading={priority ? 'eager' : 'lazy'}
-      fetchPriority={priority ? 'high' : undefined}
-      decoding="async"
-      className={cn('aspect-square w-full object-contain', className)}
+      priority={priority}
+      onError={() => setFailed(true)}
+      className={classes}
     />
   );
 }

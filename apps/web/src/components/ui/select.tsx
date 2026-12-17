@@ -51,7 +51,7 @@ export function Select({ value, onValueChange, options, placeholder, ...field }:
         id={id}
         {...aria}
         className={cn(
-          'flex h-[52px] w-full items-center justify-between gap-2 rounded-field border-[1.5px] border-input bg-card px-[14px] text-left text-ink',
+          'flex min-h-[3.25rem] w-full items-center justify-between gap-2 rounded-field border-[1.5px] border-input bg-card px-[14px] text-left text-ink',
           'data-[placeholder]:text-ink-soft disabled:cursor-not-allowed disabled:bg-disabled',
           'aria-[invalid=true]:border-2 aria-[invalid=true]:border-red',
           FIELD_FOCUS,

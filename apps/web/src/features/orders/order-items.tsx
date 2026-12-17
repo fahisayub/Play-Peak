@@ -3,6 +3,7 @@ import { formatMinor } from '@playpeak/shared';
 import { LineSaving } from '@/features/deal/line-saving';
 import { PriceRows } from '@/features/deal/price-rows';
 import type { OrderData } from './order-types';
+import { TAP_LINK } from '@/lib/tap-target';
 
 /** The items at the prices paid, and the total. A game that is still in the shop links to its page. */
 export function OrderItems({
@@ -22,7 +23,13 @@ export function OrderItems({
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 p-4"
           >
             <span className="min-w-0 flex-1">
-              {line.slug ? <Link href={`/products/${line.slug}`}>{line.name}</Link> : line.name}
+              {line.slug ? (
+                <Link href={`/products/${line.slug}`} className={TAP_LINK}>
+                  {line.name}
+                </Link>
+              ) : (
+                line.name
+              )}
               <span className="text-ink-soft">
                 {' '}
                 × {line.quantity} at {formatMinor(line.priceMinor, order.currency)}
@@ -41,7 +48,7 @@ export function OrderItems({
             {reviewLinks && order.status === 'delivered' && line.slug ? (
               <Link
                 href={`/products/${line.slug}#reviews`}
-                className="basis-full text-[15px] font-semibold"
+                className={`${TAP_LINK} basis-full text-[0.9375rem] font-semibold`}
               >
                 Write a review
               </Link>

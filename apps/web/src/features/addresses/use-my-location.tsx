@@ -53,7 +53,7 @@ export function UseMyLocation({ onFound }: { onFound: (found: LocatedAddress) =>
         {busy ? null : <MapPin className="size-5" aria-hidden="true" />}
         {busy ? 'Finding your location' : 'Use my location'}
       </Button>
-      <p className="text-[15px] text-ink-soft">
+      <p className="text-[0.9375rem] text-ink-soft">
         Fills in the city, state and PIN code from where you are. Your location is not saved. Map
         data from{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
@@ -64,7 +64,11 @@ export function UseMyLocation({ onFound }: { onFound: (found: LocatedAddress) =>
       {/* Always present, so a screen reader announces the text when it appears. */}
       <p
         role="status"
-        className={cn('text-[15px]', note?.failed ? 'text-red' : 'text-ink', !note && 'sr-only')}
+        className={cn(
+          'text-[0.9375rem]',
+          note?.failed ? 'text-red' : 'text-ink',
+          !note && 'sr-only',
+        )}
       >
         {note?.text}
       </p>

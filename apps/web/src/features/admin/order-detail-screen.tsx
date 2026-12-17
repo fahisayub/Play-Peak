@@ -13,6 +13,7 @@ import { OrderItems } from '@/features/orders/order-items';
 import { OrderTimeline } from '@/features/orders/order-timeline';
 import type { AdminOrder } from './admin-types';
 import { MoveOrderButton } from './move-order-button';
+import { TAP_LINK } from '@/lib/tap-target';
 
 /** One order for the admin: items, address, customer, payment result, and one button for the next step. */
 export function OrderDetailScreen({ id }: { id: string }) {
@@ -33,7 +34,7 @@ export function OrderDetailScreen({ id }: { id: string }) {
   return (
     <article className="flex flex-col gap-8" aria-labelledby="order-heading">
       <div>
-        <Link href="/admin/orders" className="text-[15px]">
+        <Link href="/admin/orders" className={`${TAP_LINK} text-[0.9375rem]`}>
           All orders
         </Link>
         <h1 id="order-heading" className="mt-1">

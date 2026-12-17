@@ -35,8 +35,8 @@ export function CartSummary({ cart, busy, onClear }: CartSummaryProps) {
         deal={dealOf(cart)}
         size="large"
       />
-      <p className="text-[15px] text-ink-soft">No shipping charge.</p>
-      <p className="text-[15px] text-ink-soft">{GIFT_CART_NOTE}</p>
+      <p className="text-[0.9375rem] text-ink-soft">No shipping charge.</p>
+      <p className="text-[0.9375rem] text-ink-soft">{GIFT_CART_NOTE}</p>
       {cart.canCheckout ? (
         <Button asChild variant="primary">
           <Link href="/checkout">Check out</Link>
@@ -46,7 +46,7 @@ export function CartSummary({ cart, busy, onClear }: CartSummaryProps) {
           <Button type="button" variant="primary" disabled>
             Check out
           </Button>
-          <p className="text-[15px] text-ink-soft">Fix the games marked above to check out.</p>
+          <p className="text-[0.9375rem] text-ink-soft">Fix the games marked above to check out.</p>
         </>
       )}
       <Button

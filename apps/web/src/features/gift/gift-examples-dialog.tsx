@@ -69,11 +69,11 @@ export function GiftExamplesDialog({ style, onChoose }: GiftExamplesDialogProps)
               decoding="async"
               className="aspect-[3/2] w-full object-contain"
             />
-            <span className="absolute bottom-2 left-2 rounded-field bg-card px-2 py-0.5 text-[15px]">
+            <span className="absolute bottom-2 left-2 rounded-field bg-card px-2 py-0.5 text-[0.9375rem]">
               {EXAMPLE_BADGE}
             </span>
           </div>
-          <figcaption className="text-[15px]">{photo.caption}</figcaption>
+          <figcaption className="text-[0.9375rem]">{photo.caption}</figcaption>
         </figure>
         <div className="mt-3 flex items-center justify-between gap-3">
           <Button type="button" size="small" onClick={() => step(-1)}>
@@ -89,7 +89,7 @@ export function GiftExamplesDialog({ style, onChoose }: GiftExamplesDialogProps)
           </Button>
         </div>
         <h3 className="mt-5 text-xl">{GOOD_TO_KNOW_HEADING}</h3>
-        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px]">
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[0.9375rem]">
           {GOOD_TO_KNOW.map((line) => (
             <li key={line}>{line}</li>
           ))}

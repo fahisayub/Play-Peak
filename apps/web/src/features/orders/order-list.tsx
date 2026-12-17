@@ -15,14 +15,14 @@ export function OrderList({ orders }: { orders: OrderSummaryData[] }) {
           >
             <span>
               <span className="block font-heading text-xl font-bold">{order.orderNumber}</span>
-              <span className="text-[15px] text-ink-soft">
+              <span className="text-[0.9375rem] text-ink-soft">
                 {formatDate(order.createdAt, { withTime: false })}
               </span>
             </span>
             <span className="font-semibold tabular-nums">
               {formatMinor(order.totalMinor, order.currency)}
             </span>
-            <span className="rounded-full border border-rule bg-paper-2 px-3 py-1 text-[15px] font-semibold">
+            <span className="rounded-full border border-rule bg-paper-2 px-3 py-1 text-[0.9375rem] font-semibold">
               {STATUS_LABEL[order.status]}
             </span>
           </Link>

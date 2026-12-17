@@ -28,7 +28,7 @@ export function OrderGiftNote({ giftWrap, currency, forTeam = false }: OrderGift
           {formatMinor(giftWrap.priceMinor, currency)})
         </p>
       ) : null}
-      <p className="text-[15px] font-semibold">
+      <p className="text-[0.9375rem] font-semibold">
         {forTeam ? TEAM_MESSAGE_LABEL : ORDER_MESSAGE_LABEL}
       </p>
       {giftWrap.message ? (

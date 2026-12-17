@@ -16,7 +16,7 @@ export function FakePanel({ value, onChange }: PaymentPanelProps) {
   const chosen = value.simulate ?? 'success';
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[15px] text-ink-soft">
+      <legend className="mb-1 text-[0.9375rem] text-ink-soft">
         This is a demo shop. Nothing is charged or shipped.
       </legend>
       {OPTIONS.map((option) => (
@@ -34,7 +34,7 @@ export function FakePanel({ value, onChange }: PaymentPanelProps) {
           />
           <span>
             <span className="block font-semibold">{option.label}</span>
-            <span className="text-[15px] text-ink-soft">{option.hint}</span>
+            <span className="text-[0.9375rem] text-ink-soft">{option.hint}</span>
           </span>
         </label>
       ))}

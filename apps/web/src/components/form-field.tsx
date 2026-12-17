@@ -25,13 +25,13 @@ export function FormField({ label, error, hint, children }: FormFieldProps) {
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {hint ? (
-        <p id={hintId} className="text-[15px] text-ink-soft">
+        <p id={hintId} className="text-[0.9375rem] text-ink-soft">
           {hint}
         </p>
       ) : null}
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
       {error ? (
-        <p id={errorId} className="text-[15px] text-red">
+        <p id={errorId} className="text-[0.9375rem] text-red">
           {error}
         </p>
       ) : null}

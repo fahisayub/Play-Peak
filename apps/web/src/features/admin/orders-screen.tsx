@@ -11,6 +11,7 @@ import type { AdminOrderRow } from './admin-types';
 import { ListStatus } from './list-status';
 import { LoadMore } from './load-more';
 import { usePagedList } from './use-paged-list';
+import { TAP_LINK } from '@/lib/tap-target';
 
 /** All orders newest first, filtered by status, with "Load more" (SCREENS.md section 7). */
 export function OrdersScreen() {
@@ -56,7 +57,7 @@ export function OrdersScreen() {
             {list.items.map((order) => (
               <tr key={order.id}>
                 <Cell>
-                  <Link href={`/admin/orders/${order.id}`} className="font-semibold">
+                  <Link href={`/admin/orders/${order.id}`} className={`${TAP_LINK} font-semibold`}>
                     {order.orderNumber}
                   </Link>
                 </Cell>

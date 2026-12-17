@@ -9,7 +9,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
       <StarsLine rating={review.rating} />
       {review.title ? <p className="font-semibold">{review.title}</p> : null}
       {review.body ? <p className="whitespace-pre-line">{review.body}</p> : null}
-      <p className="text-[15px] text-ink-soft">
+      <p className="text-[0.9375rem] text-ink-soft">
         {review.authorName}, {formatDate(review.createdAt, { withTime: false })}
       </p>
     </li>

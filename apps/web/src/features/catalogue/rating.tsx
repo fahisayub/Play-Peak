@@ -20,7 +20,7 @@ function StarIcon({ position, filled }: { position: number; filled: number }) {
 
 function NoReviews() {
   return (
-    <p className="flex items-center gap-1.5 text-[15px] text-ink-soft">
+    <p className="flex items-center gap-1.5 text-[0.9375rem] text-ink-soft">
       <span className="inline-flex gap-px" aria-hidden="true">
         {POSITIONS.map((position) => (
           <Star key={position} className="size-4" />
@@ -49,7 +49,7 @@ export function Rating({
   const filled = nearestHalf(average);
   const words = `${average} out of 5, ${count} ${count === 1 ? 'review' : 'reviews'}`;
   return (
-    <p className="flex items-center gap-1.5 text-[15px]">
+    <p className="flex items-center gap-1.5 text-[0.9375rem]">
       <span className="inline-flex gap-px" aria-hidden="true">
         {POSITIONS.map((position) => (
           <StarIcon key={position} position={position} filled={filled} />

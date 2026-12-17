@@ -120,12 +120,51 @@ Rules: sentence case everywhere. No tracked capitals. No italic word inside a he
 
 ## 4. Spacing and layout
 
+The **responsive standard** (spec 006). Every screen follows it, in Chrome-based browsers, Firefox and Safari alike. `SCREENS.md` section 8 says what each screen does; this section says the rules.
+
+**Spacing**
+
 - Base unit 4px. Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- Container: maximum 1200px, centred. Side padding 16px on phone, 24px on tablet, 32px on desktop.
-- Breakpoints: Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
-- Product grid: 2 columns on phone, 3 from `md`, 4 from `xl`. Gap 16px on phone, 24px above.
-- Filters: sidebar from `lg`, bottom sheet below.
-- Touch targets at least 44px. Primary buttons 52px tall, inputs 52px.
+- Side padding 16px on phone, 24px on tablet, 32px on desktop. Product grid gap 16px on phone, 24px above.
+
+**Width and zoom**
+
+1. **Width decides the layout.** Media queries in CSS pixels, mobile first. No script reads the window size or the device to choose a layout, and no style uses `pointer: coarse` or `hover` for layout.
+2. **Three ranges:** phone under 768 (one column), tablet 768 to 1023, desktop 1024 and up. `xl` (1280) is used only for the fourth product column. Tailwind's `rem` breakpoints stay (`sm` 640, `md` 768, `lg` 1024, `xl` 1280). No new breakpoint unless a screen cannot work without one.
+3. **Zoom is a narrower window.** Browsers zoom by shrinking the layout width, so a laptop at 1280 wide moves into the tablet layout at about 150% and the phone layout at about 200% by itself:
+
+| Browser zoom at 1280 wide | Layout width | Layout |
+| --- | --- | --- |
+| 100% | 1280 | Desktop, 4 columns |
+| 150% | 853 | Tablet |
+| 200% | 640 | Phone |
+| 300% | 427 | Phone |
+| 400% | 320 (256 tall) | Phone, the smallest size |
+
+4. **Smallest size: 320 x 256.** Everything works there in one column with no loss of content or function. Only data tables may scroll sideways, inside their own frame with a visible edge.
+5. **Largest size: the page stops growing at 1200px** and sits in the middle. Backgrounds, the header and the footer run edge to edge. Text blocks are capped at 62 to 70 characters. The largest size tested is 2560 wide.
+6. **A phone on its side** (about 844 x 390) is a supported size under the same rules.
+
+**Text and touch**
+
+7. **Text in `rem`**, so a larger browser font size is honoured. Body 16px at the default setting. No fixed height on any box that holds text (use `min-height`). Every field is 16px or more, so iPhone Safari does not zoom the page on focus.
+8. **Tap targets:** at least 44 x 44 on phone and tablet; 24 x 24 is the floor everywhere (inline text links are exempt). At least 8px between neighbouring targets. The whole row of a checkbox or radio is the target. Primary buttons and inputs are 52px tall (as `min-height`).
+9. **Nothing important is hover-only.**
+10. **Zoom and text size are never blocked:** no `maximum-scale`, no `user-scalable=no`, no `text-size-adjust` other than `100%`.
+
+**Pinned things and pictures**
+
+11. **Pinned things stay small.** A bar fixed to the screen takes at most 25% of the screen height. Where the screen is under 600px tall it sits in the page instead of floating over it. No `vh`: use `svh` or `dvh`.
+12. **Pictures are sized for the screen:** `sizes` on every product picture, `width` and `height` always set so nothing jumps, and a budget for the list page.
+
+**Browsers**
+
+13. **Three engines, one standard.** Every rule holds in Chromium (Chrome, Edge, Samsung Internet, Opera), Gecko (Firefox) and WebKit (Safari, and every browser on an iPhone). Supported: Chrome and Edge 111, Safari and iOS 16.4, Firefox 128 and newer, which is the stricter of Tailwind 4's and Next.js 16's floors. No style or script names a browser (no user-agent checks). A feature newer than that floor is not used without a fallback (`text-wrap: balance` is the one case: older browsers wrap headings normally).
+14. **Container queries** only where one component appears at two widths on the same screen.
+
+**Grid and controls**
+
+- Product grid: 2 columns on phone, 3 from `md`, 4 from `xl`. Filters: sidebar from `lg`, bottom sheet below.
 
 ## 5. Components
 
@@ -204,6 +243,7 @@ Paper grain and torn edges are allowed on page backgrounds, the home picker and 
 - Lifestyle photos: daylight, child's height, no faces looking at the camera. Stand-ins must be replaced before real sales.
 - Icons: Lucide (ships with shadcn/ui), 2px stroke. No emoji as icons.
 - Every image has alt text; product images use the product name.
+- Every product picture has `sizes` and its `width` and `height`, so a phone downloads a small copy and nothing jumps as it loads (section 4, rule 12).
 
 ## 9. Voice
 

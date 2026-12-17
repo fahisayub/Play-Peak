@@ -27,21 +27,34 @@ const ADMIN = [
   '/admin/team',
 ];
 
+/** WebKit can start a last navigation just after the network goes quiet; read again once the page has settled. */
+async function retryIfNavigating<T>(page: Page, read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (!String(error).includes('Execution context was destroyed')) throw error;
+    await page.waitForLoadState('networkidle');
+    return read();
+  }
+}
+
 /** The basics a screen reader depends on, checked on the page as rendered (QUALITY.md, accessibility). */
 async function problemsOn(page: Page, path: string): Promise<string[]> {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
-  const page_ = await page.evaluate(() => {
-    const found: string[] = [];
-    const headings = document.querySelectorAll('h1').length;
-    if (headings !== 1) found.push(`${headings} h1 headings`);
-    if (!document.documentElement.lang) found.push('no page language');
-    if (!document.title.trim()) found.push('no title');
-    for (const img of document.querySelectorAll('img')) {
-      if (!img.hasAttribute('alt')) found.push(`image without alt: ${img.src.slice(-40)}`);
-    }
-    return found;
-  });
+  const page_ = await retryIfNavigating(page, () =>
+    page.evaluate(() => {
+      const found: string[] = [];
+      const headings = document.querySelectorAll('h1').length;
+      if (headings !== 1) found.push(`${headings} h1 headings`);
+      if (!document.documentElement.lang) found.push('no page language');
+      if (!document.title.trim()) found.push('no title');
+      for (const img of document.querySelectorAll('img')) {
+        if (!img.hasAttribute('alt')) found.push(`image without alt: ${img.src.slice(-40)}`);
+      }
+      return found;
+    }),
+  );
   return [...page_, ...(await unnamed(page, 'button, a[href]')), ...(await unlabelled(page))];
 }
 
@@ -95,20 +108,25 @@ test('every screen has a title, one h1, picture alt text, and named buttons, lin
   expect(report).toEqual([]);
 });
 
-test('the first Tab stops land on a form field, and focus is visible', async ({ page }) => {
+test('Tab reaches the log-in fields, and focus is visible on them', async ({ page }) => {
   await page.goto('/log-in');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  const outline = await page.evaluate(() => {
-    const el = document.activeElement as HTMLElement;
-    const style = getComputedStyle(el);
-    return {
-      tag: el.tagName,
-      outlineWidth: style.outlineWidth,
-      outlineStyle: style.outlineStyle,
-      boxShadow: style.boxShadow,
-    };
-  });
-  expect(outline.tag).not.toBe('BODY');
-  expect(outline.outlineStyle !== 'none' || outline.boxShadow !== 'none').toBe(true);
+  const email = page.getByLabel('Email');
+  const look = () =>
+    email.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { outline: style.outlineStyle, shadow: style.boxShadow, border: style.borderColor };
+    });
+  const before = await look();
+  // Safari skips links and buttons with Tab unless the person turned that on (Option+Tab reaches them), so the
+  // number of presses differs by browser. Press until the field has focus, within a generous limit.
+  for (let presses = 0; presses < 40; presses += 1) {
+    if (await email.evaluate((el) => el === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(email).toBeFocused();
+  const after = await look();
+  // A text field shows focus by a darker border instead of an outline (DECISIONS 134); any of the three counts.
+  const visible =
+    after.outline !== 'none' || after.shadow !== 'none' || after.border !== before.border;
+  expect(visible).toBe(true);
 });

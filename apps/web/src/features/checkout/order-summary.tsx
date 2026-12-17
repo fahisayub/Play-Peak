@@ -42,7 +42,7 @@ export function OrderSummary({
           deal={dealOf(cart)}
         />
       </div>
-      <p className="text-[15px] text-ink-soft">No shipping charge.</p>
+      <p className="text-[0.9375rem] text-ink-soft">No shipping charge.</p>
     </section>
   );
 }

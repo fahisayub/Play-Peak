@@ -7,7 +7,7 @@ export function GiftCardPreview({ message }: { message: string }) {
   return (
     <div className="flex flex-col gap-3">
       <figure className="flex flex-col gap-1.5">
-        <figcaption className="text-[15px] text-ink-soft">{PREVIEW_LABEL}</figcaption>
+        <figcaption className="text-[0.9375rem] text-ink-soft">{PREVIEW_LABEL}</figcaption>
         <div
           data-testid="gift-card-preview"
           className="min-h-24 rounded-card border-[1.5px] border-dashed border-ink-soft bg-yellow-tint p-4 font-heading text-lg [overflow-wrap:anywhere] whitespace-pre-wrap"
@@ -25,7 +25,7 @@ export function GiftCardPreview({ message }: { message: string }) {
           decoding="async"
           className="aspect-[3/2] w-24 shrink-0 rounded-field bg-paper-2 object-contain"
         />
-        <figcaption className="text-[15px] text-ink-soft">
+        <figcaption className="text-[0.9375rem] text-ink-soft">
           {NOTE_CARD_PHOTO.caption} <span className="whitespace-nowrap">({EXAMPLE_BADGE})</span>
         </figcaption>
       </figure>

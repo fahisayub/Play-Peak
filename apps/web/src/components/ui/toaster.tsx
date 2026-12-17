@@ -12,7 +12,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            'flex items-center gap-2 rounded-[var(--radius-pill)] bg-ink px-5 py-3 text-paper shadow-card text-[15px]',
+            'flex items-center gap-2 rounded-[var(--radius-pill)] bg-ink px-5 py-3 text-paper shadow-card text-[0.9375rem]',
         },
       }}
     />

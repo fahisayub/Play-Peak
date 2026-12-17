@@ -15,20 +15,20 @@ export function BuyBoxNotes({ inStock, signedOut, inCart, room, atMost }: BuyBox
   return (
     <>
       {inCart > 0 ? (
-        <p className="text-[15px]" role="status">
+        <p className="text-[0.9375rem]" role="status">
           In your cart: {inCart}. <Link href="/cart">View cart</Link>
         </p>
       ) : null}
       {inStock && inCart > 0 && room < 1 ? (
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-[0.9375rem] text-ink-soft">
           That is the most you can buy of this game, so you cannot add more.
         </p>
       ) : null}
       {inStock && signedOut ? (
-        <p className="text-[15px] text-ink-soft">You will be asked to log in first.</p>
+        <p className="text-[0.9375rem] text-ink-soft">You will be asked to log in first.</p>
       ) : null}
       {inStock && inCart === 0 && atMost ? (
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-[0.9375rem] text-ink-soft">
           You can buy up to {CART_LIMITS.quantity} of one game.
         </p>
       ) : null}

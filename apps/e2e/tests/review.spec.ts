@@ -30,7 +30,12 @@ test('a delivered order can be reviewed, and the review shows once an admin publ
   }
 
   await shopperPage.goto(`/products/${slug}#reviews`);
-  await shopperPage.getByRole('radio', { name: /5 stars?/i }).check({ force: true });
+  // Tap the visible star, as a person does. The radio itself is hidden, and Safari does not click a hidden input.
+  await shopperPage
+    .locator('label')
+    .filter({ hasText: /^5 stars?$/i })
+    .click();
+  await expect(shopperPage.getByRole('radio', { name: /5 stars?/i })).toBeChecked();
   await shopperPage.getByLabel('Title (optional)').fill('Great fun');
   await shopperPage.getByLabel('Your review (optional)').fill('We played it all weekend.');
   await shopperPage.getByRole('button', { name: /send|submit|post/i }).click();

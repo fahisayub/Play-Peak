@@ -12,7 +12,7 @@ export function AdminTable({ label, children }: { label: string; children: React
   );
 }
 
-export const th = 'border-b border-rule px-4 py-3 text-[15px] font-semibold text-ink-soft';
+export const th = 'border-b border-rule px-4 py-3 text-[0.9375rem] font-semibold text-ink-soft';
 export const td = 'border-b border-rule px-4 py-3 align-middle last:border-b-0';
 
 export function Cell({ children, className }: { children: ReactNode; className?: string }) {

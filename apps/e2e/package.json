@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "e2e": "playwright test",
+    "e2e": "node support/run-projects.mjs",
+    "e2e:responsive": "RESPONSIVE=full node support/run-projects.mjs tests/responsive.spec.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

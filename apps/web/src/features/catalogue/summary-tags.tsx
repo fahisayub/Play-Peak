@@ -18,7 +18,7 @@ export function SummaryTags({ tags, label }: { tags: SummaryTagView[]; label: st
         return (
           <li
             key={tag.aspect}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-card px-3 py-1 text-[15px] font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-card px-3 py-1 text-[0.9375rem] font-semibold"
           >
             <Icon aria-hidden="true" className={`size-4 shrink-0 ${ICON_COLOUR[tag.tone]}`} />
             {tag.label}

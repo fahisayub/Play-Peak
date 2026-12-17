@@ -56,7 +56,7 @@ export function ReviewsScreen() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-heading text-xl font-bold">{review.productName}</p>
-              <p className="text-[15px] text-ink-soft">
+              <p className="text-[0.9375rem] text-ink-soft">
                 {review.authorName}, {formatDate(review.createdAt, { withTime: false })}
               </p>
             </div>

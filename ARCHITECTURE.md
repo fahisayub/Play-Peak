@@ -150,7 +150,8 @@ Stock is not reserved while a shopper pays; the refund covers the rare clash. If
 - **State:** filters, search and page live in the address. No global state library. Adding a data-fetching or state library needs a decision in `DECISIONS.md`.
 - **Forms:** shadcn/ui form with React Hook Form and the shared Zod schema. Server field errors map back onto fields.
 - **Components:** `components/ui/` holds shadcn primitives, `components/` holds shared product components, and route folders hold what only that route uses.
-- **Styling:** tokens from `DESIGN.md` only.
+- **Styling:** tokens from `DESIGN.md` only. Text sizes in `rem`, text boxes with `min-height`, standalone links with `TAP_LINK` (`lib/tap-target.ts`), and the responsive rules of `DESIGN.md` section 4.
+- **Pictures:** `ProductImage` is the one place a product picture is drawn. It uses Next.js `<Image>`, which makes copies sized for the screen (WebP, kept for a year, since a picture's file name never changes), so every caller passes `sizes`. Next.js may fetch only from the API's own folder in development and from `S3_PUBLIC_URL`; if its service cannot serve a picture, the original is shown. Pictures stay in storage behind the `ImageStorage` port; the resizing is Next.js's, not a storage feature.
 
 Server-side calls reach the API from the web server's address, not the visitor's. Sign-in and checkout are called from the browser, so their rate limits can see the visitor; confirm this on Render with `trust proxy`.
 

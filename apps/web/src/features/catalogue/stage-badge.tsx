@@ -15,7 +15,7 @@ export function StageBadge({ minAge, className }: { minAge: number; className?: 
   return (
     <span
       className={cn(
-        'inline-block self-start rounded-full px-3 pb-[4px] pt-[5px] font-heading text-[15px] font-semibold leading-[1.3] text-card',
+        'inline-block self-start rounded-full px-3 pb-[4px] pt-[5px] font-heading text-[0.9375rem] font-semibold leading-[1.3] text-card',
         STAGE_COLOUR[stage.key],
         className,
       )}

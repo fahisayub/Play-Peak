@@ -51,7 +51,7 @@ export function DealPrompt({
       {items.length > 0 && suggestions?.forName ? (
         <div className="flex flex-col gap-3">
           <h3 className="text-lg">Plays well with {suggestions.forName}</h3>
-          <p className="text-[15px]">
+          <p className="text-[0.9375rem]">
             Board games that share its age group or player count. Each one says which.
           </p>
           <ul className="grid gap-3 sm:grid-cols-3">

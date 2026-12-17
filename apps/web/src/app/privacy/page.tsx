@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <strong>Who we are:</strong> <Detail value={BUSINESS.nameAndAddress} />.
       </p>
       <h2>What we keep</h2>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-card border border-rule bg-card px-4">
         <table className="w-full min-w-[520px] border-collapse text-left">
           <thead>
             <tr className="border-b border-rule">

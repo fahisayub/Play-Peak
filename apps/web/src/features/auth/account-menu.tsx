@@ -55,7 +55,7 @@ export function AccountMenu() {
       </Button>
       {open ? (
         <div className="absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded-control border border-rule bg-card p-2 shadow-card">
-          <p className="truncate px-3 py-2 text-[15px] text-ink-soft">{session.user.email}</p>
+          <p className="truncate px-3 py-2 text-[0.9375rem] text-ink-soft">{session.user.email}</p>
           {accountLinks(session.user.role).map((link) => (
             <Link
               key={link.href}

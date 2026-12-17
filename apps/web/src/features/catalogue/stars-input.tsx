@@ -38,7 +38,7 @@ export function StarsInput({
           </label>
         ))}
       </div>
-      {error ? <p className="text-[15px] text-red">{error}</p> : null}
+      {error ? <p className="text-[0.9375rem] text-red">{error}</p> : null}
     </fieldset>
   );
 }

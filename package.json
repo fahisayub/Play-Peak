@@ -20,7 +20,8 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "seed": "bun run --filter @playpeak/api seed",
     "role:set": "bun run --filter @playpeak/api role:set --",
-    "e2e": "bun run --filter @playpeak/e2e e2e"
+    "e2e": "bun run --filter @playpeak/e2e e2e",
+    "e2e:responsive": "bun run --filter @playpeak/e2e e2e:responsive"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

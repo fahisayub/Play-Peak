@@ -76,7 +76,7 @@ export function AddressManager({ initial }: { initial: AddressData[] }) {
             Add an address
           </Button>
           {full ? (
-            <p className="text-[15px] text-ink-soft">
+            <p className="text-[0.9375rem] text-ink-soft">
               You can save up to {ADDRESSES_PER_USER} addresses. Delete one to add another.
             </p>
           ) : null}

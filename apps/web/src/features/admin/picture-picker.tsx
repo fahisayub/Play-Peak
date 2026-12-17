@@ -26,7 +26,7 @@ export function PicturePicker({
       <legend className="mb-1 font-semibold">
         Pictures ({uploads.pictures.length} of {PRODUCT_IMAGES.max})
       </legend>
-      <p className="text-[15px] text-ink-soft">
+      <p className="text-[0.9375rem] text-ink-soft">
         JPG, PNG or WebP, up to 2 MB each. The first picture is the main one.
       </p>
       {uploads.pictures.length > 0 ? (
@@ -36,8 +36,12 @@ export function PicturePicker({
               key={picture.key}
               className="flex flex-col gap-2 rounded-card border border-rule bg-card p-2"
             >
-              <ProductImage src={picture.url} alt={picture.alt || name || 'Product picture'} />
-              <p className="text-center text-[15px] font-semibold">
+              <ProductImage
+                src={picture.url}
+                alt={picture.alt || name || 'Product picture'}
+                sizes="(min-width: 768px) 160px, 50vw"
+              />
+              <p className="text-center text-[0.9375rem] font-semibold">
                 {index === 0 ? 'Main' : `Picture ${index + 1}`}
               </p>
               <div className="flex flex-col gap-1">
@@ -82,7 +86,7 @@ export function PicturePicker({
         </Button>
       </div>
       {message ? (
-        <p role="alert" className="text-[15px] text-red">
+        <p role="alert" className="text-[0.9375rem] text-red">
           {message}
         </p>
       ) : null}

@@ -13,7 +13,7 @@ export function AdminShell({ role, children }: { role: UserRole; children: React
     <>
       <div className="border-b border-ink bg-primary">
         <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
-          <p className="text-[15px]">
+          <p className="text-[0.9375rem]">
             <strong>Admin.</strong> You are managing the shop. Shoppers can&apos;t see these pages.
           </p>
           <Link href="/" className="min-h-11 content-center font-semibold text-ink">

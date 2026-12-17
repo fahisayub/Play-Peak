@@ -13,7 +13,7 @@ export function Logo({
     <Link
       href="/"
       className={cn(
-        'inline-flex min-h-[44px] items-center gap-2 font-heading text-2xl font-bold no-underline',
+        'inline-flex min-h-11 items-center gap-2 font-heading text-2xl font-bold no-underline',
         tone === 'light' ? 'text-ink' : 'text-paper',
         className,
       )}

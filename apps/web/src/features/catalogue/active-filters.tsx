@@ -13,7 +13,7 @@ export function ActiveFilters({ chips, basePath }: { chips: FilterChip[]; basePa
           <Link
             href={listHref(basePath, chip.without)}
             scroll={false}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-paper-2 px-3.5 text-[15px] font-semibold text-ink no-underline hover:bg-card"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-paper-2 px-3.5 text-[0.9375rem] font-semibold text-ink no-underline hover:bg-card"
           >
             {chip.label}
             <X className="size-4" aria-hidden="true" />

@@ -57,7 +57,7 @@ export function OrderTimeline({ order }: { order: OrderData }) {
               <time
                 dateTime={step.at}
                 title={formatDate(step.at)}
-                className="text-[14px] text-ink-soft"
+                className="text-[0.875rem] text-ink-soft"
               >
                 {formatDate(step.at, { withTime: false }).replace(/ \d{4}$/, '')}
               </time>

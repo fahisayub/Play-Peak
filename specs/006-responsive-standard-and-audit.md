@@ -1,6 +1,6 @@
 # 006. Responsive standard and a full audit of every screen
 
-Status: **agreed.** Q96 to Q105 were confirmed as recommended, and you added a requirement: every component must work in every browser family (Chrome-based, Firefox and Safari) on every device, with an iPhone and an Android phone available for real checks (`DECISIONS.md` 153, Q106). The audit numbers below come from a throw-away measuring script that I deleted.
+Status: **built, 2026-12-17** (`DECISIONS.md` 154). Open: Firefox was not run, real-phone checks are yours, audit item 8 needs your decision.
 
 ## Problem
 
@@ -101,12 +101,12 @@ Larger browser text works the same way, because our breakpoints are in `rem`: a 
 5. **Text in `rem`** and no fixed height on any box that holds text (use `min-height`), so a larger browser font and 200% zoom never clip. Body 16px at the default setting; every field 16px or more.
 6. **Tap targets: 44 x 44 on phone and tablet; 24 x 24 is the floor everywhere** (inline text links are exempt). Neighbouring targets have at least 8px between them. The whole row of a checkbox or radio is the target.
 7. **Nothing important is hover-only**, and the layout never depends on the kind of pointer.
-8. **Pinned things stay small.** A bar fixed to the screen may take at most 25% of the screen height; where the screen is shorter than 500px (a phone on its side, 400% zoom) it sits in the page instead of floating over it. No `vh`: `svh` or `dvh` only.
+8. **Pinned things stay small.** A bar fixed to the screen may take at most 25% of the screen height; where the screen is shorter than 600px (a phone on its side, 400% zoom) it sits in the page instead of floating over it. No `vh`: `svh` or `dvh` only.
 9. **Pictures are sized for the screen**: `sizes` or `srcset` on every product picture, `width` and `height` always set so nothing jumps, and a picture budget for the list page (Q101).
 10. **Zoom and text size are never blocked.** No `maximum-scale`, no `user-scalable=no`, no `text-size-adjust` other than `100%`.
 11. **A phone on its side (about 844 x 390) is a supported size**, with the same rules.
-13. **Three engines, one standard.** Every rule above holds in Chromium, Gecko and WebKit, on desktop and on a phone. Where they differ (Safari's form zoom, its address bar, its cookie rules, Firefox's form controls) the code follows the stricter behaviour; no browser is named in a style or a script (no user-agent checks). A feature outside our floor is not used without a fallback.
 12. **Container queries** only where one component appears at two different widths on the same screen. No rewrite for their own sake.
+13. **Three engines, one standard.** Every rule above holds in Chromium, Gecko and WebKit, on desktop and on a phone. Where they differ (Safari's form zoom, its address bar, its cookie rules, Firefox's form controls) the code follows the stricter behaviour; no browser is named in a style or a script (no user-agent checks). A feature outside our floor is not used without a fallback.
 
 ## Functional requirements
 
@@ -137,7 +137,7 @@ Larger browser text works the same way, because our breakpoints are in `rem`: a 
 ## Edge cases and failures
 
 - **Long unbroken text** (a product name, an email, an address line) must wrap, not widen the page (`overflow-wrap`). The audit feeds long strings into names and addresses.
-- **A very short window** (a laptop with the browser's toolbars open, 1280 x 500): pinned things unpin by the 500px rule.
+- **A very short window** (a laptop with the browser's toolbars open, 1280 x 500): pinned things unpin by the 600px rule.
 - **Zoom and the sticky "Add to cart" on a phone:** at 400% the bar and the cookie banner could cover everything; RSP-7 forbids it.
 - **Browser larger-text setting and fixed heights:** the 52px fields become `min-height`.
 - **A new page added later:** it must appear in the route list the test reads, or the test fails (the list is checked against the app's folders).
@@ -163,7 +163,62 @@ Replaces `layout.spec.ts`. One shared measuring function in `apps/e2e/support/re
 
 ## Audit results
 
-*Filled in when the spec is built.* Each route, at 320, 390, 768, 1024, 1440 and 2560, plus its open states (menu, filter sheet, dialogs, empty, loading, error), read by eye as screenshots; each finding fixed or recorded.
+Run on 2026-12-17. **Method:** the measuring function (`apps/e2e/support/responsive.ts`) on all 32 screens (the 29 folders plus the empty search, a filtered list and the not-found page) at 29 sizes in Chrome (the quick set of 7 on every run); then every screen read by eye as screenshots at 320 x 568, 390 x 844, 768 x 1024, 1024 x 768, 1440 x 900 and 2560 x 1440 (180 screenshots, in contact sheets). Open states (menu, filter sheet, dialogs, loading, error) were **not** captured by the test: they are on the real-phone checklist and noted as a remaining gap below.
+
+**Found by the measuring function, and fixed**
+
+| # | Finding | Where | Fix |
+| --- | --- | --- | --- |
+| 1 | Product pictures were the full 1200px file on every card (116px shown) | List, home, cart, admin, product page | `ProductImage` uses Next.js `<Image>` with `sizes`; Next may fetch only from the API's folder and `S3_PUBLIC_URL`; if its service fails, the original shows |
+| 2 | Cookie banner and the phone "Add to cart" bar together covered 43% of a 320 x 800 screen; the banner alone was 31% of a 320 x 568 screen and floated over a phone on its side | Every screen; the product page | One pinned thing at a time (the bar steps aside while the banner is open); both sit in the page on a screen under 600px tall; banner padding tightened. The line moved from 500 to 600px, because a 320-wide banner needs 175px (see DECISIONS 154) |
+| 3 | Standalone links under 44px (24px on desktop): order numbers, product names in tables, cart and order lists, "All orders", "Write a review", "View on store", suggestion names | Cart, orders, admin | `TAP_LINK` (`lib/tap-target.ts`), used on all of them. A link inside a sentence is exempt and left alone |
+| 4 | Text sizes in `px` (97 places and `globals.css`) ignored the browser's text-size setting | Everywhere | Converted to `rem`. Fields, buttons, the age tiles and the filter field use `min-height`, so larger text cannot clip them |
+| 5 | Information pages set lines of about 85 characters | About, privacy, terms, shipping | Paragraphs and list items capped at 32rem (about 65 characters) |
+
+**Found by reading the screenshots**
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 6 | My first prose cap squeezed the privacy table so its last column clipped at tablet width (a regression I made) | Fixed: the cap is on paragraphs and list items only; the table has a visible frame, since it may scroll sideways on a phone |
+| 7 | `SCREENS.md` said admin table rows become cards on a phone; the code scrolls the table sideways inside a bordered frame, which the standard allows | Documentation corrected to the code |
+| 8 | `SCREENS.md` said the cart total and button are pinned to the bottom on a phone; they are not (they follow the lines). Pinning them would add a second pinned bar beside the "Add to cart" bar and the banner | **Not changed, needs your decision**: keep as built (recommended; the button is one scroll away and the standard limits pinned bars), or pin it. `SCREENS.md` still says pinned until you decide |
+| 9 | The yellow admin banner takes about 110px at the top of every admin screen on a phone | Recorded, not changed (a design call, no failure of the standard) |
+| 10 | "Status" and "Show" labels sit above their selects on admin phone screens and look slightly detached from the heading | Recorded, minor |
+
+**Checked and fine:** nothing past the edge at any of the 29 sizes; no field text under 16px; zoom (the 960, 853, 731, 640 and 427 wide windows) moves the layout through tablet to phone; content stops at 1200px and sits in the middle at 1440, 1920 and 2560; at 125% text nothing overlaps or is cut off at 390, 768 and 1440 wide.
+
+**Not covered, said plainly:** open states (menu, filter sheet, dialogs, loading, error) were not captured; the real iPhone and Android checks (keyboard, address bar, Safari cookies on the live address); Firefox (see the browser results below); the picture service on Render's free instance (memory not yet measured: first deploy).
+
+**Browser results (full default run, 2026-12-17)**
+
+| Browser | Result |
+| --- | --- |
+| Chrome (installed) | 46 of 46 end-to-end tests, and all 29 sizes of the full responsive set |
+| WebKit (Safari's engine) | 46 of 46, 3 of them only on a retry (first attempt stalls; cause not found) |
+| Pixel 7 profile (Chromium) | passes (buy flow and the screens at the phone's own size) |
+| iPhone 13 profile (WebKit) | passes (same) |
+| Firefox | **not run**: Playwright's Firefox cannot start on this Mac. SKIPPED in every run |
+
+**Safari differences found and handled:** Tab skips links and buttons (the focus test now Tabs until it reaches the field); a hidden radio is not clicked by Safari (the star rating test taps the visible star, as a person does); a late navigation after the network is quiet (the accessibility read retries once).
+
+## Real-phone checklist (RSP-11, RSP-13)
+
+For you, on **your iPhone (Safari)** and **your Android phone (Chrome)**. About 15 minutes each. Playwright's WebKit is not iOS Safari, so these are the checks no test can do. Use the live address once there is one; until then, open the dev server on your computer's address on the same Wi-Fi.
+
+For each phone, note the model, the browser and its version, then:
+
+1. **Home:** the four age tiles and the player pills fit with no sideways scroll; tap an age and "Show games".
+2. **List:** two columns; open the filters sheet, change one, "Show N results"; scroll to the end; the pictures load quickly.
+3. **Product page:** the "Add to cart" bar stays at the bottom and does not cover the text; open the gallery; read the reviews and "Customers say".
+4. **Zoom:** pinch-zoom works on every page (it must never be blocked).
+5. **Keyboard:** tap a field on sign-up and checkout: the page must **not** jump zoomed in (iPhone), the right keyboard shows (email, number for PIN), and the field you are typing in is not hidden behind the keyboard.
+6. **Address bar:** scroll up and down; the bottom bar and the cookie banner do not jump or leave a gap.
+7. **Sign up, log in, buy** (payment simulation or test mode): you are still signed in after closing the tab and opening the site again. *(iPhone: this is the Safari cookie check, RSP-13.)*
+8. **Use my location** on the address form: the phone asks once; allow, and the city, state and PIN fill; refuse, and the form still works.
+9. **Sideways:** turn the phone on its side on the home, list, product, cart and checkout screens; nothing is cut off, and no bar covers half the screen.
+10. **Text size:** in the phone's settings, set the largest text size, then look at the home, product and checkout screens; nothing overlaps.
+
+Write down anything that looks or feels wrong, with a screenshot, and tell me. Firefox: if you also have it on your computer (or phone), open the home, list, product and checkout screens once; Playwright's Firefox cannot start on this Mac (`DECISIONS.md` 154), so that is the only Firefox check we have.
 
 ## Tasks
 

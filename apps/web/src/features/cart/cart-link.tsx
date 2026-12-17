@@ -19,7 +19,7 @@ export function CartLink() {
         <span
           key={count}
           aria-hidden="true"
-          className="absolute right-0 top-0 grid min-w-5 animate-pop place-items-center rounded-full bg-primary px-1 text-[13px] font-bold leading-5 text-primary-foreground"
+          className="absolute right-0 top-0 grid min-w-5 animate-pop place-items-center rounded-full bg-primary px-1 text-[0.8125rem] font-bold leading-5 text-primary-foreground"
         >
           {count}
         </span>

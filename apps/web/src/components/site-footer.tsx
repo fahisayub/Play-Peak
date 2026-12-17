@@ -35,7 +35,7 @@ export function SiteFooter() {
           <p className="mt-3 font-heading text-2xl font-semibold">
             Every age has a <span className="text-yellow">new peak</span>
           </p>
-          <p className="mt-2 max-w-[34ch] text-[15px] text-paper/80">
+          <p className="mt-2 max-w-[34ch] text-[0.9375rem] text-paper/80">
             Toys, puzzles and games, chosen by age and by how many are playing.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function SiteFooter() {
           </ul>
         </nav>
       </Container>
-      <Container className="flex flex-col gap-1 border-t border-paper/20 py-6 text-[15px] text-paper/80 md:flex-row md:justify-between">
+      <Container className="flex flex-col gap-1 border-t border-paper/20 py-6 text-[0.9375rem] text-paper/80 md:flex-row md:justify-between">
         <p>This is a demo shop. Nothing is charged or shipped.</p>
         <p>Product names and pictures belong to their makers.</p>
       </Container>

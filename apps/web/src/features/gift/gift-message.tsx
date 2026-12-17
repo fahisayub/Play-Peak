@@ -43,7 +43,7 @@ export function GiftMessage({ value, onChange }: GiftMessageProps) {
             />
           )}
         </FormField>
-        <p className="text-[15px] text-ink-soft tabular-nums">{counterText(used)}</p>
+        <p className="text-[0.9375rem] text-ink-soft tabular-nums">{counterText(used)}</p>
         <p role="status" className="sr-only">
           {used >= ANNOUNCE_FROM ? counterAnnouncement(used) : ''}
         </p>

@@ -39,7 +39,7 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={websiteJsonLd()} />
       <Container className="pt-8 md:pt-12">
-        <h1 className="text-[38px] leading-[1.05] md:text-[56px]">Who&apos;s playing?</h1>
+        <h1 className="text-[2.375rem] leading-[1.05] md:text-[3.5rem]">Who&apos;s playing?</h1>
         <p className="mb-6 mt-2 text-ink-soft">
           Pick an age and a number of players. We&apos;ll show what fits.
         </p>

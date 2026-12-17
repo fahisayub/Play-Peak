@@ -18,7 +18,7 @@ export function GiftStylePicker({ value, onChange }: GiftStylePickerProps) {
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="font-semibold">{GIFT_STYLE_LEGEND}</legend>
-      <p className="text-[15px] text-ink-soft">{GIFT_STYLE_NOTE}</p>
+      <p className="text-[0.9375rem] text-ink-soft">{GIFT_STYLE_NOTE}</p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
         {GIFT_WRAP.styles.map(({ id, label }) => {
           const copy = styleCopy(id);
@@ -39,7 +39,7 @@ export function GiftStylePicker({ value, onChange }: GiftStylePickerProps) {
                     decoding="async"
                     className="aspect-[3/2] w-full rounded-field bg-paper-2 object-contain"
                   />
-                  <span className="text-[14px] text-ink-soft">{EXAMPLE_BADGE}</span>
+                  <span className="text-[0.875rem] text-ink-soft">{EXAMPLE_BADGE}</span>
                 </span>
                 <span className="flex items-start gap-2">
                   <input
@@ -52,7 +52,7 @@ export function GiftStylePicker({ value, onChange }: GiftStylePickerProps) {
                   />
                   <span>
                     <span className="block font-semibold">{label}</span>
-                    <span className="text-[15px] text-ink-soft">{copy.summary}</span>
+                    <span className="text-[0.9375rem] text-ink-soft">{copy.summary}</span>
                   </span>
                 </span>
               </label>

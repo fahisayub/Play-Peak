@@ -12,7 +12,7 @@ export function LineSaving({
 }) {
   if (discountMinor <= 0) return null;
   return (
-    <p className="text-[15px] font-semibold tabular-nums text-green">
+    <p className="text-[0.9375rem] font-semibold tabular-nums text-green">
       {label} <span aria-hidden="true">&minus;</span>
       <span className="sr-only">minus </span>
       {formatMinor(discountMinor, currency)}

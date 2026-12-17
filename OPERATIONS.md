@@ -25,7 +25,7 @@ There is no staging server in version 1.
 | `NODE_ENV`, `PORT` | API | No |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed only | Yes |
 | `INTERNAL_API_KEY` | Both, server only | Yes |
-| `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE` | Web | No |
+| `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE`, `S3_PUBLIC_URL` (the same value as the API's; the one address Next.js may resize product pictures from, spec 006) | Web | No |
 | `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE` | API (`TIME_ZONE` both) | No |
 | `GEOCODING_PROVIDER` | API | No |
 | `AI_PROVIDERS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | API | No |

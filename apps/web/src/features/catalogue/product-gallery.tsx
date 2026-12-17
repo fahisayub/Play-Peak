@@ -32,6 +32,7 @@ export function ProductGallery({ pictures, name }: { pictures: ProductPicture[];
         <ProductImage
           src={current?.url ?? null}
           alt={current?.alt ?? name}
+          sizes="(min-width: 768px) 560px, 100vw"
           width={current?.width}
           height={current?.height}
           priority
@@ -55,6 +56,7 @@ export function ProductGallery({ pictures, name }: { pictures: ProductPicture[];
                 <ProductImage
                   src={picture.url}
                   alt=""
+                  sizes="76px"
                   className="size-full"
                   width={picture.width}
                   height={picture.height}

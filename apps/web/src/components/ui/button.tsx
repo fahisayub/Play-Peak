@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 font-semibold no-underline select-none',
-    'rounded-control border-[1.5px] min-h-[52px] px-[22px] text-[17px] leading-none',
+    'rounded-control border-[1.5px] min-h-[3.25rem] px-[22px] text-[1.0625rem] leading-none',
     'transition-[transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
     'disabled:pointer-events-none aria-disabled:pointer-events-none',
     'disabled:translate-y-0 disabled:bg-disabled disabled:border-disabled disabled:text-ink-soft disabled:shadow-none',
@@ -27,7 +27,7 @@ const buttonVariants = cva(
         destructive:
           'mb-[6px] bg-card border-rule text-red shadow-[var(--shadow-press)] hover:-translate-y-px hover:shadow-[var(--shadow-hover)] active:translate-y-1 active:shadow-none',
       },
-      size: { default: '', small: 'min-h-[44px] px-4 text-[15px]' },
+      size: { default: '', small: 'min-h-11 px-4 text-[0.9375rem]' },
     },
     defaultVariants: { variant: 'secondary', size: 'default' },
   },

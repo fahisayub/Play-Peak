@@ -21,7 +21,7 @@ export function MyReviewCard({
       <StarsLine rating={review.rating} />
       {review.title ? <p className="font-semibold">{review.title}</p> : null}
       {review.body ? <p className="whitespace-pre-line">{review.body}</p> : null}
-      <p className="text-[15px] text-ink-soft">{STATUS_WORDS[review.status]}</p>
+      <p className="text-[0.9375rem] text-ink-soft">{STATUS_WORDS[review.status]}</p>
       <div className="flex gap-3">
         <Button type="button" size="small" onClick={onEdit}>
           Edit

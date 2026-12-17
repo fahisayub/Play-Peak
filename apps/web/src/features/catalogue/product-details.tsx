@@ -11,7 +11,7 @@ import { StageBadge } from './stage-badge';
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[15px] text-ink-soft">{label}</dt>
+      <dt className="text-[0.9375rem] text-ink-soft">{label}</dt>
       <dd className="mt-1 font-semibold">{children}</dd>
     </div>
   );
@@ -22,7 +22,7 @@ export function ProductDetails({ product }: { product: ProductDetailData }) {
   return (
     <div className="flex flex-col gap-3 md:gap-4">
       <h1>{product.name}</h1>
-      <p className="font-heading text-[34px] font-bold leading-[1.1] tabular-nums">
+      <p className="font-heading text-[2.125rem] font-bold leading-[1.1] tabular-nums">
         {formatMinor(product.priceMinor, product.currency)}
       </p>
       {product.category.slug === BUNDLE_DEAL.categorySlug ? (
@@ -39,7 +39,8 @@ export function ProductDetails({ product }: { product: ProductDetailData }) {
         <Fact label="Availability">{product.inStock ? 'In stock' : 'Out of stock'}</Fact>
       </dl>
       {product.hasSmallParts ? <SmallPartsWarning /> : null}
-      <div className="max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-rule max-md:bg-paper max-md:pb-1 max-md:pt-3">
+      {/* Pinned to the bottom on a phone, unless the cookie banner is open or the screen is under 600px tall. */}
+      <div className="max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-rule max-md:bg-paper max-md:pb-1 max-md:pt-3 max-md:[@media(max-height:37.5rem)]:static max-md:[[data-consent-open]_&]:static">
         <BuyBox
           productId={product.id}
           slug={product.slug}
@@ -48,7 +49,7 @@ export function ProductDetails({ product }: { product: ProductDetailData }) {
         />
       </div>
       <p className="max-w-[62ch] whitespace-pre-line">{product.description}</p>
-      <p className="text-[15px] text-ink-soft">
+      <p className="text-[0.9375rem] text-ink-soft">
         By {product.brand}. More in{' '}
         <Link href={`/category/${product.category.slug}`}>{product.category.name}</Link>.
       </p>

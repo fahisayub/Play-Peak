@@ -98,9 +98,11 @@ export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutSc
         >
           Pay {formatMinor(cart.totalMinor + wrapMinor, cart.currency)}
         </Button>
-        {!addressId ? <p className="text-[15px] text-ink-soft">Add an address to pay.</p> : null}
+        {!addressId ? (
+          <p className="text-[0.9375rem] text-ink-soft">Add an address to pay.</p>
+        ) : null}
         {waitingForStyle ? (
-          <p className="text-[15px] text-ink-soft">
+          <p className="text-[0.9375rem] text-ink-soft">
             Choose a gift wrap style, or untick gift wrap.
           </p>
         ) : null}

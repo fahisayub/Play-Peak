@@ -9,7 +9,7 @@ export function SmallPartsWarning({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'flex items-center gap-2 rounded-field bg-paper-2 px-3 py-2 text-[15px] text-ink',
+        'flex items-center gap-2 rounded-field bg-paper-2 px-3 py-2 text-[0.9375rem] text-ink',
         className,
       )}
     >

@@ -19,7 +19,7 @@ export function FilterPill({ href, active, children }: FilterPillProps) {
       scroll={false}
       aria-current={active ? 'true' : undefined}
       className={cn(
-        'inline-flex min-h-11 items-center rounded-full border-[1.5px] px-3.5 text-[15px] font-semibold no-underline',
+        'inline-flex min-h-11 items-center rounded-full border-[1.5px] px-3.5 text-[0.9375rem] font-semibold no-underline',
         active
           ? 'border-ink bg-ink text-paper'
           : 'border-ink-soft bg-card text-ink hover:bg-paper-2',

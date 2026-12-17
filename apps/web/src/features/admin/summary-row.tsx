@@ -60,20 +60,20 @@ export function SummaryRow({
     <li className="flex flex-col gap-3 rounded-card border border-rule bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-heading text-xl font-bold">{item.productName}</p>
-        <p className="text-[15px] text-ink-soft">{summaryState(item)}</p>
+        <p className="text-[0.9375rem] text-ink-soft">{summaryState(item)}</p>
       </div>
       {item.summary ? (
         <>
           <p>{item.summary.text}</p>
           <SummaryTags tags={item.summary.tags} label="Tags" />
-          <p className="text-[15px] text-ink-soft">
+          <p className="text-[0.9375rem] text-ink-soft">
             Based on {item.summary.reviewCount} reviews, written{' '}
             {formatDate(item.summary.updatedAt, { withTime: true })} by {item.model}.
           </p>
         </>
       ) : null}
       {item.lastFailure ? (
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-[0.9375rem] text-ink-soft">
           Last try failed: {FAILURE_WORDS[item.lastFailure] ?? 'It did not work.'}
         </p>
       ) : null}

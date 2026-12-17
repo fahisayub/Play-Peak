@@ -14,11 +14,11 @@ function FitBlock({ product }: { product: ProductCardData }) {
       <StageBadge minAge={product.minAge} />
       <dl className="grid grid-cols-2 gap-2 max-md:grid-cols-1">
         <div>
-          <dt className="text-[14px] text-ink-soft">Players</dt>
+          <dt className="text-[0.875rem] text-ink-soft">Players</dt>
           <dd className="font-semibold">{playersValue(product.minPlayers, product.maxPlayers)}</dd>
         </div>
         <div>
-          <dt className="text-[14px] text-ink-soft">Play time</dt>
+          <dt className="text-[0.875rem] text-ink-soft">Play time</dt>
           <dd className="font-semibold">
             {playTimeValue(product.playTimeMin, product.playTimeMax)}
           </dd>
@@ -52,17 +52,18 @@ export function ProductCard({ product, index = 0, priority }: ProductCardProps) 
         <ProductImage
           src={product.imageUrl}
           alt={product.name}
+          sizes="(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw"
           priority={priority}
           className="rounded-field mix-blend-multiply transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:scale-105"
         />
-        <h3 className="text-[17px] md:text-xl">{product.name}</h3>
-        <p className="text-[19px] font-semibold tabular-nums">
+        <h3 className="text-[1.0625rem] md:text-xl">{product.name}</h3>
+        <p className="text-[1.1875rem] font-semibold tabular-nums">
           {formatMinor(product.priceMinor, product.currency)}
         </p>
         <Rating average={product.ratingAverage} count={product.ratingCount} short />
         <FitBlock product={product} />
         {product.inStock ? null : (
-          <p className="self-start rounded-full bg-disabled px-3 py-1 text-[15px] font-semibold">
+          <p className="self-start rounded-full bg-disabled px-3 py-1 text-[0.9375rem] font-semibold">
             Out of stock
           </p>
         )}

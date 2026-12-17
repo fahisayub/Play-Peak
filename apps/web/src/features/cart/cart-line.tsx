@@ -9,6 +9,7 @@ import { LineSaving } from '@/features/deal/line-saving';
 import { cn } from '@/lib/utils';
 import type { CartLineData } from './cart-types';
 import { mostFor } from './use-cart-actions';
+import { TAP_LINK } from '@/lib/tap-target';
 
 interface CartLineProps {
   line: CartLineData;
@@ -54,9 +55,17 @@ export function CartLine({ line, currency, busy, onQuantity, onRemove }: CartLin
       )}
       aria-busy={busy || undefined}
     >
-      <ProductImage src={line.imageUrl} alt={line.name} className="rounded-field" />
+      <ProductImage
+        src={line.imageUrl}
+        alt={line.name}
+        sizes="(min-width: 768px) 120px, 88px"
+        className="rounded-field"
+      />
       <div className="flex min-w-0 flex-col gap-2">
-        <Link href={`/products/${line.slug}`} className="font-heading text-xl font-bold text-ink">
+        <Link
+          href={`/products/${line.slug}`}
+          className={`${TAP_LINK} font-heading text-xl font-bold text-ink`}
+        >
           {line.name}
         </Link>
         <p>{formatMinor(line.priceMinor, currency)} each</p>

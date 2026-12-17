@@ -89,7 +89,7 @@ export function SearchBox({ className }: { className?: string }) {
     <Suspense
       fallback={
         <div className={className} aria-hidden="true">
-          <div className="h-[52px] rounded-field border-[1.5px] border-input bg-card" />
+          <div className="h-[3.25rem] rounded-field border-[1.5px] border-input bg-card" />
         </div>
       }
     >

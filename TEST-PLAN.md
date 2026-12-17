@@ -9,9 +9,12 @@
 | Unit | Vitest | Rules and helpers, with fake ports | Every pull request |
 | Contract | Vitest | One suite every adapter of a port must pass | Every pull request |
 | Integration | Vitest, Supertest, in-memory replica set | Endpoints, repositories, transactions | Every pull request |
-| End to end | Playwright, with axe | Journeys and accessibility | Every pull request |
+| End to end | Playwright, with axe | Journeys and accessibility, in Chromium (the installed Chrome), Firefox and WebKit (Safari's engine), plus a Pixel and an iPhone phone profile | Every pull request |
+| Responsive | Playwright, our own measuring function | Every route at the quick set of sizes in every browser; `bun run e2e:responsive` runs all sizes, zoom widths, breakpoint edges and larger text | Quick set with every run; full set before a release |
 | Speed | Lighthouse CI | Home, list, product | Every pull request |
-| Manual | Phone, keyboard, screen reader | `QUALITY.md` §4 | Each phase |
+| Manual | A real iPhone and a real Android phone, keyboard, screen reader | `QUALITY.md` §4 and the real-phone checklist in spec 006 | Each phase |
+
+**Browsers (spec 006).** Every browser family has to work: Chromium (Chrome, Edge, Samsung Internet, Opera), Firefox and Safari. All three engines run the end-to-end suite (`bun run e2e` runs one project after another, each with a fresh database; `--project=webkit` runs one). Every browser on an iPhone is WebKit underneath, so WebKit stands for iPhone browsers too. Playwright's WebKit is not iOS Safari: keyboard, address bar and real touch need a real iPhone, so those are on the manual list. A browser that cannot start on the machine is reported as SKIPPED, loudly, and is never counted as a pass. Firefox and WebKit are a one-off download (`npx playwright install firefox webkit`). The supported floor is Chrome and Edge 111, Safari and iOS 16.4, Firefox 128 (`DESIGN.md` section 4).
 
 Tests never use production data or a real payment provider. Each test creates what it needs. The clock is controllable.
 
@@ -58,6 +61,7 @@ Tests never use production data or a real payment provider. Each test creates wh
 | REV-1 | Only published reviews show; average and count match them; none shows "No reviews yet" and no rating markup | Integration, E2E |
 | REV-2 | Refused before delivery and for another person's order; one per product; edit returns it to waiting and lowers the totals; delete; script text shown as plain text | Integration, E2E |
 | REV-4 | Summary from 3 reviews with words; never from a page view; rewritten after a change, at most once per 10 minutes and 100 a day; hidden at once when a used review is rejected or edited; tags only from the closed list and with 2 reviews; bad answers retried once then dropped; every failure quiet; only stars and words sent; injected review text stays data; the next writer answers when the first fails; admin hide, show and regenerate by role; the card on desktop and phone | Unit, integration, E2E |
+| RSP-1 to 13 | Every route (listed, and checked against the app's folders) at every size: nothing past the edge, no target under 44 (24 on desktop), no field text under 16px, pinned things at most a quarter of the height and none on a screen under 600px tall, no cut-off text, pictures with sizes and not far larger than shown, content at most 1200 wide, no line over 75 characters; zoom widths, both sides of each breakpoint and larger text in the full set; a page that breaks each rule is caught; sign-in, checkout and a purchase in WebKit and on the phone profiles | E2E |
 | REV-3 | Publish, reject and take down; a shopper is refused; publishing an edited version is refused | Integration |
 
 ## 3. Cases that cut across

@@ -74,7 +74,7 @@ export function CategoryRow({ category, onChange, onRemoved }: CategoryRowProps)
     <li className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-rule bg-card p-5">
       <div>
         <p className="font-heading text-xl font-bold">{category.name}</p>
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-[0.9375rem] text-ink-soft">
           {category.productCount === 1 ? '1 game' : `${category.productCount} games`}
           {category.description ? `. ${category.description}` : ''}
         </p>

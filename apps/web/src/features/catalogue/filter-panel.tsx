@@ -37,7 +37,7 @@ function PriceForm({
     playersMax: filters.playersMax,
     category: filters.category,
   }).filter(([, value]) => value !== undefined);
-  const field = 'h-11 w-full rounded-field border-[1.5px] border-input bg-card px-3 text-ink';
+  const field = 'min-h-11 w-full rounded-field border-[1.5px] border-input bg-card px-3 text-ink';
   const fieldClass = `${field} ${FIELD_FOCUS}`;
   return (
     <form action={basePath} method="get" className="flex flex-col gap-2">
@@ -48,7 +48,7 @@ function PriceForm({
         <legend className={legend}>Price in rupees</legend>
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
-            <label htmlFor={`${idPrefix}-min`} className="text-[14px] text-ink-soft">
+            <label htmlFor={`${idPrefix}-min`} className="text-[0.875rem] text-ink-soft">
               Lowest
             </label>
             <input
@@ -63,7 +63,7 @@ function PriceForm({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <label htmlFor={`${idPrefix}-max`} className="text-[14px] text-ink-soft">
+            <label htmlFor={`${idPrefix}-max`} className="text-[0.875rem] text-ink-soft">
               Highest
             </label>
             <input

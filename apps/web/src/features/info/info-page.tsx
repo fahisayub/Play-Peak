@@ -7,7 +7,7 @@ export function InfoPage({ title, children }: { title: string; children: ReactNo
   return (
     <Container className="max-w-[760px] py-10 md:py-14">
       <h1 className="mb-6">{title}</h1>
-      <div className="flex flex-col gap-4 [&_h2]:mt-6 [&_h2]:text-[22px] [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
+      <div className="flex flex-col gap-4 [&_li]:max-w-[32rem] [&_p]:max-w-[32rem] [&_h2]:mt-6 [&_h2]:text-[1.375rem] [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
         {children}
       </div>
     </Container>

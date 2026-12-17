@@ -20,7 +20,7 @@ export function ReviewSummary({ summary }: { summary: ReviewSummaryView }) {
       </div>
       <p>{summary.text}</p>
       <SummaryTags tags={summary.tags} label="What reviewers mention" />
-      <p className="text-[14px] text-ink-soft">
+      <p className="text-[0.875rem] text-ink-soft">
         AI-generated from customer reviews. Based on {summary.reviewCount} reviews, updated{' '}
         {formatDate(summary.updatedAt, { withTime: false })}.
       </p>

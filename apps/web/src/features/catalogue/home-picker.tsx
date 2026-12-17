@@ -35,10 +35,13 @@ function AgeTiles({
               aria-pressed={age === stage.minAge}
               onClick={() => onChange(age === stage.minAge ? undefined : stage.minAge)}
               style={
-                { '--h': `${TILE_HEIGHTS[index]}px`, clipPath: TORN_TOP } as React.CSSProperties
+                {
+                  '--h': `${TILE_HEIGHTS[index]! / 16}rem`,
+                  clipPath: TORN_TOP,
+                } as React.CSSProperties
               }
               className={cn(
-                'flex h-[136px] flex-col justify-end gap-0.5 border-t-[56px] bg-card p-4 text-left text-ink md:h-[var(--h)]',
+                'flex min-h-[8.5rem] flex-col justify-end gap-0.5 border-t-[56px] bg-card p-4 text-left text-ink md:min-h-[var(--h)]',
                 '[filter:var(--drop-tile)] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:-translate-y-1',
                 'aria-pressed:animate-settle aria-pressed:text-card',
                 tile.top,
@@ -46,7 +49,7 @@ function AgeTiles({
               )}
             >
               <b className="font-heading text-2xl font-bold leading-[1.15]">{stage.name}</b>
-              <span className="text-[17px] font-semibold">{stage.minAge}+</span>
+              <span className="text-[1.0625rem] font-semibold">{stage.minAge}+</span>
             </button>
           );
         })}

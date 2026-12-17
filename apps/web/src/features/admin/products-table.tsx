@@ -5,6 +5,7 @@ import { ProductImage } from '@/features/catalogue/product-image';
 import { AdminTable, Cell, th } from './admin-table';
 import type { AdminProduct } from './product-types';
 import { RemoveProductButton, RestoreProductButton } from './product-row-actions';
+import { TAP_LINK } from '@/lib/tap-target';
 
 /** Picture, name, category, price, stock and state, with the actions for each row. */
 export function ProductsTable({
@@ -32,14 +33,15 @@ export function ProductsTable({
               <ProductImage
                 src={product.images[0]?.url ?? null}
                 alt={product.images[0]?.alt ?? product.name}
+                sizes="56px"
                 className="size-14"
               />
             </Cell>
             <Cell>
-              <Link href={`/admin/products/${product.id}`} className="font-semibold">
+              <Link href={`/admin/products/${product.id}`} className={`${TAP_LINK} font-semibold`}>
                 {product.name}
               </Link>
-              <span className="block text-[15px] text-ink-soft">{product.sku}</span>
+              <span className="block text-[0.9375rem] text-ink-soft">{product.sku}</span>
             </Cell>
             <Cell>{product.categoryName}</Cell>
             <Cell className="tabular-nums">
@@ -52,7 +54,9 @@ export function ProductsTable({
             <Cell>
               <div className="flex gap-2">
                 <Button asChild size="small">
-                  <Link href={`/admin/products/${product.id}`}>Edit</Link>
+                  <Link href={`/admin/products/${product.id}`} className={TAP_LINK}>
+                    Edit
+                  </Link>
                 </Button>
                 {product.archived ? (
                   <RestoreProductButton product={product} onDone={onChanged} />

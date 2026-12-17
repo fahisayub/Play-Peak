@@ -7,7 +7,8 @@ export async function pickFirstGame(page: Page): Promise<string> {
   await page.getByRole('button', { name: /8\+/ }).click();
   await page.getByRole('button', { name: '3 to 4' }).click();
   await page.getByRole('link', { name: 'Show games' }).click();
-  await expect(page).toHaveURL(/age=8/);
+  // The first visit to a page can take a while while the dev server builds it.
+  await expect(page).toHaveURL(/age=8/, { timeout: 30_000 });
   await page.locator('main a[href^="/products/"]').first().click();
   await expect(page).toHaveURL(/\/products\/[^/?]+$/);
   return new URL(page.url()).pathname.split('/').pop()!;

@@ -203,7 +203,7 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 
 ## 8. Responsive behaviour
 
-**Supported:** widths from 320px; current and previous Chrome, Edge, Firefox and Safari; iOS Safari 16.4 or newer (Tailwind CSS 4 needs it). Phone is under 768px, tablet 768 to 1023, desktop 1024 and up.
+**Supported:** the rules are in `DESIGN.md` section 4 (the responsive standard): widths from 320 by 256 up to 2560, phone under 768, tablet 768 to 1023, desktop 1024 and up, in Chrome-based browsers, Firefox and Safari (Chrome and Edge 111, Safari and iOS 16.4, Firefox 128 and newer). What each screen does at each range:
 
 | Screen | Phone | Tablet | Desktop |
 | --- | --- | --- | --- |
@@ -214,17 +214,19 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 | Cart | Stacked lines; total and button pinned at the bottom | Same | Lines left, summary right |
 | Checkout | One column: address, summary, payment | Same | Form left, summary stays in view |
 | Orders | Cards | Table | Table |
-| Admin tables | Each row becomes a card | Table, fewer columns | Full table |
+| Admin tables | Table scrolls sideways inside its own bordered frame | Same | Full table |
 | Admin forms | One column; save button pinned | One column | Two columns |
 
-**Everywhere**
-- No sideways scrolling at 320px.
-- Touch targets at least 44px, with space between them.
+**Everywhere** (details and numbers in `DESIGN.md` section 4)
+- No sideways scrolling from 320px wide; only data tables scroll sideways, inside their own frame.
+- Zooming the browser moves the layout from desktop to tablet to phone by itself.
+- Touch targets at least 44px on phone and tablet (24px the floor), with space between them.
 - Nothing depends on hover.
 - Keyboards match the field: email, telephone, numeric for PIN and price, search.
 - Autocomplete names on sign-in and address fields.
-- Text stays usable at 200% zoom; landscape phones keep pinned bars from covering content.
-- Slow networks: text and layout first, images lazy loaded with fixed dimensions so nothing jumps.
+- Pinned bars (cookie banner, "Add to cart", cart total, save button) take at most a quarter of the screen and sit in the page on a screen under 600px tall, such as a phone on its side.
+- Slow networks: text and layout first, pictures sized for the screen and lazy loaded with fixed dimensions so nothing jumps.
+- Safari: Tab skips links and buttons unless the person turns that on, so nothing may rely on Tab order alone; the page never sets a field under 16px.
 
 ## 9. PRD coverage
 

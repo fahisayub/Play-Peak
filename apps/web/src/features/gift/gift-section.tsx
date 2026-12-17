@@ -24,7 +24,7 @@ export function GiftSection({ value, onChange }: GiftSectionProps) {
         />
         <span>
           <span className="block font-semibold">{GIFT_CHECKBOX}</span>
-          <span className="text-[15px] text-ink-soft">{GIFT_CHECKBOX_HINT}</span>
+          <span className="text-[0.9375rem] text-ink-soft">{GIFT_CHECKBOX_HINT}</span>
         </span>
       </label>
       {value.on ? (

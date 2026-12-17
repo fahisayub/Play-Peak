@@ -59,7 +59,7 @@ export function LogInForm({ next }: { next?: string }) {
       <Button type="submit" variant="primary" loading={isSubmitting} className="w-full">
         Log in
       </Button>
-      <p className="text-[15px] text-ink-soft">
+      <p className="text-[0.9375rem] text-ink-soft">
         Forgot your password? <Link href="/contact">Contact us</Link> and we will help.
       </p>
       <p>

@@ -14,6 +14,7 @@ import { EMPTY_VALUES, toBody, valuesFrom, type ProductValues } from './product-
 import type { AdminProduct } from './product-types';
 import { usePictureUploads } from './use-picture-uploads';
 import { useUnsavedWarning } from './use-unsaved-warning';
+import { TAP_LINK } from '@/lib/tap-target';
 
 interface ProductFormProps {
   /** The product being edited; leave out to add a new one. */
@@ -76,7 +77,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           <Link href="/admin/products">Back to products</Link>
         </Button>
         {saved && !saved.archived ? (
-          <Link href={`/products/${saved.slug}`} className="font-semibold">
+          <Link href={`/products/${saved.slug}`} className={`${TAP_LINK} font-semibold`}>
             View on store
           </Link>
         ) : null}
