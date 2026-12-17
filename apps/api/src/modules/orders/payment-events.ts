@@ -31,12 +31,15 @@ export async function paymentStatus(
   return { status: payment.status, ...(order ? { orderId: order.id } : {}) };
 }
 
-async function applyFailure(deps: CheckoutDeps, payment: PaymentRecord, event: WebhookEvent) {
+async function applyFailure(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  event: Extract<WebhookEvent, { kind: 'failed' }>,
+) {
   await deps.database.runInTransaction(async (tx) => {
     const mark = { provider: payment.provider, eventId: event.eventId, paymentId: payment.id };
     if (!(await deps.payments.recordEvent(mark, tx))) return;
-    const reason = event.reason ?? 'The payment did not go through.';
-    if (await deps.payments.markFailed(payment.id, reason, tx)) {
+    if (await deps.payments.markFailed(payment.id, event.reason, tx)) {
       await deps.products.releaseStock(payment.items, payment.id, tx);
     }
   });
@@ -62,11 +65,11 @@ export async function handleWebhook(
   } catch {
     throw new AppError('VALIDATION_ERROR', 'The signature is not valid.');
   }
-  if (!event) return;
+  if (!event || event.kind === 'refund' || event.kind === 'recheck') return;
   const payment = await deps.payments.findByProviderRef(provider.id, event.providerRef);
   // Not known yet: the reference may not be saved a moment after we asked. An error makes the provider try again.
   if (!payment) throw new AppError('INTERNAL', 'The payment is not known yet.');
-  if (event.outcome === 'failed') return applyFailure(deps, payment, event);
+  if (event.kind === 'failed') return applyFailure(deps, payment, event);
   await completeCheckout(deps, payment.id, { provider: provider.id, eventId: event.eventId });
 }
 
@@ -81,7 +84,11 @@ export async function retryRefunds(
     const provider = deps.registry.get(payment.provider);
     if (!provider || !payment.providerRef) continue;
     try {
-      const result = await provider.refund(payment.providerRef, payment.amountMinor);
+      const result = await provider.refund({
+        providerRef: payment.providerRef,
+        amountMinor: payment.amountMinor,
+        idempotencyKey: payment.id,
+      });
       if (result.status === 'refunded' && (await deps.payments.markRefunded(payment.id)))
         refunded++;
     } catch {

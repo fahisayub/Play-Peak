@@ -18,7 +18,8 @@ export function createCheckoutController(service: CheckoutService): CheckoutCont
     },
     async place(req, res, next) {
       try {
-        const result = await service.place(user(req), req.body as CreateOrderBody);
+        const payer = { id: user(req), email: req.user?.email ?? '' };
+        const result = await service.place(payer, req.body as CreateOrderBody);
         if (result.status === 'completed') {
           const { status, order } = result;
           return sendData(res, { status, order }, { status: result.created ? 201 : 200 });

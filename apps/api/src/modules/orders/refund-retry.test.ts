@@ -49,7 +49,7 @@ async function soldOutPurchase(service: ReturnType<typeof checkoutWithRefund>['s
   const game = await shop.product('hydraulic-crane');
   await buyer.put(`/cart/items/${game.id}`, { quantity: 1 });
   const addressId = (await buyer.post('/addresses', ADDRESS)).body.data.id;
-  const placed = await service.place(buyer.id, {
+  const placed = await service.place(buyer, {
     addressId,
     expectedTotalMinor: game.priceMinor,
     idempotencyKey: randomUUID(),

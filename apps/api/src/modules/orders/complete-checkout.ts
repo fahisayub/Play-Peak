@@ -17,7 +17,11 @@ async function refundPayment(deps: CheckoutDeps, payment: PaymentRecord): Promis
   const provider = deps.registry.get(payment.provider);
   if (!provider || !payment.providerRef) return;
   try {
-    const result = await provider.refund(payment.providerRef, payment.amountMinor);
+    const result = await provider.refund({
+      providerRef: payment.providerRef,
+      amountMinor: payment.amountMinor,
+      idempotencyKey: payment.id,
+    });
     if (result.status === 'refunded') await deps.payments.markRefunded(payment.id);
   } catch {
     // Left as refund_pending on purpose: the daily job tries again.

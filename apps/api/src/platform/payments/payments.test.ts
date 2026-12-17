@@ -12,7 +12,13 @@ paymentProviderContract('fake', fake, {
 });
 
 describe('fake provider', () => {
-  const request = { paymentId: 'pay_1', amountMinor: 100, currency: 'INR' };
+  const request = {
+    paymentId: 'pay_1',
+    amountMinor: 100,
+    currency: 'INR',
+    customer: { name: 'Asha Rao', phone: '9876543210', email: 'asha@example.com' },
+    description: '1 game',
+  };
 
   it('completes by default and fails when asked', async () => {
     expect((await fake().createPayment(request)).status).toBe('completed');

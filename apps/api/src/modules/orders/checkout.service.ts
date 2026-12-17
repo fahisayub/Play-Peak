@@ -9,6 +9,7 @@ import {
 } from './payment-events';
 import type { OrderView } from './order.presenter';
 import { placeOrder, type PlaceResult } from './place-order';
+import type { Payer } from './started-payment';
 import type { IncomingHttpHeaders } from 'node:http';
 
 /** What `POST /orders` answers: the order is shown as the shopper sees it. */
@@ -18,7 +19,7 @@ export type PlacedAnswer =
 
 export interface CheckoutService {
   providers(): { id: string; label: string }[];
-  place(userId: string, body: CreateOrderBody): Promise<PlacedAnswer>;
+  place(payer: Payer, body: CreateOrderBody): Promise<PlacedAnswer>;
   paymentStatus(userId: string, paymentId: string): Promise<PaymentStatusView>;
   webhook(providerId: string, rawBody: Buffer, headers: IncomingHttpHeaders): Promise<void>;
   retryRefunds(limit: number): Promise<{ tried: number; refunded: number }>;
@@ -28,8 +29,8 @@ export interface CheckoutService {
 export function createCheckoutService(deps: CheckoutDeps): CheckoutService {
   return {
     providers: () => availableProviders(deps),
-    async place(userId, body) {
-      const result = await placeOrder(deps, userId, body);
+    async place(payer, body) {
+      const result = await placeOrder(deps, payer, body);
       if (result.status !== 'completed') return result;
       return { ...result, order: await deps.presentOrder(result.order) };
     },

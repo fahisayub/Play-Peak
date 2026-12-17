@@ -13,6 +13,7 @@ import type { ProductStockRecord } from '../products';
 import type { CheckoutDeps } from './checkout.deps';
 import { completeCheckout } from './complete-checkout';
 import { openPayment } from './open-payment';
+import { paymentRequest, type Payer } from './started-payment';
 import type { OrderRecord } from './order.repository';
 
 export type PlaceResult =
@@ -119,14 +120,12 @@ function checkedProvider(deps: CheckoutDeps, id: string) {
 async function takePayment(
   deps: CheckoutDeps,
   payment: PaymentRecord,
-  simulate: CreateOrderBody['payment']['simulate'],
+  how: { email: string; simulate: CreateOrderBody['payment']['simulate'] },
 ): Promise<PlaceResult> {
   const provider = checkedProvider(deps, payment.provider);
   const outcome = await provider.createPayment({
-    paymentId: payment.id,
-    amountMinor: payment.amountMinor,
-    currency: payment.currency,
-    simulate,
+    ...paymentRequest(payment, how.email),
+    simulate: how.simulate,
   });
   if (outcome.providerRef) await deps.payments.setProviderRef(payment.id, outcome.providerRef);
   if (outcome.status === 'failed') {
@@ -148,9 +147,10 @@ async function takePayment(
 /** Writes the pending payment, then takes the money and finishes the order. */
 export async function placeOrder(
   deps: CheckoutDeps,
-  userId: string,
+  payer: Payer,
   body: CreateOrderBody,
 ): Promise<PlaceResult> {
+  const userId = payer.id;
   const seen = await deps.payments.findByKey(userId, body.idempotencyKey);
   if (seen) return answerFor(deps, seen);
 
@@ -183,5 +183,5 @@ export async function placeOrder(
   });
   // A second click that got past the first check lands here: it gets the first click's answer.
   if (!created) return answerFor(deps, payment);
-  return takePayment(deps, payment, body.payment.simulate);
+  return takePayment(deps, payment, { email: payer.email, simulate: body.payment.simulate });
 }
