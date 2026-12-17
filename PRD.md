@@ -228,7 +228,7 @@ The seed data is the 33 products in `product-spec.md`, four categories and one a
 | Free Render services sleep | Slow first visit | Accept for the demo; upgrade before real customers |
 | No email service | Users cannot reset a forgotten password | Add email and reset in version 2 |
 | Fake payment | Store cannot take real money | Keep payment behind a provider interface so gateways can be added side by side |
-| Stock is not held during payment | A buyer can be refunded if the last item sells first | Accept for version 1; add stock reservation if it happens often |
+| Two shoppers want the last unit at once | Someone could be charged for a game that is gone | Stock is held for 15 minutes from the moment a shopper presses Pay (spec 007, Q119). A payment confirmed after the hold ran out is refunded if the game has gone |
 | Toy safety rules | Real sales may need certification, such as BIS in India | Check before selling physical stock |
 
 **Confirmed defaults:** 12 products per page, 8-character passwords, 2 MB images, rupee prices with no tax or shipping.

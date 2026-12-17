@@ -130,7 +130,7 @@ The response of `POST /orders` is `{ status: 'completed', order }`, `{ status: '
 
 **Close account:** one transaction removes the person's reviews, cart and addresses and corrects the rating totals; then `IdentityProvider.anonymise` runs; then sessions end. Running it again finishes an interrupted close, because Better Auth's data cannot join our transaction.
 
-Stock is not reserved while a shopper pays; the refund covers the rare clash. If reservation is needed later, it is added to these two functions.
+Stock is reserved while a shopper pays (spec 007, RZP-16). The pending payment and a 15 minute hold on each of its products are written in one transaction before the provider is called. Units free to buy are `stock` minus other shoppers' unexpired holds; an expired hold stops counting without any job running. Completion turns the hold into the sale, and a payment whose hold ran out takes stock only if the units are still free, otherwise it is refunded.
 
 **Cancel:** in one transaction, change status with a filter `status: 'Placed'`. Restore stock only if that update matched.
 

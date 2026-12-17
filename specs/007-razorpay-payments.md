@@ -1,6 +1,6 @@
 # 007. Razorpay payments (test mode first)
 
-Status: **plan final, waiting for your confirmation to build** (`DECISIONS.md` entries 156 and 158, questions Q107 to Q121). Branch: `feature/razorpay`, taken from `main` on 2026-12-17. No Razorpay code is written yet. One bug found while planning (a product edit undoing sales) is already fixed on this branch, see `DECISIONS.md` 157.
+Status: **confirmed, being built** (`DECISIONS.md` entry 159 confirms Q107 to Q121). Branch: `feature/razorpay`, taken from `main` on 2026-12-17.
 
 ## Problem
 
@@ -102,7 +102,7 @@ One game, one unit left, two shoppers.
 | A gives up | Nothing to undo | After 15 minutes the unit is free again, with no job needing to run |
 | B had paid as well | B is charged, then refunded, and waits 5 to 7 working days | Cannot happen inside the 15 minutes |
 
-How it is stored: each product keeps a short list of **holds** (`paymentId`, `quantity`, `until`). Units free to buy are `stock` minus the holds whose `until` is in the future. Taking a hold is one conditional update on the product, inside the checkout transaction, so two requests arriving in the same millisecond cannot both get the last unit. An expired hold simply stops counting. `stock` itself changes only on a completed sale, a cancellation or an admin edit.
+How it is stored: each product keeps a short list of **holds** (`paymentId`, `userId`, `quantity`, `until`; the shopper's id is what lets us leave their own hold out of the count, and keeps them to one hold per game). Units free to buy are `stock` minus the holds whose `until` is in the future. Taking a hold is one conditional update on the product, inside the checkout transaction, so two requests arriving in the same millisecond cannot both get the last unit. An expired hold simply stops counting. `stock` itself changes only on a completed sale, a cancellation or an admin edit.
 
 A reservation reduces the problem to a narrow one; it does not replace the final check. If someone's bank confirms after their 15 minutes and the unit has gone, or an admin lowered the stock meanwhile, `completeCheckout` still refuses and the payment is refunded.
 
@@ -242,7 +242,7 @@ Nothing moves backwards. A repeated or reordered event changes nothing.
 
 Indexes: `(provider, providerPaymentRef)` unique where set; `userId` unique where `status` is `pending` (the one-open-payment rule); `(status, createdAt)` for the sweeper. Refunds stay on the payment for now (Q113); a `refunds` collection comes with returns.
 
-**`products` collection:** one new field, `holds`: a list of `{ paymentId, quantity, until }`, empty by default. Existing products need no change.
+**`products` collection:** one new field, `holds`: a list of `{ paymentId, userId, quantity, until }`, empty by default. Existing products need no change.
 
 **Orders:** `paymentResult` gains `method`. The shopper's order view gains `paymentMethod` and, after a cancel, `refund: { status: 'pending' | 'refunded' } | null`. The Razorpay payment id appears in the admin view only.
 
@@ -311,4 +311,4 @@ Each step ends with its tests passing and a local commit on `feature/razorpay`.
 
 ## Open questions
 
-Q107 to Q121 in `DECISIONS.md`, each with a recommendation.
+None. Q107 to Q121 are confirmed (`DECISIONS.md` entry 159).
