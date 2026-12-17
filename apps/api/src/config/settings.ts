@@ -35,6 +35,12 @@ export const apiSettingsSchema = z.object({
   ENABLED_PAYMENT_PROVIDERS: csv,
   /** Who turns a device location into a city and PIN code. `fake` invents answers and is refused in production. */
   GEOCODING_PROVIDER: z.enum(['nominatim', 'fake']).default('nominatim'),
+  /** Who writes the review summary. `fake` invents answers and is refused in production. */
+  AI_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
+  /** Empty switches the summary off. Read only by the Gemini adapter. */
+  GEMINI_API_KEY: optional(z.string()),
+  /** Google retires models, so the name lives here and nowhere in code. */
+  GEMINI_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
   S3_ENDPOINT: optional(z.url()),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: optional(z.string()),
