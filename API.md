@@ -24,7 +24,7 @@
 | 401 | `UNAUTHENTICATED` | Signed out |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` | Wrong role, disabled |
 | 404 | `NOT_FOUND` | Missing, or not yours |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
+| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `STALE_STOCK`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
 | 503 | `LOOKUP_UNAVAILABLE` | The map service behind "Use my location" cannot answer |
@@ -200,7 +200,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
 | `POST /admin/products` | All product fields, with `images` as a list of uploaded keys; `minAge` is set from `boxAge` | 201; `DUPLICATE` |
 | `GET /admin/products/:id` | | Full product |
-| `PATCH /admin/products/:id` | Changed fields and `version` | `STALE_VERSION`, `DUPLICATE` |
+| `PATCH /admin/products/:id` | Changed fields and `version`; with `stock`, also `stockWas` (the stock that was read). An unchanged stock is not written | `STALE_VERSION`, `STALE_STOCK` (the stock moved since it was read), `DUPLICATE` |
 | `DELETE /admin/products/:id` | | `{ "outcome": "deleted" | "archived" }` |
 | `POST /admin/products/:id/restore` | | Product |
 | `GET /admin/categories` | | With `productCount` |

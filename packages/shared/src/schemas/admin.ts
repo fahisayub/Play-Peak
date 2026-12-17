@@ -90,12 +90,19 @@ function checkRanges(value: Ranges, ctx: z.RefinementCtx) {
 
 export const createProductBody = z.object(productFields).superRefine(checkRanges);
 
-/** An admin save names the version they read; a stale one is refused (Q22). */
+/**
+ * An admin save names the version they read; a stale one is refused (Q22). A save that carries a stock also names the
+ * stock they read (`stockWas`), because sales change the stock without changing the version (STK-1).
+ */
 export const updateProductBody = z
   .object(productFields)
   .partial()
-  .extend({ version: z.number().int().min(0) })
-  .superRefine(checkRanges);
+  .extend({ version: z.number().int().min(0), stockWas: z.number().int().min(0).optional() })
+  .superRefine(checkRanges)
+  .refine((body) => body.stock === undefined || body.stockWas !== undefined, {
+    path: ['stock'],
+    message: 'Reload the game and try again.',
+  });
 
 export const adminProductsQuery = pageQuery(
   PAGE_SIZES.adminProducts.default,

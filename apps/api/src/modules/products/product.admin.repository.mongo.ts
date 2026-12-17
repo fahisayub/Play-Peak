@@ -129,11 +129,17 @@ class MongoAdminProductRepository implements AdminProductRepository {
     throw new Error('No free address for this product name.');
   }
 
-  async update({ id, version, changes, adminId }: ProductEdit): Promise<ProductSaved> {
+  async update({
+    id,
+    version,
+    changes,
+    expectedStock,
+    adminId,
+  }: ProductEdit): Promise<ProductSaved> {
     if (!Types.ObjectId.isValid(id)) return { outcome: 'not_found' };
     try {
       const doc = await this.Product.findOneAndUpdate(
-        { _id: id, version },
+        { _id: id, version, ...(expectedStock === undefined ? {} : { stock: expectedStock }) },
         {
           $set: { ...derived(changes), updatedBy: new Types.ObjectId(adminId) },
           $inc: { version: 1 },
@@ -141,14 +147,21 @@ class MongoAdminProductRepository implements AdminProductRepository {
         { returnDocument: 'after', runValidators: true, lean: true },
       ).exec();
       if (doc) return { outcome: 'saved', product: toRecord(asRow(doc)) };
-      return (await this.Product.exists({ _id: id }).exec())
-        ? { outcome: 'stale' }
-        : { outcome: 'not_found' };
+      return await this.whyNotSaved(id, version);
     } catch (error) {
       const field = duplicateOf(error);
       if (field === 'sku' || field === 'gtin') return { outcome: 'duplicate', field };
       throw error;
     }
+  }
+
+  /** The save matched nothing: the game is gone, its version moved, or its stock moved. */
+  private async whyNotSaved(id: string, version: number): Promise<ProductSaved> {
+    const now = await this.Product.findById(id).select('version stock').lean().exec();
+    if (!now) return { outcome: 'not_found' };
+    return now.version === version
+      ? { outcome: 'stale_stock', stock: now.stock }
+      : { outcome: 'stale' };
   }
 
   async remove(id: string) {
