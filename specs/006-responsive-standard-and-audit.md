@@ -1,6 +1,6 @@
 # 006. Responsive standard and a full audit of every screen
 
-Status: **draft, waiting for your answers to Q96 to Q105.** No feature code is written. The audit numbers below come from a throw-away measuring script that I deleted; nothing in the app changed.
+Status: **agreed.** Q96 to Q105 were confirmed as recommended, and you added a requirement: every component must work in every browser family (Chrome-based, Firefox and Safari) on every device, with an iPhone and an Android phone available for real checks (`DECISIONS.md` 153, Q106). The audit numbers below come from a throw-away measuring script that I deleted.
 
 ## Problem
 
@@ -11,6 +11,8 @@ Most of our shoppers will be on a phone. [StatCounter](https://gs.statcounter.co
 3. **No record that every screen was looked at** at every size. Passing one check at three widths is not the same as "good on every device".
 
 ## Goal
+
+**Every browser, not only every size.** The same standard holds in the three engines that make up the web: **Chromium** (Chrome, Edge, Samsung Internet, Opera), **Gecko** (Firefox) and **WebKit** (Safari on Mac, and every browser on an iPhone). A screen that is perfect in Chrome and broken in Safari has failed.
 
 One short **Responsive standard** that every screen follows, an automated test that holds it for every route at the sizes that matter, and a screen-by-screen audit in which every failure is fixed or recorded. You will know it worked when:
 
@@ -42,10 +44,16 @@ Read on 2026-12-17. The W3C and GitHub Primer pages were read in full; where onl
 | **iPhone form zoom.** Safari zooms the page when a field with text under 16px gets focus. Only forum posts and blogs say so; I found no Apple page. | [Apple Developer Forums](https://developer.apple.com/forums/thread/800125) and others | Keep every field at 16px or more (ours are; the audit below confirms). Never turn zoom off to hide it. |
 | **Container queries** are Baseline widely available (August 2025). | [web.dev](https://web.dev/blog/baseline-digest-aug-2025) | Allowed where one component appears in two different widths on the same screen; not a reason to rewrite the layout. |
 | **Images.** Next.js: without `sizes` the browser assumes the image is the full screen wide and may download an oversized file; `width` and `height` reserve the space and stop layout jumps. | [Next.js, Image](https://nextjs.org/docs/pages/api-reference/components/image) | See the image finding in the audit and Q103. |
+| **Browser floors of our own tools.** Tailwind CSS 4 is built for Chrome 111, Safari 16.4 and Firefox 128 and "will not work in older browsers" (it relies on `@property` and `color-mix()`; v4.1 added fallbacks). Next.js 16 compiles for Chrome 111, Edge 111, Firefox 111 and Safari 16.4. | [Tailwind compatibility](https://tailwindcss.com/docs/compatibility); [Tailwind v4.1 notes](https://tailwindcss.com/blog/tailwindcss-v4-1); [Next.js supported browsers](https://nextjs.org/docs/architecture/supported-browsers) | Our floor is the stricter of the two: **Chrome and Edge 111, Safari and iOS 16.4, Firefox 128**. `SCREENS.md` already says iOS 16.4. Older browsers get a usable but possibly plainer page; we do not test them. |
+| **Every iPhone browser is WebKit.** Apple's guideline 2.5.6 makes iPhone browsers use Apple's WebKit; Chrome, Firefox and Edge on an iPhone are Safari underneath. The EU (since March 2024) and Japan allow other engines, but a November 2026 report says none has launched. | [MacRumors](https://www.macrumors.com/2022/02/25/should-apple-ban-rival-browser-engines/); [Apple, EU engines](https://developer.apple.com/it/support/alternative-browser-engines/) (second-hand report on the uptake) | **Safari support is iPhone support**: it is the engine for every iPhone shopper, so WebKit gets the same weight as Chrome in the tests. |
+| **Who uses which browser in India** (mobile, November 2026): Chrome 90.71%, Opera 4.22%, Safari 2.9%, UC Browser 1.1%, Samsung Internet 0.65%, Firefox 0.24%. Phones: Android 94.75%, iOS 5.2%. | [StatCounter browsers](https://gs.statcounter.com/browser-market-share/mobile/india); [StatCounter OS](https://gs.statcounter.com/os-market-share/mobile/india) | Chromium is the bulk, but WebKit and Gecko are both required by you. StatCounter does not say whether "Opera" is Opera Mini, which renders pages on a server and can break scripts; see the gap below. |
+| **Safari blocks cookies between different sites** (ITP). Better Auth's own docs warn that when the API is on a different domain from the page, "Safari may block authentication cookies entirely": sign-in appears to work, then the visitor is logged out. | [Better Auth, cookies](https://better-auth.com/docs/concepts/cookies) | We are already safe **by design**: the browser only calls its own site and `/api/*` is forwarded by Next.js, so the cookie is first-party (`ARCHITECTURE.md`). A WebKit sign-in test holds that. A real iPhone on the live Render address confirms it, because a test on localhost cannot show cross-site behaviour. |
+| **Newer CSS we use.** `text-wrap: balance` (headings) needs Chrome 114, Firefox 121, Safari 17.5; older ones simply wrap normally. We also use `:has()`, `dvh`, `overflow-x: clip`, `accent-color`. | [Chrome for Developers](https://developer.chrome.com/docs/css-ui/css-text-wrap-balance); [Can I use](https://caniuse.com/text-wrap-balance) | All are inside our floor except `text-wrap: balance`, which degrades harmlessly. The test checks the result, not the feature. |
+| **Playwright runs all three engines**, one project each, and has phone profiles (Pixel, iPhone) that set touch, size and pixel density. Its engines must be downloaded once (`npx playwright install firefox webkit`). Our run uses the installed Chrome today so that nothing is downloaded. | [Playwright projects](https://playwright.dev/docs/test-projects); [Browsers](https://playwright.dev/docs/browsers) | Add Firefox and WebKit projects (a one-off download of two browsers, recorded as a change to that earlier choice). |
 | **Testing limits.** Playwright has no built-in browser zoom; the equivalent is a viewport of the zoomed width. Its WebKit is not the Safari on iPhones, so emulation misses some iPhone-only behaviour (second-hand sources). | [Playwright emulation](https://playwright.dev/docs/emulation); [BrowserStack](https://www.browserstack.com/guide/playwright-safari) | Automated width tests for layout; a short real-phone checklist for keyboard, address bar and notch. |
 | **Who is on which phone.** Common screen sizes in India, June 2026 (screen pixels, not CSS pixels): 360 x 800 is 18.49% of mobile, then 393 x 873 (8.26%), 360 x 804, 393 x 876, 432 x 960, 385 x 854. | [StatCounter](https://gs.statcounter.com/screen-resolution-stats/mobile/india) | The test sizes below are chosen from these and from Playwright's device list. |
 
-**Gaps (said plainly):** I found no Baymard finding that settles a two-column against a one-column phone grid or a sticky "Add to cart"; those stay design judgement. I could not confirm WebKit's behaviour for the 16px rule from Apple. I have not tested on a physical phone. I did not read Apple's or Material's own pages (only summaries of them).
+**Gaps (said plainly):** I could not tell whether StatCounter's 4.22% "Opera" is Opera Mini; its server-side "extreme" mode runs little script and we do not support it. I found no source for UC Browser's current engine behaviour; I treat it as Chromium, untested. I found no Baymard finding that settles a two-column against a one-column phone grid or a sticky "Add to cart"; those stay design judgement. I could not confirm WebKit's behaviour for the 16px rule from Apple. I have not tested on a physical phone. I did not read Apple's or Material's own pages (only summaries of them).
 
 ## What I measured today (the starting point)
 
@@ -97,6 +105,7 @@ Larger browser text works the same way, because our breakpoints are in `rem`: a 
 9. **Pictures are sized for the screen**: `sizes` or `srcset` on every product picture, `width` and `height` always set so nothing jumps, and a picture budget for the list page (Q101).
 10. **Zoom and text size are never blocked.** No `maximum-scale`, no `user-scalable=no`, no `text-size-adjust` other than `100%`.
 11. **A phone on its side (about 844 x 390) is a supported size**, with the same rules.
+13. **Three engines, one standard.** Every rule above holds in Chromium, Gecko and WebKit, on desktop and on a phone. Where they differ (Safari's form zoom, its address bar, its cookie rules, Firefox's form controls) the code follows the stricter behaviour; no browser is named in a style or a script (no user-agent checks). A feature outside our floor is not used without a fallback.
 12. **Container queries** only where one component appears at two different widths on the same screen. No rewrite for their own sake.
 
 ## Functional requirements
@@ -114,6 +123,8 @@ Larger browser text works the same way, because our breakpoints are in `rem`: a 
 | RSP-9 | Pictures are sized for the screen | The list page at 390 wide loads no more than the agreed picture budget; no layout jump |
 | RSP-10 | A written audit of every route at the sizes that matter | The "Audit results" section lists each route, each size reviewed, and every finding fixed or recorded |
 | RSP-11 | A short real-phone checklist | You have it, and the results are recorded |
+| RSP-12 | Every route and every main flow works in Chromium, Firefox and WebKit, on desktop and phone profiles | The whole end-to-end suite passes in all three engines; the responsive quick set passes in all three, with a Pixel and an iPhone profile as well |
+| RSP-13 | Sign-in and checkout work in Safari | A WebKit test signs up, logs in, buys and is still signed in after a reload; your iPhone confirms it on the live address |
 
 ## Non-functional requirements
 
@@ -138,7 +149,7 @@ None, unless Q101 chooses pre-made picture sizes, which would add upload-time wo
 
 ## Third-party dependencies
 
-None new for the test (own measuring function, Playwright already in use). Q101 option A uses `next/image` (already part of Next.js, which uses `sharp` that Next installs itself); option B would add `sharp` directly and needs a package record (`RULES.md` section 5). Not decided.
+None new for the test (own measuring function, Playwright already in use; its Firefox and WebKit builds are downloaded by the tool, not added to `package.json`). Q101 option A uses `next/image` (already part of Next.js, which uses `sharp` that Next installs itself); option B would add `sharp` directly and needs a package record (`RULES.md` section 5). Not decided.
 
 ## The test (RSP-2 to RSP-8)
 
@@ -146,6 +157,7 @@ Replaces `layout.spec.ts`. One shared measuring function in `apps/e2e/support/re
 
 - **Quick set, runs with every `bun run e2e`:** all routes at 320x800, 320x256, 390x844, 768x1024, 844x390, 1440x900, 1920x1080 (about 200 loads, 3 minutes).
 - **Full set, `bun run e2e:responsive`:** all 16 sizes above, plus the zoom widths (427, 640, 720, 853, 960), plus each side of the three breakpoints (767 and 768, 1023 and 1024, 1279 and 1280), plus the browser font at 20px; it writes screenshots of the key routes to a folder that git ignores, for me to read in the audit.
+- **Three engines.** The Playwright config gets projects: `chrome` (the installed Chrome, as now), `firefox`, `webkit`, plus `pixel` (Chromium, a Pixel 7 profile) and `iphone` (WebKit, an iPhone 13 profile). The whole suite runs in the three desktop engines; the responsive quick set and the buy flow also run in the two phone profiles. Firefox and WebKit are a one-off download (`npx playwright install firefox webkit`). CI does not run end-to-end tests today (it has no browsers), and I leave that as it is.
 - **A test of the test:** a deliberate wide element must fail the overflow check.
 - **Route list kept honest:** the list of routes is compared with the app's `page.tsx` files, so a new page cannot be forgotten.
 
@@ -155,13 +167,14 @@ Replaces `layout.spec.ts`. One shared measuring function in `apps/e2e/support/re
 
 ## Tasks
 
+0. Add the Firefox, WebKit and phone-profile projects; run the existing suite in them and fix what breaks first (RSP-12, RSP-13).
 1. Write the standard into `DESIGN.md` and `SCREENS.md` (RSP-1).
 2. Build the measuring function and the quick and full tests, with the test of the test and the route-list check; delete `layout.spec.ts` (RSP-2 to RSP-8).
 3. Run the full set; read the screenshots of every route at the six sizes and every open state; write the audit table (RSP-10). Fix or record each finding.
 4. Fix, in this order: cookie banner and other pinned things (finding 1); text to `rem` and fixed heights to `min-height` (3); targets (5); pictures (2, by Q101); then whatever the audit adds. Anything that changes more than size and spacing is shown to you as before and after first (Q104).
 5. Update the documents, DECISIONS and Build plan; full verification; commit locally.
-6. Write the real-phone checklist (RSP-11) and hand it to you.
+6. Write the real-phone checklist (RSP-11) for your iPhone and Android phone, covering sign-in and checkout on the live address once there is one, and hand it to you.
 
 ## Open questions
 
-See `DECISIONS.md`, "Waiting for your decision", Q96 to Q105, each with a recommendation.
+None. Q96 to Q106 were confirmed (`DECISIONS.md` 153).
