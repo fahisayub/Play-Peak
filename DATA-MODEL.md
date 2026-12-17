@@ -217,6 +217,8 @@ name, value. Used for order numbers.
 | reviews | productId, status, createdAt, _id | Reviews on a product page |
 | reviews | status, createdAt, _id | Admin review queue |
 | reviews | userId | Closing an account |
+| review_summaries | productId unique | One summary per product |
+| ai_usage | day unique | The daily allowance |
 
 Add an index only with the query it serves. Check new queries with `explain` and remove unused ones.
 
@@ -275,6 +277,21 @@ Part of version 1: REV-1 to REV-3 (Q41).
 | status | `pending`, `published`, `rejected` | Shown to others only when `published` |
 | version | integer | Rises each time the writer saves |
 | moderatedBy, moderatedAt | | Admin who last decided |
+
+**`review_summaries` collection** (spec 005): one per product, made by the reviews module.
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| productId | ObjectId | Unique |
+| text, tags[{aspect, value, mentions}] | string, list | The written summary. `aspect` and `value` come from the closed list in `packages/shared/src/review-summary.ts`; absent until one is written |
+| reviewCount | integer | How many reviews it was written from (newest 40 at most) |
+| ratingCount | integer | The product's published count when written; a different count means it may be out of date |
+| sources | list of `reviewId:version` | The reviews it used. If one is no longer published, or was edited and approved again, the summary is not shown |
+| model, generatedAt | | Which model wrote it, and when |
+| hidden, hiddenBy, hiddenAt | | Set by the team; survives a rewrite |
+| lastAttemptAt, lastFailure | | The pause between attempts is measured from `lastAttemptAt`; `lastFailure` is a short code of ours, never Google's words |
+
+**`ai_usage` collection:** one record per UTC day with a `calls` counter that stops at 100, so a loop or a flood of approvals cannot run up a bill. Both collections hold no personal data and no review text beyond the summary itself.
 
 - **Why a separate collection:** reviews grow without limit, and a record inside MongoDB cannot pass 16 MB.
 - **Average rating:** `ratingSum / ratingCount`, both on the product and counting published reviews only, so lists never count reviews one product at a time.

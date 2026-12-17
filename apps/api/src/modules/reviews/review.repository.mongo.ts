@@ -105,6 +105,28 @@ class MongoReviewRepository implements ReviewRepository {
     return { items: docs.map((doc) => toRecord(asRow(doc))), total };
   }
 
+  async listForSummary(productId: string, limit: number) {
+    const docs = await this.Review.find({
+      productId: oid(productId),
+      status: 'published' satisfies ReviewStatus,
+      $or: [{ title: { $exists: true, $ne: '' } }, { body: { $exists: true, $ne: '' } }],
+    })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit)
+      .lean()
+      .exec();
+    return docs.map((doc) => toRecord(asRow(doc)));
+  }
+
+  async stillPublished(ids: string[]) {
+    const valid = ids.filter((id) => Types.ObjectId.isValid(id)).map(oid);
+    const docs = await this.Review.find({ _id: { $in: valid }, status: 'published' })
+      .select({ version: 1 })
+      .lean()
+      .exec();
+    return new Map(docs.map((doc) => [String(doc._id), doc.version]));
+  }
+
   async listForAdmin({
     status,
     cursor,

@@ -19,6 +19,8 @@ export interface ReviewServiceDeps {
   database: Database;
   /** The id of a Delivered order of this person's that holds the product, or null. Supplied by orders. */
   deliveredOrderId: (userId: string, productId: string) => Promise<string | null>;
+  /** Called when a published review of a product goes or changes, so its summary can be rewritten (spec 005). */
+  onPublishedChange?: (productId: string) => void;
 }
 
 export interface ReviewService {
@@ -52,6 +54,11 @@ class Reviews implements ReviewService {
     const [found] = await this.deps.products.findStockByIds([productId]);
     if (!found) throw NOT_FOUND();
     return found;
+  }
+
+  /** A review that was published has gone or changed: the product's summary is out of date. */
+  private changed(review: ReviewRecord | null) {
+    if (review?.status === 'published') this.deps.onPublishedChange?.(review.productId);
   }
 
   /** Takes a review's rating out of the product's totals, if it was counting. */
@@ -101,9 +108,10 @@ class Reviews implements ReviewService {
       );
       // A review being edited stops counting until it is approved again.
       if (result.before) await this.takeOff(result.before, tx);
-      return result.review;
+      return result;
     });
-    return toMyView(saved);
+    this.changed(saved.before);
+    return toMyView(saved.review);
   }
 
   async remove(userId: string, productId: string) {
@@ -114,12 +122,14 @@ class Reviews implements ReviewService {
       return review;
     });
     if (!removed) throw new AppError('NOT_FOUND', 'You have not reviewed this game.');
+    this.changed(removed);
     return { outcome: 'deleted' as const };
   }
 
   async removeAllOf(userId: string, tx: TransactionHandle) {
     for (const review of await this.deps.reviews.deleteAllOf(userId, tx)) {
       await this.takeOff(review, tx);
+      this.changed(review);
     }
   }
 }

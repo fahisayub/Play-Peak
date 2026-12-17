@@ -157,9 +157,10 @@ Run each once in a terminal and paste the result into `.env`. Make different val
 | `INTERNAL_API_KEY` | `openssl rand -base64 32` (a different value) |
 | `BACKUP_ENCRYPTION_KEY` | `openssl rand -base64 48`, and keep a copy offline: a backup cannot be opened without it |
 | `GEOCODING_PROVIDER` | Leave as `nominatim` (free, no account). `fake` is for tests only and is refused in production |
-| `AI_PROVIDER` | Leave as `gemini`. `fake` is for tests only and is refused in production |
+| `AI_PROVIDERS` | Leave as `gemini`. It is a list in the order tried (for example `gemini,otherservice` once another adapter exists). `fake` is for tests only and is refused in production |
 | `GEMINI_API_KEY` | At aistudio.google.com, **Get API key**, then create a key (it makes a Google Cloud project for you). Paste it into `.env` yourself and never into chat. Leave it empty and the "Customers say" summary stays off. Free tier: Google may keep and read what is sent (published review text, no names) and sets daily limits; before real sales, turn on billing for that project so the text is not used, and keep a spending alert (spec 005, Q85). Use a different key for production, kept in Render's settings |
 | `GEMINI_MODEL` | Leave as `gemini-3.5-flash-lite`. Change it only if Google retires that model |
+| `GEMINI_FALLBACK_MODEL` | Optional. A second Gemini model that answers when the first cannot (quota used up, retired, blocked). Leave empty for none |
 | `SEED_ADMIN_EMAIL` | An email you own. It becomes the first admin login. Add more team members later from Admin, Team |
 | `SEED_ADMIN_PASSWORD` | A strong password, different from every other one |
 

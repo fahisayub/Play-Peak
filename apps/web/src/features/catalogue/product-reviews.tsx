@@ -2,6 +2,8 @@ import { publicFetch } from '@/lib/api/public-fetch';
 import { Rating } from './rating';
 import type { ProductDetailData } from './catalogue-types';
 import { ReviewList } from './review-list';
+import { ReviewSummary } from './review-summary';
+import { readSummary } from './read-summary';
 import type { PublicReview } from './review-types';
 import { YourReview } from './your-review';
 
@@ -24,7 +26,7 @@ async function firstPage(slug: string) {
  * page still works and this area says so (SCREENS.md, Product).
  */
 export async function ProductReviews({ product }: { product: ProductDetailData }) {
-  const page = await firstPage(product.slug);
+  const [page, summary] = await Promise.all([firstPage(product.slug), readSummary(product.slug)]);
   return (
     <section
       id="reviews"
@@ -35,6 +37,7 @@ export async function ProductReviews({ product }: { product: ProductDetailData }
       <div className="mt-2">
         <Rating average={product.ratingAverage} count={product.ratingCount} />
       </div>
+      {summary ? <ReviewSummary summary={summary} /> : null}
       <div className="mt-4 flex flex-col gap-8">
         {!page ? <p>We could not load the reviews right now. Please try again later.</p> : null}
         {page && page.items.length === 0 ? <p>No reviews yet.</p> : null}

@@ -62,6 +62,7 @@ This is a demo shop. Nothing is charged or shipped.
 | Cart | Shopping | Removed |
 | Orders and payment records, with the address used | A record of the sale | Kept |
 | Reviews you write (stars, words, first name). Published ones are public | To help other parents | Removed |
+| Published review text and stars, without your name, sent to Google's Gemini service | To write the "Customers say" summary, which says it is AI-generated | Not kept by us; the summary goes when too few reviews remain |
 
 We never ask for your child's name or birthday, and we never receive card details.
 

@@ -28,6 +28,8 @@ There is no staging server in version 1.
 | `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE` | Web | No |
 | `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE` | API (`TIME_ZONE` both) | No |
 | `GEOCODING_PROVIDER` | API | No |
+| `AI_PROVIDERS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | API | No |
+| `GEMINI_API_KEY` | API | Yes |
 | `SENTRY_DSN` | API | No |
 | `NEXT_PUBLIC_SENTRY_DSN` (needed at build) | Web | No |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDERS`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` (needed at build) | Web | No |
@@ -99,6 +101,14 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - **More team members:** an admin opens Admin, Team, types the email of an account the person made themselves, and picks Manager or Admin. A manager runs the shop but cannot disable customers or manage the team. Each change is recorded under "Recent changes".
 - **Recover access** (for example the only admin lost their login, or you need to make yourself admin): from the project folder run `bun run role:set -- <email> admin`. The person must already have an account. The command follows the same rules as the screen (a role is never taken from the last admin) and records the change.
 - A role change applies on the person's next request. A demoted manager is refused at once, and the Admin link disappears after a refresh.
+
+## 7c. The review summary ("Customers say")
+
+- Written by the services named in `AI_PROVIDERS`, in order. Today that is `gemini` (Google, Interactions API) with `GEMINI_MODEL` and, if set, `GEMINI_FALLBACK_MODEL`; if one cannot answer, the next does. With no `GEMINI_API_KEY` nothing is written and the shop looks as before.
+- **If a model is retired or the key stops working:** shoppers notice nothing (the last good summary stays while its reviews are published). The team sees "Last try failed" in Admin, Reviews, and Sentry gets a report for a wrong key, a retired model or an answer the shop cannot read. Fix by changing `GEMINI_MODEL` (or adding a fallback model) and redeploying.
+- **Limits:** one attempt per game per 10 minutes, 100 attempts a day in total (a fixed number in the code). Google's own free limits are per project and shown in AI Studio; a "quota used up" answer is handled like any failure.
+- **To add another AI service:** a folder under `apps/api/src/platform/ai/providers/<name>/` that passes `summarizer.contract.ts`, one line in the registry in `summarizer.choice.ts`, and its name in the `AI_PROVIDERS` setting. Reviews code does not change.
+- **Before real sales:** turn on billing for the Google project (the free tier lets Google keep and read what is sent), add a spending alert, and use a separate production key. `AI_PROVIDERS=fake` is refused in production.
 
 ## 7b. The location lookup ("Use my location")
 

@@ -57,6 +57,7 @@ Tests never use production data or a real payment provider. Each test creates wh
 | OPS-1 | CI blocks a failing change; events, page addresses and error reports carry no personal data; no analytics before accept; Clarity absent from private pages; each tool switches off by setting | CI, Integration, E2E |
 | REV-1 | Only published reviews show; average and count match them; none shows "No reviews yet" and no rating markup | Integration, E2E |
 | REV-2 | Refused before delivery and for another person's order; one per product; edit returns it to waiting and lowers the totals; delete; script text shown as plain text | Integration, E2E |
+| REV-4 | Summary from 3 reviews with words; never from a page view; rewritten after a change, at most once per 10 minutes and 100 a day; hidden at once when a used review is rejected or edited; tags only from the closed list and with 2 reviews; bad answers retried once then dropped; every failure quiet; only stars and words sent; injected review text stays data; the next writer answers when the first fails; admin hide, show and regenerate by role; the card on desktop and phone | Unit, integration, E2E |
 | REV-3 | Publish, reject and take down; a shopper is refused; publishing an edited version is refused | Integration |
 
 ## 3. Cases that cut across

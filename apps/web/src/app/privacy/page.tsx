@@ -24,6 +24,11 @@ const KEPT = [
     'To help other parents',
     'Removed',
   ],
+  [
+    "Published review text and stars, without your name, sent to Google's Gemini service",
+    'To write the "Customers say" summary, which says it is AI-generated',
+    'Not kept by us; the summary goes when too few reviews remain',
+  ],
 ];
 
 export default function PrivacyPage() {

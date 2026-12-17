@@ -9,6 +9,7 @@ import type { AdminReview } from './admin-types';
 import { ListStatus } from './list-status';
 import { LoadMore } from './load-more';
 import { ReviewActions } from './review-actions';
+import { SummariesSection } from './summaries-section';
 import { usePagedList } from './use-paged-list';
 
 const FILTER_LABEL: Record<ReviewStatus, string> = {
@@ -67,6 +68,7 @@ export function ReviewsScreen() {
         ))}
       </ul>
       <LoadMore list={list} />
+      <SummariesSection />
     </section>
   );
 }

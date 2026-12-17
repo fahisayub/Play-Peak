@@ -125,7 +125,7 @@ Unless a screen says otherwise:
 - **Content, in order:** breadcrumbs; main image with thumbnails; name; price; for board games one line under the price: "Bundle deal: any 2 board games, 10% off. Applied automatically in your cart.", which for a signed-in shopper with one other board game in the cart becomes "…buy this with *game* and save ₹… on both." and "applied in your cart." once it applies (spec 003); stage and age; players; play time; stock; small-parts warning; quantity; "Add to cart"; description; category link; reviews.
 - **Actions:** add to cart. A visitor is sent to log in and returns here.
 - **States:** out of stock disables the button; "Only N left" when 5 or fewer (A14); already in cart shows the quantity and a link to the cart.
-- **Reviews:** average rating and count, then published reviews (stars, first name, date, title, text), newest first, 10 at a time with "Show more". None: "No reviews yet." If they fail to load, the rest of the page still works.
+- **Reviews:** average rating and count, then published reviews (stars, first name, date, title, text), newest first, 10 at a time with "Show more". None: "No reviews yet." If they fail to load, the rest of the page still works. Between the average and the list, when a summary exists: a **Customers say** card (sparkle icon, 2 to 3 sentences, up to 4 tag chips with an icon and words, then "AI-generated from customer reviews. Based on N reviews, updated date."). Not shown when there is none; never a placeholder or an error (spec 005).
 - **Your review:** shown to a signed-in shopper whose order with this product was delivered: 1 to 5 stars, optional title and text, and "Send review". Afterwards it shows the review with its state (waiting, published or not published), "Edit" and "Delete" after a confirm. Editing hides it until it is checked again. Others see one line: "You can review this once it has been delivered to you."
 
 ### Sign up and log in
@@ -198,6 +198,7 @@ Table: number, date, customer, total, status; filter by status (A2); "Load more"
 Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and enable with confirm. An admin's own row has no disable action.
 
 ### Reviews `/admin/reviews`
+Below the list, a **Customers say** part (spec 005): each game with a summary shows its text, tags, how many reviews, the model and the time, whether shoppers see it ("Shown", "Hidden by the team", or "Not shown: a review it used was removed or changed") and the last failure in plain words; **Hide** or **Show** and **Regenerate** buttons (Regenerate is off when no AI service is set up, with a line saying so). Words cannot be edited.
 Table: product, stars, title and text, first name, date, state. Opens on waiting reviews, oldest first; filter by state; "Load more". Actions: "Publish" and "Reject", and "Reject" again takes a published one down. The words cannot be edited. A line says: do not reject for a low rating. Empty: "Nothing waiting."
 
 ## 8. Responsive behaviour

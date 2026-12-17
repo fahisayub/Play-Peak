@@ -109,15 +109,22 @@ describe('admin reviews queue', () => {
     version: 3,
   };
 
+  /** The screen also lists summaries (spec 005), so replies are matched to the address, not to the order. */
+  const answerByAddress = (decision: unknown) =>
+    apiRequest.mockImplementation(async (method: string, path = '') => {
+      if (path.startsWith('/api/v1/admin/review-summaries')) {
+        return { ok: true, data: { enabled: true, items: [] } };
+      }
+      return method === 'GET' ? { ok: true, data: [review], meta: { nextCursor: null } } : decision;
+    });
+
   it('publishes with the version it read and takes the row off the waiting list', async () => {
-    apiRequest
-      .mockResolvedValueOnce({ ok: true, data: [review], meta: { nextCursor: null } })
-      .mockResolvedValueOnce({ ok: true, data: { ...review, status: 'published', version: 4 } });
+    answerByAddress({ ok: true, data: { ...review, status: 'published', version: 4 } });
     render(<ReviewsScreen />);
     await screen.findByText('River Race');
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(screen.queryByText('River Race')).toBeNull());
-    expect(apiRequest.mock.calls[1]).toEqual([
+    expect(apiRequest.mock.calls.find(([method]) => method === 'PATCH')).toEqual([
       'PATCH',
       '/api/v1/admin/reviews/r1',
       { status: 'published', version: 3 },
@@ -125,14 +132,12 @@ describe('admin reviews queue', () => {
   });
 
   it('shows the stale-version message and keeps the review', async () => {
-    apiRequest
-      .mockResolvedValueOnce({ ok: true, data: [review], meta: { nextCursor: null } })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 409,
-        code: 'STALE_VERSION',
-        message: 'This review changed.',
-      });
+    answerByAddress({
+      ok: false,
+      status: 409,
+      code: 'STALE_VERSION',
+      message: 'This review changed.',
+    });
     render(<ReviewsScreen />);
     await screen.findByText('River Race');
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));

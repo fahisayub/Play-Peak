@@ -21,6 +21,8 @@ export const SERVER_ENV = {
   ENABLED_PAYMENT_PROVIDERS: 'fake',
   // The end-to-end run never reaches the real map service.
   GEOCODING_PROVIDER: 'fake',
+  // Invented "Customers say" summaries: the run never reaches Google.
+  AI_PROVIDERS: 'fake',
   // Every test signs in from the same address, so the production limit of 5 a minute would stop the run.
   AUTH_ATTEMPTS_PER_MINUTE: '1000',
   SEED_ADMIN_EMAIL: ADMIN.email,

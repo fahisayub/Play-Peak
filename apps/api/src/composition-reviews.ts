@@ -1,4 +1,4 @@
-import type { Router } from 'express';
+import { Router } from 'express';
 import type { ApiSettings } from './config/settings';
 import type { CartRepository } from './modules/carts';
 import type { AddressRepository } from './modules/addresses';
@@ -16,6 +16,9 @@ import {
 } from './modules/reviews';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { MongoDatabase } from './platform/database';
+import type { ErrorReporter } from './platform/error-reporting/error-reporter.port';
+import type { Logger } from './platform/logging/logger.port';
+import { composeSummaries } from './composition-summaries';
 
 export interface ReviewsDeps {
   settings: ApiSettings;
@@ -24,6 +27,8 @@ export interface ReviewsDeps {
   products: ProductRepository;
   carts: CartRepository;
   addresses: AddressRepository;
+  logger: Logger;
+  reporter: ErrorReporter;
 }
 
 /** Reviews and the account page: both touch a shopper's own data, and closing an account removes reviews too. */
@@ -31,20 +36,29 @@ export function composeReviews(deps: ReviewsDeps): {
   mountApi: (api: Router) => void;
   adminRoutes: Router;
 } {
-  const { settings, database, identity, products, carts, addresses } = deps;
+  const { settings, database, identity, products, carts, addresses, logger, reporter } = deps;
   const key = settings.INTERNAL_API_KEY;
   const reviews = createMongoReviewRepository(database.connection);
   const orders = createMongoOrderRepository(database.connection);
+  const summaries = composeSummaries({ settings, database, reviews, products, logger, reporter });
+  const onPublishedChange = (productId: string) => summaries.service.trigger(productId);
   const service = createReviewService({
     reviews,
     products,
     identity,
     database,
     deliveredOrderId: (userId, productId) => orders.findDeliveredOrderId(userId, productId),
+    onPublishedChange,
   });
   const reviewController = createReviewController(service);
   const adminController = createReviewAdminController(
-    createReviewAdminService({ reviews, products, database, now: () => new Date() }),
+    createReviewAdminService({
+      reviews,
+      products,
+      database,
+      now: () => new Date(),
+      onPublishedChange,
+    }),
   );
   const account = createAccountController(
     createAccountService({
@@ -60,8 +74,9 @@ export function composeReviews(deps: ReviewsDeps): {
   return {
     mountApi(api) {
       api.use(reviewRoutes(reviewController, identity, key));
+      api.use(summaries.publicRoutes);
       api.use(accountRoutes(account, identity, key));
     },
-    adminRoutes: reviewAdminRoutes(adminController),
+    adminRoutes: Router().use(reviewAdminRoutes(adminController), summaries.adminRoutes),
   };
 }

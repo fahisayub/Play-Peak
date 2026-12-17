@@ -19,9 +19,13 @@ import {
 } from './modules/products';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { MongoDatabase } from './platform/database';
+import type { ErrorReporter } from './platform/error-reporting/error-reporter.port';
+import type { Logger } from './platform/logging/logger.port';
 import type { ImageStorage } from './platform/storage/storage.port';
 
 export interface ShopDeps {
+  logger: Logger;
+  reporter: ErrorReporter;
   settings: ApiSettings;
   database: MongoDatabase;
   identity: IdentityProvider;
@@ -38,7 +42,14 @@ export interface Shop {
 }
 
 /** The shop's own features: catalogue, buying, reviews and account, and admin (ARCHITECTURE.md §3). */
-export function composeShop({ settings, database, identity, storage }: ShopDeps): Shop {
+export function composeShop({
+  settings,
+  database,
+  identity,
+  storage,
+  logger,
+  reporter,
+}: ShopDeps): Shop {
   const categories = createMongoCategoryRepository(database.connection);
   const products = createMongoProductRepository(database.connection);
   const imageUrl = (key: string) => storage.publicUrl(key);
@@ -51,6 +62,8 @@ export function composeShop({ settings, database, identity, storage }: ShopDeps)
     products,
     carts: buying.carts,
     addresses: buying.addresses,
+    logger,
+    reporter,
   });
   const admin = composeAdmin({
     settings,

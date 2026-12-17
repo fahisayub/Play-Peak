@@ -53,6 +53,10 @@ export interface ReviewRepository {
     productId: string,
     paging: { page: number; pageSize: number },
   ): Promise<{ items: ReviewRecord[]; total: number }>;
+  /** The newest published reviews that have a title or text, for the summary (spec 005). */
+  listForSummary(productId: string, limit: number): Promise<ReviewRecord[]>;
+  /** Of these review ids, the ones still published, with their versions. An edited review is not among them. */
+  stillPublished(ids: string[]): Promise<Map<string, number>>;
   /** `pending` is oldest first, so the longest wait is answered first; the others are newest first. */
   listForAdmin(input: {
     status: ReviewStatus;

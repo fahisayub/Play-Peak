@@ -132,8 +132,8 @@ async function signedInShopper(
   };
 }
 
-export async function startShop(): Promise<Shop> {
-  const settings = testSettings();
+export async function startShop(overrides: Record<string, string> = {}): Promise<Shop> {
+  const settings = testSettings(overrides);
   const storage = createMemoryStorage();
   const c = await compose(settings, { storage });
   // A unique index is built in the background; wait for it so a test about duplicates never races it.

@@ -13,3 +13,8 @@ export const putReviewBody = z.object({
 });
 
 export type PutReviewBody = z.infer<typeof putReviewBody>;
+
+/** The team hides a summary, or shows it again (spec 005, SUM-11). */
+export const setSummaryHiddenBody = z.object({ hidden: z.boolean() });
+
+export type SetSummaryHiddenBody = z.infer<typeof setSummaryHiddenBody>;

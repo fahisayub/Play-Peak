@@ -1,4 +1,4 @@
-import type { OrderStatus, ReviewStatus, UserRole } from '@playpeak/shared';
+import type { OrderStatus, ReviewStatus, ReviewSummaryView, UserRole } from '@playpeak/shared';
 import type { OrderData, OrderSummaryData } from '@/features/orders/order-types';
 
 export interface AdminCategory {
@@ -39,6 +39,19 @@ export interface AdminReview {
   createdAt: string;
   status: ReviewStatus;
   version: number;
+}
+
+/** A "Customers say" summary as the team sees it (spec 005). */
+export interface AdminSummary {
+  productId: string;
+  productName: string;
+  summary: ReviewSummaryView | null;
+  model: string | null;
+  hidden: boolean;
+  /** False when a review it used was removed or edited, so it is not shown until rewritten. */
+  stillValid: boolean;
+  lastAttemptAt: string | null;
+  lastFailure: string | null;
 }
 
 /** A person with a staff role, as the Team screen shows them. */

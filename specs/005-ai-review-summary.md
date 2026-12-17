@@ -1,6 +1,6 @@
 # 005. Reviews, ratings and an AI "Customers say" summary
 
-Status: **draft, waiting for your answers to Q84 to Q95.** No feature code is written. The only changes so far are the settings names for the Gemini key (`.env.example`, the settings schema, `SETUP.md`).
+Status: **built and verified, except the live Gemini call** (it needs your key; see "Live check"). Q84 to Q95 were confirmed as recommended (`DECISIONS.md` 149). You then asked for the AI service to be swappable, with a second model to fall back on; that is in (entry 150).
 
 ## Problem
 
@@ -139,20 +139,20 @@ Read on 2026-12-17. Google's own pages were read directly; where only third-part
 
 - **New collection `review_summaries`** (one per product, unique on `productId`): `text`, `tags[{aspect, value, mentions}]`, `reviewCount`, `sourceReviewIds`, `model`, `generatedAt`, `hidden` (and who, when), `lastAttemptAt`, `lastFailure` (a short code of ours, never Google's message). Owned by the reviews module; the model file is imported only by its Mongo repository.
 - **New collection `ai_usage`** (one per UTC day): a counter used for the daily cap, changed atomically.
-- **`GET /products/:slug/reviews`** gains `summary: { text, tags[{aspect, value, label, tone}], reviewCount, updatedAt } | null`. Nothing else changes.
+- **`GET /products/:slug/review-summary`** (public, a separate endpoint; see "Changes made while building") answers `{ text, tags[{aspect, value, label, tone}], reviewCount, updatedAt }` or `null`. The reviews list is unchanged.
 - **Admin:** `GET /admin/review-summaries`, `PATCH /admin/review-summaries/:productId` (`{ hidden }`), `POST /admin/review-summaries/:productId/regenerate`. All need `reviews:moderate`.
-- **Settings (added now):** `AI_PROVIDER` (`gemini` or `fake`, default `gemini`), `GEMINI_API_KEY` (optional), `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
+- **Settings:** `AI_PROVIDERS` (a comma-separated list, in order of use; `gemini` or `fake`; default `gemini`), `GEMINI_API_KEY` (optional), `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (optional; tried when the first model fails).
 - Docs to update when built: PRD (REV-4), API.md, DATA-MODEL.md, SCREENS.md, SECURITY.md, TEST-PLAN.md, DESIGN.md ("Customers say"), SETUP.md, privacy page.
 
 ## Third-party dependencies
 
 - **Google Gemini API**, behind the new `ReviewSummarizer` port in `apps/api/src/platform/ai/` (same layout as the geocoder: port, choice, contract, `providers/gemini`, `providers/fake`).
 - **No new package.** The adapter uses `fetch`, and its answers are checked with our own Zod schemas. Google's `@google/genai` package (from 2.3.0 for the Interactions API) would add a dependency for one request. If we add it later, it goes only inside `providers/gemini/`, with the record RULES section 5 asks for.
-- **Why Google:** you chose it and hold the key. **Maintained:** by Google; terms effective 23 March 2026. **Licence:** a service under Google's terms, not a package. **Removal:** delete `providers/gemini/`, set `AI_PROVIDER` to another adapter; the summaries already stored keep working.
+- **Why Google:** you chose it and hold the key. **Maintained:** by Google; terms effective 23 March 2026. **Licence:** a service under Google's terms, not a package. **Removal:** delete `providers/gemini/` and its registry line, and change `AI_PROVIDERS`; the summaries already stored keep working.
 
 ## Live check
 
-I cannot call Gemini without your key, and I will never read it. After you put `GEMINI_API_KEY` in `.env`, I run the API, which reads it itself, and make one real call on a demo product. That check settles the three things I could only read about: the exact request and answer shape, whether `Api-Revision` is needed, and the field names for temperature and thinking. **Until it passes, the Gemini adapter is built to the documents and marked unverified.** It sends the demo reviews (invented) to Google's free tier; that is the only data involved.
+I cannot call Gemini without your key, and I will never read it. After you put `GEMINI_API_KEY` in `.env`, I run the API, which reads it itself, and make one real call on a demo product. That check settles the three things I could only read about: the exact request and answer shape, whether `Api-Revision` is needed, and the field names for temperature and thinking. **Until it passes, the Gemini adapter is built to the documents and marked unverified.** Status: not yet run (no key in `.env`). It sends the demo reviews (invented) to Google's free tier; that is the only data involved.
 
 ## Tasks
 
@@ -166,6 +166,14 @@ I cannot call Gemini without your key, and I will never read it. After you put `
 8. Tests: unit, API integration, web, and Playwright (seed three reviews, see the summary, reject one, see it go; admin Hide).
 9. Docs, DECISIONS, Build plan, verification, local commit.
 
+## Changes made while building
+
+- **The AI service is swappable, with a fallback** (your request after the answers). The port's `summarize` returns `{ draft, model }`, so the model that wrote a summary is the one recorded. `AI_PROVIDERS` names the writers in order, `GEMINI_FALLBACK_MODEL` adds a second Gemini model, and `withFallback` (`platform/ai/summarizer.fallback.ts`) tries the next writer when one fails for any reason (down, quota, rejected, refused, wrong shape). The one place that knows which services exist is the registry in `summarizer.choice.ts`. Adding a service means a folder under `providers/`, one registry line and its name in the setting. The value checks stay in `packages/shared`, so every adapter is held to the same rules.
+- **The public summary is its own endpoint**, `GET /products/:slug/review-summary`, and not a field on the reviews list (the spec said field). Reason: the reviews list is called for every page of "Show more"; the summary is read once per product page, and a separate call keeps the list unchanged and lets a failure of one not touch the other. The page asks for both at once.
+- **The write hooks:** the review service and the admin review service call an optional `onPublishedChange(productId)` after a published review is saved, edited, removed or taken down, and the summary service rebuilds from it after the 30 second wait. A page view with a different published count also starts a rebuild (catch-up), within the same limits.
+- **No new package**, as planned: `fetch` and our own Zod schemas.
+- **Daily limit** is a fixed number in code (100 a day, UTC), not a setting; change it in `SUMMARY_TIMING`.
+
 ## Open questions
 
-See `DECISIONS.md`, "Waiting for your decision", Q84 to Q95, each with a recommendation.
+None. Q84 to Q95 were confirmed (`DECISIONS.md` 149).

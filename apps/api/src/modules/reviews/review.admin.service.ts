@@ -3,7 +3,7 @@ import type { Database } from '../../platform/database';
 import { AppError } from '../../platform/http/app-error';
 import type { ProductRepository } from '../products';
 import { toAdminReviewView, type AdminReviewView } from './review.presenter';
-import type { ReviewRepository } from './review.repository';
+import type { ReviewRecord, ReviewRepository } from './review.repository';
 import { ratingOf } from './review.service';
 
 export interface ReviewAdminService {
@@ -19,13 +19,19 @@ export interface ReviewAdminService {
   ): Promise<AdminReviewView>;
 }
 
+/** A review that joined or left the published set changes its product's summary (spec 005). */
+const enteredOrLeftPublished = (before: ReviewRecord, after: ReviewRecord): boolean =>
+  before.status !== after.status && (before.status === 'published' || after.status === 'published');
+
 export function createReviewAdminService(deps: {
   reviews: ReviewRepository;
   products: Pick<ProductRepository, 'findStockByIds' | 'adjustRating'>;
   database: Database;
   now: () => Date;
+  /** Called when a review enters or leaves the published set, so its summary can be rewritten (spec 005). */
+  onPublishedChange?: (productId: string) => void;
 }): ReviewAdminService {
-  const { reviews, products, database, now } = deps;
+  const { reviews, products, database, now, onPublishedChange } = deps;
 
   async function nameOf(productId: string): Promise<string> {
     const [product] = await products.findStockByIds([productId]);
@@ -64,7 +70,9 @@ export function createReviewAdminService(deps: {
           'STALE_VERSION',
           'This review changed since you opened it. Reload the list and try again.',
         );
-      return toAdminReviewView(result.review, await nameOf(result.review.productId));
+      const { before, review } = result;
+      if (enteredOrLeftPublished(before, review)) onPublishedChange?.(review.productId);
+      return toAdminReviewView(review, await nameOf(review.productId));
     },
   };
 }

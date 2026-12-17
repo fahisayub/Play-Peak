@@ -77,6 +77,7 @@ Every requirement is needed for version 1. All changes are saved in the database
 | REV-1 | Read reviews | A product page shows the average rating, the number of reviews and the published reviews, or "No reviews yet"; cards show the rating once there is one |
 | REV-2 | Write a review | Only a shopper with a delivered order for the product can give 1 to 5 stars with optional words, then change or delete it; one per product |
 | REV-3 | Check reviews | A review shows only after an admin publishes it; an admin can reject or take one down but never change its words |
+| REV-4 | Customers say | A product with 3 or more published reviews with words shows 2 to 3 sentences and up to 4 tags ("Fun: high", "Rules: confusing") written by AI from those reviews, labelled "AI-generated from customer reviews" with how many reviews and when. It is written in the background and stored, so a page view never waits for AI; it hides at once if a review it used is removed or edited; it updates when the published reviews change; without an AI key the shop shows none. Admin and manager can hide it or ask for a new one, never edit its words (spec 005) |
 
 Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 44px touch targets.
 

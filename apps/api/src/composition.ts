@@ -64,7 +64,7 @@ export async function compose(
     ? { storage: options.storage, kind: 'injected' as const }
     : chooseStorage(settings);
   const webOrigin = new URL(settings.BETTER_AUTH_URL).origin;
-  const shop = composeShop({ settings, database, identity, storage });
+  const shop = composeShop({ settings, database, identity, storage, logger, reporter });
   const app = createApp({
     settings,
     logger,

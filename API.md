@@ -28,6 +28,7 @@
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
 | 503 | `LOOKUP_UNAVAILABLE` | The map service behind "Use my location" cannot answer |
+| 503 | `SUMMARY_UNAVAILABLE` | Admin asked for a new "Customers say" summary but no AI service is set up |
 
 ### Rate limits
 
@@ -88,6 +89,9 @@ The list shape plus description, brand, sku, gtin (if set), countryOfOrigin, box
 
 ### `GET /products/:slug/reviews`
 Query: `page` (1), `pageSize` (10, max 50). Published only, newest first: `[ { id, authorName, rating, title, body, createdAt } ]` with the usual page `meta`. Archived or unknown product: 404.
+
+### `GET /products/:slug/review-summary`
+The stored "Customers say" summary: `{ text, tags: [ { aspect, value, label, tone } ], reviewCount, updatedAt }`, or `null` when there is none, it is hidden, fewer than 3 reviews with words exist, or a review it used was removed or edited. It only reads what is stored and never calls the AI service. `tone` is `good`, `neutral` or `watch`; `label` is our wording ("Rules: confusing"). Unknown product: 404.
 
 ### `GET /categories`
 `[ { id, name, slug, description } ]`
@@ -209,6 +213,9 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account. `customers:disable` (admins only) |
 | `GET /admin/reviews` | `status` (`pending` by default), `cursor`, `limit` (20, max 100) | Review with product name and `version`; `meta.nextCursor`. Waiting reviews come oldest first |
 | `PATCH /admin/reviews/:id` | `{ "status": "published" | "rejected", "version" }` | Review; `STALE_VERSION`. Words and rating cannot be changed |
+| `GET /admin/review-summaries` | | `{ enabled, items }`; `enabled` is false when no AI service is set up. Each item: `productId`, `productName`, `summary`, `model`, `hidden`, `stillValid`, `lastAttemptAt`, `lastFailure` (our code: `quota`, `down`, `rejected`, `refused`, `shape`, `daily_limit`). `reviews:moderate` |
+| `PATCH /admin/review-summaries/:productId` | `{ "hidden": true }` | The item. A hidden summary stays hidden until shown. `reviews:moderate` |
+| `POST /admin/review-summaries/:productId/regenerate` | | `{ outcome, item }` (`ready`, `none`, `failed`, `waiting`); ignores the 10 minute pause but not the daily limit; `SUMMARY_UNAVAILABLE` when no AI service is set up. `reviews:moderate` |
 | `POST /admin/uploads` | `{ contentType, size }` | `{ uploadUrl, key, headers, expiresAt }` |
 | `GET /admin/team` | `cursor`, `limit` | Staff: id, name, email, role, createdAt; `meta.nextCursor`. `team:manage` |
 | `POST /admin/team` | `{ email, role }`, role `manager` or `admin` | 201 team member; 404 when no account has that email; `INVALID_STATE` for a disabled or closed account. `team:manage` |
@@ -243,6 +250,7 @@ Cloudflare R2 does not support form-`POST` uploads, the usual way to have storag
 | ORD-1, ORD-2 | Orders | History, detail |
 | REV-1, REV-2 | `GET /products/:slug/reviews`, §7 | Product page, order detail |
 | REV-3 | Admin reviews | Admin reviews |
+| REV-4 | `GET /products/:slug/review-summary`, admin review summaries | Product page, admin reviews |
 | ADM-1, ADM-2, ADM-6 | Admin products, uploads | Admin products |
 | ADM-3 | Admin categories | Categories |
 | ADM-4 | Admin orders | Admin orders |
