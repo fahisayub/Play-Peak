@@ -38,7 +38,7 @@ export interface NewOrder extends OrderPricing {
   currency: string;
   address: OrderAddressRecord;
   paymentId: string;
-  paymentResult: { provider: string; providerRef?: string; outcome: string };
+  paymentResult: { provider: string; providerRef?: string; method?: string; outcome: string };
   idempotencyKey: string;
   placedAt: Date;
 }

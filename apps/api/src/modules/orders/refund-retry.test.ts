@@ -35,6 +35,7 @@ function checkoutWithRefund(refund: PaymentProvider['refund']) {
     bundleCategoryId: async () => null,
     nextOrderNumber: () => nextOrderNumber(connection),
     now: () => new Date(),
+    report: () => {},
     presentOrder: async () => {
       throw new Error('not needed here');
     },

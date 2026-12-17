@@ -42,19 +42,13 @@ export interface Shop {
 }
 
 /** The shop's own features: catalogue, buying, reviews and account, and admin (ARCHITECTURE.md §3). */
-export function composeShop({
-  settings,
-  database,
-  identity,
-  storage,
-  logger,
-  reporter,
-}: ShopDeps): Shop {
+export function composeShop(deps: ShopDeps): Shop {
+  const { settings, database, identity, storage, logger, reporter } = deps;
   const categories = createMongoCategoryRepository(database.connection);
   const products = createMongoProductRepository(database.connection);
   const imageUrl = (key: string) => storage.publicUrl(key);
   const catalogue = createProductService({ products, categories, imageUrl });
-  const buying = composeBuying({ settings, database, identity, products, categories, imageUrl });
+  const buying = composeBuying({ ...deps, products, categories, imageUrl });
   const reviews = composeReviews({
     settings,
     database,

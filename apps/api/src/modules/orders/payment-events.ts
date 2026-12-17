@@ -70,30 +70,8 @@ export async function handleWebhook(
   // Not known yet: the reference may not be saved a moment after we asked. An error makes the provider try again.
   if (!payment) throw new AppError('INTERNAL', 'The payment is not known yet.');
   if (event.kind === 'failed') return applyFailure(deps, payment, event);
-  await completeCheckout(deps, payment.id, { provider: provider.id, eventId: event.eventId });
-}
-
-/** The daily job (OPERATIONS.md §6): asks again for money that could not be returned the first time. */
-export async function retryRefunds(
-  deps: CheckoutDeps,
-  limit: number,
-): Promise<{ tried: number; refunded: number }> {
-  const waiting = await deps.payments.listRefundPending(limit);
-  let refunded = 0;
-  for (const payment of waiting) {
-    const provider = deps.registry.get(payment.provider);
-    if (!provider || !payment.providerRef) continue;
-    try {
-      const result = await provider.refund({
-        providerRef: payment.providerRef,
-        amountMinor: payment.amountMinor,
-        idempotencyKey: payment.id,
-      });
-      if (result.status === 'refunded' && (await deps.payments.markRefunded(payment.id)))
-        refunded++;
-    } catch {
-      // Stays refund_pending; tomorrow's run tries again.
-    }
-  }
-  return { tried: waiting.length, refunded };
+  await completeCheckout(deps, payment.id, {
+    event: { provider: provider.id, eventId: event.eventId },
+    ...(event.charge ? { charge: event.charge } : {}),
+  });
 }

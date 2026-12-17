@@ -56,7 +56,7 @@ export interface OrderDoc {
   status: OrderStatus;
   statusHistory: StatusChangeDoc[];
   paymentId: Types.ObjectId;
-  paymentResult: { provider: string; providerRef?: string; outcome: string };
+  paymentResult: { provider: string; providerRef?: string; method?: string; outcome: string };
   idempotencyKey: string;
 }
 
@@ -133,6 +133,7 @@ const schema = new Schema<OrderDoc>(
     paymentResult: {
       provider: { type: String, required: true },
       providerRef: String,
+      method: String,
       outcome: { type: String, required: true },
     },
     idempotencyKey: { type: String, required: true },

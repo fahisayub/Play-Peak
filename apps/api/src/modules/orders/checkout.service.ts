@@ -4,9 +4,9 @@ import {
   availableProviders,
   handleWebhook,
   paymentStatus,
-  retryRefunds,
   type PaymentStatusView,
 } from './payment-events';
+import { retryRefunds } from './refunds';
 import type { OrderView } from './order.presenter';
 import { placeOrder, type PlaceResult } from './place-order';
 import type { Payer } from './started-payment';
