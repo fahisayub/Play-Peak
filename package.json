@@ -13,6 +13,7 @@
     "test": "bun run --filter '*' test && bun test scripts",
     "build": "bun run --filter '*' build",
     "start": "node scripts/start.mjs",
+    "logs:export": "node scripts/export-sessions.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deps": "depcruise apps packages --config .dependency-cruiser.cjs",

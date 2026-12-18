@@ -89,9 +89,10 @@ packages/config  Shared TypeScript settings
 seed/            The product list (images are not committed)
 docs/            The design and planning documents (PRD, RULES, ARCHITECTURE, DESIGN, SETUP and the rest)
 docs/specs/      One spec per feature, started from _TEMPLATE.md
+logs/            Transcripts of the Claude Code sessions, one file per day, secrets removed (bun run logs:export)
 ```
 
-In the repository root only four documents stay: this README, `CLAUDE.md` (instructions for Claude Code), `DECISIONS.md` (why things are the way they are) and `Build plan.md` (what to do next). Everything else that describes the product, the rules or the design is in `docs/`.
+In the repository root only four documents stay (and the `logs/` folder): this README, `CLAUDE.md` (instructions for Claude Code), `DECISIONS.md` (why things are the way they are) and `Build plan.md` (what to do next). Everything else that describes the product, the rules or the design is in `docs/`.
 
 ## Working rules
 

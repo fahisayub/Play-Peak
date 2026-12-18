@@ -2,7 +2,7 @@
 
 Online toy and board game store: parents shop by a child's age and the number of players. Built, and live at **https://playpeak.rehours.com** (one Render service, free plan, so it sleeps after 15 quiet minutes). It is a demo shop: nothing is shipped, and **Razorpay runs in test mode** (`rzp_test_` keys, `ALLOW_LIVE_PAYMENTS=false`, test cards and UPI ids only, no real money). Real money needs the go-live list in `docs/SETUP.md` section 7a. Changes still start from a spec.
 
-The repository root keeps only `README.md`, `CLAUDE.md`, `DECISIONS.md` and `Build plan.md`. Every other document, including the specs, is in `docs/`. If you move or rename a document, update every reference to it (search for the old name, code comments and config included) and add a `DECISIONS.md` entry.
+The repository root keeps only `README.md`, `CLAUDE.md`, `DECISIONS.md` and `Build plan.md` as documents, plus the `logs/` folder of session transcripts. Every other document, including the specs, is in `docs/`. If you move or rename a document, update every reference to it (search for the old name, code comments and config included) and add a `DECISIONS.md` entry.
 
 ## Read before working
 
@@ -36,7 +36,8 @@ Read the files the task touches. `docs/PRD.md` wins over the others on what the 
 | `apps/api` | Express 5, Mongoose, Better Auth. `src/modules/<name>` business code, `src/platform/<port>` vendor ports, `src/composition-*.ts` wiring, `src/config/settings.ts` the settings schema, `src/seed`, `src/backup` |
 | `apps/e2e` | Playwright browser tests with their own database and ports |
 | `packages/shared` | Zod schemas, money, dates, permissions and constants used by both apps |
-| `scripts/` | `start.mjs` and `supervisor.mjs`: the one start command that runs both programs |
+| `scripts/` | `start.mjs` and `supervisor.mjs`: the one start command that runs both programs; `export-sessions.mjs`: writes `logs/` |
+| `logs/` | Readable, redacted transcripts of the Claude Code sessions, one file per day. Made by `bun run logs:export`; never edited by hand, never holds a secret (`logs/README.md`) |
 | `seed/` | The product list. Pictures live in `seed/images/` and are never committed |
 | `.github/workflows` | `ci.yml` (every PR and push to `main`), `daily.yml` (checks the live site and backs up the database), `sweep-payments.yml` (every 15 minutes) |
 
@@ -47,6 +48,7 @@ Read the files the task touches. `docs/PRD.md` wins over the others on what the 
 | `bun run check` | Prettier, ESLint, typecheck, dependency boundaries, unused code and all tests. Run it before every commit |
 | `bun run dev` | Web on 3000 and API on 4000 |
 | `bun run test` / `bun run e2e` | Unit and integration tests / browser tests (`--project=chrome` runs one engine) |
+| `bun run logs:export` | Rewrites `logs/` from the saved Claude Code sessions; stops without writing if its leak scan finds anything |
 | `bun run seed` / `bun run role:set -- <email> <admin\|manager\|shopper>` | Fill the database / change a role (the person must have signed up) |
 | `bun run build` / `bun run start` | Build both apps / run both together, as the live service does |
 
