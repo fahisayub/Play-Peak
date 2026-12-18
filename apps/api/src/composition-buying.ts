@@ -139,6 +139,6 @@ export function composeBuying(deps: BuyingDeps): Buying {
       api.use(checkoutRoutes(controllers.checkout, identity, key));
       api.use(orderRoutes(controllers.order, identity, key));
     },
-    mountWebhooks: (server) => void server.use(paymentWebhookRoutes(controllers.checkout)),
+    mountWebhooks: (server) => void server.use(paymentWebhookRoutes(controllers.checkout, key)),
   };
 }

@@ -95,6 +95,8 @@ export interface PaymentRepository {
   findOwned(userId: string, id: string): Promise<PaymentRecord | null>;
   findById(id: string): Promise<PaymentRecord | null>;
   /** The shopper's one payment that is still waiting, if they have one. */
+  /** Payments still waiting that were started before `before`, oldest first. */
+  listPendingBefore(before: Date, limit: number): Promise<PaymentRecord[]>;
   findPending(userId: string): Promise<PaymentRecord | null>;
   findByProviderRef(provider: string, providerRef: string): Promise<PaymentRecord | null>;
   findByProviderPaymentRef(provider: string, ref: string): Promise<PaymentRecord | null>;

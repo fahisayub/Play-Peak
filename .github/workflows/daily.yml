@@ -1,7 +1,8 @@
 name: Daily
 
 # One run a day: check the live site is up (which also keeps the free database from pausing), back the
-# database up, and try refunds that could not be returned the first time (OPERATIONS.md sections 4 to 6).
+# database up (OPERATIONS.md sections 4 to 6). Refunds that could not be returned are retried by the payment
+# sweep (sweep-payments.yml), every 15 minutes.
 # Every step that needs a secret is skipped until that secret is added, so this file is safe before setup.
 on:
   schedule:

@@ -175,6 +175,9 @@ Sending the same key again returns the first result (200 for a completed order).
 ### `GET /payments/open` (S)
 `{ "paymentId", "createdAt" }` for the shopper's payment that is still waiting, or `null`. Checkout uses it for "We are still confirming a payment you started."
 
+### `POST /internal/payments/sweep` (internal key)
+Not for browsers: it carries the shop's `X-Internal-Key` and is outside the origin check, like the webhooks (path `/api/v1/internal/payments/sweep`). Asks the provider about every payment waiting over 15 minutes (oldest 50), finishes paid ones, closes ones unpaid for 24 hours, and retries owed refunds. `{ "checked", "completed", "closed", "refunded" }`. Wrong or missing key is 401. Safe to run twice at once. Called every 15 minutes by `.github/workflows/sweep-payments.yml`.
+
 ### Webhook events
 A provider's events are put into four kinds: **paid** (makes the order, or refunds money for a closed payment), **failed** (closes the payment; a provider whose failures are per attempt never sends it), **recheck** (something changed: ask the provider, then act as for paid) and **refund** (a refund we asked for finished, or one made outside the shop is noted on the payment's timeline and reported). An event for an unknown payment answers 500 while it is under 15 minutes old and 200 after, so unrelated traffic can never get a webhook switched off. A charge for a different amount or currency never becomes an order.
 

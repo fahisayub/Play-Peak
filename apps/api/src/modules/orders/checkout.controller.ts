@@ -9,8 +9,11 @@ export interface CheckoutController {
   paymentStatus: RequestHandler;
   confirm: RequestHandler;
   openPayment: RequestHandler;
+  sweep: RequestHandler;
   webhook: RequestHandler;
 }
+
+const SWEEP_BATCH = 50;
 
 /** Runs a handler and sends its result as `{ data }`, or passes the error on. */
 const answering =
@@ -47,6 +50,7 @@ export function createCheckoutController(service: CheckoutService): CheckoutCont
       service.confirm(user(req), String(req.params.id), (req.body as ConfirmPaymentBody).proof),
     ),
     openPayment: answering((req) => service.openPayment(user(req))),
+    sweep: answering(() => service.sweep(SWEEP_BATCH)),
     async webhook(req, res, next) {
       try {
         await service.webhook(String(req.params.provider), req.body as Buffer, req.headers);

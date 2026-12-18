@@ -11,6 +11,7 @@ import {
 import type { OrderView } from './order.presenter';
 import { placeOrder, type PlaceResult } from './place-order';
 import { retryRefunds } from './refunds';
+import { sweepPayments, type SweepResult } from './sweep-payments';
 import type { Payer } from './started-payment';
 
 /** What `POST /orders` answers: the order is shown as the shopper sees it. */
@@ -31,6 +32,8 @@ export interface CheckoutService {
   /** The payment the shopper started and has not finished, or null. */
   openPayment(userId: string): Promise<{ paymentId: string; createdAt: string } | null>;
   webhook(providerId: string, rawBody: Buffer, headers: IncomingHttpHeaders): Promise<void>;
+  /** The scheduled safety net: finishes or closes stuck payments and retries owed refunds. */
+  sweep(limit: number): Promise<SweepResult>;
   retryRefunds(limit: number): Promise<{ tried: number; refunded: number }>;
 }
 
@@ -48,6 +51,7 @@ export function createCheckoutService(deps: CheckoutDeps): CheckoutService {
     openPayment: (userId) => openPaymentOf(deps, userId),
     webhook: (providerId, rawBody, headers) =>
       handleWebhook(deps, providerId, { rawBody, headers }),
+    sweep: (limit) => sweepPayments(deps, limit),
     retryRefunds: (limit) => retryRefunds(deps, limit),
   };
 }

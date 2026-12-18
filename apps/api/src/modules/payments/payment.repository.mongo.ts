@@ -180,6 +180,15 @@ class MongoPaymentRepository implements PaymentRepository {
     return result.modifiedCount === 1;
   }
 
+  async listPendingBefore(before: Date, limit: number) {
+    const docs = await this.Payment.find({ status: 'pending', createdAt: { $lte: before } })
+      .sort({ createdAt: 1 })
+      .limit(limit)
+      .lean()
+      .exec();
+    return docs.map((doc) => toRecord(doc));
+  }
+
   async listRefundPending(limit: number) {
     const docs = await this.Payment.find({ status: 'refund_pending' })
       .sort({ updatedAt: 1 })

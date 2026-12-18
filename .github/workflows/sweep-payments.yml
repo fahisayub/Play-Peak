@@ -1,0 +1,33 @@
+name: Sweep payments
+
+# Every 15 minutes: asks the payment provider about payments that nobody told us the result of (a shopper who
+# paid and closed the tab, a webhook that never arrived), gives up on ones unpaid for 24 hours, and tries owed
+# refunds again (spec 007, RZP-7; OPERATIONS.md). It is a backstop: the webhook and the shopper's own status
+# reads do the main work. GitHub may delay a run, and pauses schedules in a public repository after 60 days
+# without activity. Skipped until both values below are added, so this file is safe before setup.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sweep-payments
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SWEEP_URL: ${{ vars.SWEEP_URL }}
+      INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
+    steps:
+      - name: Sweep
+        if: ${{ env.SWEEP_URL != '' && env.INTERNAL_API_KEY != '' }}
+        # A sleeping free service takes about a minute to wake, so allow time and try a few times.
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 \
+            --request POST --header "X-Internal-Key: $INTERNAL_API_KEY" "$SWEEP_URL"
