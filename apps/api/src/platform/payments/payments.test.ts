@@ -7,8 +7,10 @@ const SECRET = 'test-webhook-secret';
 const fake = () => createFakeProvider({ webhookSecret: SECRET, production: false });
 
 paymentProviderContract('fake', fake, {
-  sign: (body) => ({ 'x-fake-signature': signFakeWebhook(SECRET, body) }),
-  event: { eventId: 'evt_1', providerRef: 'fake_pay_1', outcome: 'completed' },
+  webhook: {
+    sign: (body) => ({ 'x-fake-signature': signFakeWebhook(SECRET, body) }),
+    event: { eventId: 'evt_1', providerRef: 'fake_pay_1', outcome: 'completed' },
+  },
 });
 
 describe('fake provider', () => {

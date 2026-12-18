@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import type { Express, Router } from 'express';
 import type { ApiSettings } from './config/settings';
 import {
@@ -37,8 +36,7 @@ import type { ErrorReporter } from './platform/error-reporting/error-reporter.po
 import type { Logger } from './platform/logging/logger.port';
 import { nextOrderNumber, type MongoDatabase } from './platform/database';
 import { chooseGeocoder } from './platform/geocoding/geocoder.choice';
-import { createPaymentRegistry } from './platform/payments/payment.registry';
-import { createFakeProvider } from './platform/payments/providers/fake/fake.provider';
+import { choosePaymentRegistry } from './platform/payments/payment.choice';
 
 export interface BuyingDeps {
   settings: ApiSettings;
@@ -72,19 +70,6 @@ function paymentReport(logger: Logger, reporter: ErrorReporter) {
   };
 }
 
-function paymentRegistry(settings: ApiSettings) {
-  return createPaymentRegistry(settings.ENABLED_PAYMENT_PROVIDERS, {
-    // The test payment signs its own webhooks with a secret derived from the sign-in secret, so none more is needed.
-    fake: () =>
-      createFakeProvider({
-        production: settings.NODE_ENV === 'production',
-        webhookSecret: createHmac('sha256', settings.BETTER_AUTH_SECRET)
-          .update('fake-payment-webhook')
-          .digest('hex'),
-      }),
-  });
-}
-
 function checkoutServices(shop: BuyingDeps, carts: CartRepository, addresses: AddressRepository) {
   const { settings, database, products, categories, logger, reporter } = shop;
   const { connection } = database;
@@ -97,7 +82,7 @@ function checkoutServices(shop: BuyingDeps, carts: CartRepository, addresses: Ad
     carts,
     addresses,
     products,
-    registry: paymentRegistry(settings),
+    registry: choosePaymentRegistry(settings),
     bundleCategoryId: createBundleCategoryId(categories),
     nextOrderNumber: () => nextOrderNumber(connection),
     now,

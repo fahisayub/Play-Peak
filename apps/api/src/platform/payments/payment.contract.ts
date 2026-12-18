@@ -5,9 +5,14 @@ import { PaymentProofError, type PaymentProvider, type StartedPayment } from './
 export function paymentProviderContract(
   name: string,
   create: () => PaymentProvider,
-  /** Adapters that can sign a webhook for tests give the signer, so the signature checks run. */
-  webhook?: { sign(body: Buffer): Record<string, string>; event: object },
+  options: {
+    /** Adapters that can sign a webhook for tests give the signer, so the signature checks run. */
+    webhook?: { sign(body: Buffer): Record<string, string>; event: object };
+    /** Adapters that cannot refund before money was taken give a way to take it, so the refund check runs. */
+    pay?: (payment: StartedPayment) => Promise<void>;
+  } = {},
 ): void {
+  const { webhook, pay } = options;
   describe(`PaymentProvider contract: ${name}`, () => {
     const request = {
       paymentId: 'pay_1',
@@ -74,7 +79,9 @@ export function paymentProviderContract(
 
     it('answers a refund with refunded or refund_pending', async () => {
       const provider = create();
-      const { providerRef, amountMinor } = await started(provider);
+      const payment = await started(provider);
+      await pay?.(payment);
+      const { providerRef, amountMinor } = payment;
       const result = await provider.refund({
         providerRef,
         amountMinor,
