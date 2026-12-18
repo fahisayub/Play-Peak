@@ -9,6 +9,7 @@ describe('permissions', () => {
       'orders:manage',
       'reviews:moderate',
       'customers:view',
+      'payments:view',
     ]);
     expect(PERMISSIONS.filter((p) => can('admin', p))).toEqual([...PERMISSIONS]);
   });
@@ -16,6 +17,13 @@ describe('permissions', () => {
   it('keeps disabling customers and the team for admins only', () => {
     expect(can('manager', 'customers:disable')).toBe(false);
     expect(can('manager', 'team:manage')).toBe(false);
+  });
+
+  it('lets managers see payments but only admins move money', () => {
+    expect(can('manager', 'payments:view')).toBe(true);
+    expect(can('manager', 'payments:refund')).toBe(false);
+    expect(can('admin', 'payments:refund')).toBe(true);
+    expect(can('shopper', 'payments:view')).toBe(false);
   });
 
   it('knows who is staff and treats an unknown stored role as a shopper', () => {

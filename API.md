@@ -24,7 +24,7 @@
 | 401 | `UNAUTHENTICATED` | Signed out |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED` | Wrong role, disabled |
 | 404 | `NOT_FOUND` | Missing, or not yours |
-| 409 | `OUT_OF_STOCK`, `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
+| 409 | `OUT_OF_STOCK`, `STOCK_RESERVED` (other shoppers are paying for the units), `CART_CHANGED`, `PRODUCT_UNAVAILABLE`, `PAYMENT_FAILED`, `INVALID_STATE`, `DUPLICATE`, `CATEGORY_IN_USE`, `STALE_VERSION`, `STALE_STOCK`, `LIMIT_REACHED`, `REVIEW_NOT_ALLOWED` | Conflicts |
 | 429 | `RATE_LIMITED` | With `Retry-After` |
 | 500 | `INTERNAL` | No internal detail |
 | 503 | `LOOKUP_UNAVAILABLE` | The map service behind "Use my location" cannot answer |
@@ -105,7 +105,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | `GET /cart` | | Cart | |
 | `GET /cart/count` | | `{ count }` for the header | |
 | `GET /cart/suggestions` | | `{ forName, items }`: up to 3 board games that share the age group or player count of the one board game in the cart, each with `savingMinor` and `match` (`age_and_players`, `age` or `players`). Empty unless the cart holds exactly one board game that counts toward the deal | |
-| `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
+| `PUT /cart/items/:productId` | `{ quantity }` 1–10 | Cart | `OUT_OF_STOCK`, `STOCK_RESERVED`, `PRODUCT_UNAVAILABLE`, `LIMIT_REACHED` |
 | `DELETE /cart/items/:productId` | | Cart | |
 | `DELETE /cart` | | Empty cart | |
 
@@ -122,7 +122,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
     "currency": "INR", "canCheckout": false } }
 ```
 
-`problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `UNAVAILABLE`.
+`problems`: `PRICE_CHANGED`, `NOT_ENOUGH_STOCK`, `RESERVED` (there is stock, but other shoppers are paying for it), `UNAVAILABLE`. A line's `stock` is the units free to this shopper now.
 
 **Bundle deal (spec 003).** `lineTotalMinor` is price times quantity before any deal; `discountMinor` on a line is its share of the deal; `inDeal` says the line counts toward it (a board game that can be bought). `subtotalMinor` is what the buyable lines cost, `discountMinor` what the deal takes off and `totalMinor` what will be paid. Any 2 board games (units, so two copies count) get 10% off every board game unit, worked out once in whole paise on the server (round half up) and shared back to the lines so they add up exactly. Unit prices never change. `deals` is a list so a second deal can be added later.
 
@@ -139,7 +139,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 ## 6. Checkout, payments and orders
 
 ### `GET /payment-providers` (S)
-`[ { "id": "fake", "label": "Test payment" } ]`, the providers that support this country and currency. The web app shows the matching panel.
+`[ { "id": "fake", "label": "Test payment", "mode": "demo" } ]`, the providers that support this country and currency. `mode` is `demo` (moves no money), `test` or `live`. The web app shows the matching panel.
 
 ### `POST /orders` (S)
 
@@ -157,15 +157,29 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | --- | --- | --- |
 | Paid at once | 201 | `{ "status": "completed", "order": … }` |
 | Needs another step | 202 | `{ "status": "requires_action", "paymentId", "provider", "clientData" }` |
-| Same key, first payment still pending | 202 | `{ "status": "processing", "paymentId" }`; the web app shows the confirming screen |
+| Same key, first payment still waiting | 202 | `requires_action` again with the same window data when the provider can reopen it (and the hold is renewed); the order itself (200) if it turns out to have been paid; otherwise `{ "status": "processing", "paymentId" }`, and the web app shows the confirming screen |
 | Payment failed | 409 | `PAYMENT_FAILED`; cart kept |
-| Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `PRODUCT_UNAVAILABLE` |
+| Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `STOCK_RESERVED`, `PRODUCT_UNAVAILABLE` |
 | Empty cart | 400 | `VALIDATION_ERROR` |
 
 Sending the same key again returns the first result (200 for a completed order). A new attempt after a failure needs a new key.
 
+**One open payment per shopper (spec 007, RZP-8).** Starting a new checkout first asks the provider about the shopper's older waiting payment: if it was paid, that order is returned (200) and nothing new starts; otherwise it is closed ("Replaced by a newer checkout."). If the provider cannot be asked, `PAYMENT_FAILED` and nothing new starts.
+
 ### `GET /payments/:id` (S, owner)
-`{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`
+`{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`. While the payment is waiting, the provider is asked directly at most once every 10 seconds, so a payment finishes even if the browser and the webhook both failed to tell us.
+
+### `POST /payments/:id/confirm` (S, owner)
+`{ "proof": { "razorpay_payment_id": "…", … } }`: up to 5 short text values the provider's window handed to the browser. The browser is never believed: the provider checks the proof and is asked directly, and only its answer makes an order. Answers like `GET /payments/:id`. A proof that does not belong to the payment is a 400 `VALIDATION_ERROR` and is reported. If the provider cannot be reached the payment stays `pending` and finishes later. For a payment we had already closed, paid money is refunded (`refunded`).
+
+### `GET /payments/open` (S)
+`{ "paymentId", "createdAt" }` for the shopper's payment that is still waiting, or `null`. Checkout uses it for "We are still confirming a payment you started."
+
+### `POST /internal/payments/sweep` (internal key)
+Not for browsers: it carries the shop's `X-Internal-Key` and is outside the origin check, like the webhooks (path `/api/v1/internal/payments/sweep`). Asks the provider about every payment waiting over 15 minutes (oldest 50), finishes paid ones, closes ones unpaid for 24 hours, and retries owed refunds. `{ "checked", "completed", "closed", "refunded" }`. Wrong or missing key is 401. Safe to run twice at once. Called every 15 minutes by `.github/workflows/sweep-payments.yml`.
+
+### Webhook events
+A provider's events are put into four kinds: **paid** (makes the order, or refunds money for a closed payment), **failed** (closes the payment; a provider whose failures are per attempt never sends it), **recheck** (something changed: ask the provider, then act as for paid) and **refund** (a refund we asked for finished, or one made outside the shop is noted on the payment's timeline and reported). An event for an unknown payment answers 500 while it is under 15 minutes old and 200 after, so unrelated traffic can never get a webhook switched off. A charge for a different amount or currency never becomes an order.
 
 ### `POST /payments/webhooks/:provider` (W)
 Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for an unknown or disabled provider; 500 so the provider retries (also when the payment is not known yet, because the event may arrive before our own record is written).
@@ -175,8 +189,9 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | Endpoint | Returns | Errors |
 | --- | --- | --- |
 | `GET /orders?page&pageSize` (12, max 50) | id, orderNumber, createdAt, totalMinor, currency, status | |
+| (order views) | Every order view also carries `paymentMethod` (`upi`, `card`, `netbanking`, `wallet`, `emi` or null, shown as "Paid by UPI"; never the provider's id) and, after a cancel, `refund: { status: "pending" \| "refunded" }` | |
 | `GET /orders/:id` | items (each with `lineTotalMinor` before any deal and `discountMinor`), `subtotalMinor`, `discountMinor`, `deals` `{ id, label, percentOff, amountMinor }` (a copy, so later changes to the deal never alter it), `totalMinor` (what was paid), address, status, statusHistory `{ status, at }`. Orders made before the bundle deal read as no discount | `NOT_FOUND` |
-| `POST /orders/:id/cancel` | Order | `INVALID_STATE` unless Placed |
+| `POST /orders/:id/cancel` | Order. The stock goes back and the whole amount is refunded (a failed refund stays owed and is retried) | `INVALID_STATE` unless Placed |
 
 ## 7. Reviews (S, own)
 
@@ -197,18 +212,23 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 
 | Endpoint | Input | Returns and errors |
 | --- | --- | --- |
-| `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
+| `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `heldUnits` (units shoppers are paying for right now), `version` |
 | `POST /admin/products` | All product fields, with `images` as a list of uploaded keys; `minAge` is set from `boxAge` | 201; `DUPLICATE` |
 | `GET /admin/products/:id` | | Full product |
-| `PATCH /admin/products/:id` | Changed fields and `version` | `STALE_VERSION`, `DUPLICATE` |
+| `PATCH /admin/products/:id` | Changed fields and `version`; with `stock`, also `stockWas` (the stock that was read). An unchanged stock is not written | `STALE_VERSION`, `STALE_STOCK` (the stock moved since it was read), `DUPLICATE` |
 | `DELETE /admin/products/:id` | | `{ "outcome": "deleted" | "archived" }` |
 | `POST /admin/products/:id/restore` | | Product |
 | `GET /admin/categories` | | With `productCount` |
 | `POST /admin/categories`, `PATCH /admin/categories/:id` | name, description | `DUPLICATE` |
 | `DELETE /admin/categories/:id` | | `CATEGORY_IN_USE` |
 | `GET /admin/orders` | `status`, `cursor`, `limit` (20, max 100) | Rows with customer name; `meta.nextCursor` |
-| `GET /admin/orders/:id` | | Order with payment result and history |
+| `GET /admin/orders/:id` | | Order with `payment` (provider, `method`, outcome, `paymentId`, `providerPaymentRef`, `status`, `refundedAt`) and history |
 | `PATCH /admin/orders/:id/status` | `{ "status": "packed" }` | `INVALID_STATE` unless it is the next status |
+| `POST /admin/orders/:id/cancel` | `{ "reason" }` (3 to 200 characters) | Admin order. Cancels a **Placed or Packed** order: the stock goes back and the whole amount is refunded; who and why go on the payment's timeline. `INVALID_STATE` for any other status. `payments:refund` (admins) |
+| `GET /admin/payments` | `status`, `q` (order number, shopper email, or a payment or provider id), `cursor`, `limit` (20, max 100) | Rows: `id`, `createdAt`, `customerName`, `amountMinor`, `currency`, `method`, `status`, `order`; `meta: { nextCursor, refundsDue }`. `payments:view` |
+| `GET /admin/payments/:id` | | Payment with `provider`, `providerRef`, `providerPaymentRef`, `refundRef`, `refundedAt`, `failureReason`, `customer`, `items`, `order`, `timeline` (`event`, `at`, `by`, `note`), `canCheck`, `canRetryRefund`. `payments:view` |
+| `POST /admin/payments/:id/check` | | The payment after the provider was asked and the answer acted on, as a webhook would; a `checked` line with the staff name is added. Only while waiting. `payments:view` |
+| `POST /admin/payments/:id/refund-retry` | | The payment after the refund was tried again (same key, so never twice). `INVALID_STATE` unless a refund is due. `payments:refund` (admins) |
 | `GET /admin/customers` | `q`, `cursor`, `limit` | id, name, email, createdAt, disabled |
 | `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account. `customers:disable` (admins only) |
 | `GET /admin/reviews` | `status` (`pending` by default), `cursor`, `limit` (20, max 100) | Review with product name and `version`; `meta.nextCursor`. Waiting reviews come oldest first |

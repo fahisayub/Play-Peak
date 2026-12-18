@@ -8,4 +8,7 @@ export { createOrderAdminService } from './order.admin.service';
 export { createOrderController } from './order.controller';
 export { createMongoOrderRepository } from './order.repository.mongo';
 export { orderRoutes } from './order.routes';
-export { createOrderService } from './order.service';
+export { createOrderService, type OrderRefunds } from './order.service';
+export { createPaymentAdminController } from './payment.admin.controller';
+export { paymentAdminRoutes } from './payment.admin.routes';
+export { createPaymentAdminService } from './payment.admin.service';

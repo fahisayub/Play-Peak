@@ -19,6 +19,8 @@ export interface AdminProduct {
   priceMinor: number;
   currency: string;
   stock: number;
+  /** Units other shoppers are paying for right now. */
+  heldUnits?: number;
   hasSmallParts: boolean;
   images: AdminPicture[];
   archived: boolean;

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatMinor } from '@playpeak/shared';
-import { InlineError } from '@/components/inline-error';
 import { Button } from '@/components/ui/button';
 import type { AddressData } from '@/features/addresses/address-types';
 import type { CartData } from '@/features/cart/cart-types';
@@ -11,8 +10,9 @@ import { GIFT_HEADING } from '@/features/gift/gift-copy';
 import { GiftSection } from '@/features/gift/gift-section';
 import { useGift } from '@/features/gift/use-gift';
 import { AddressPicker } from './address-picker';
-import type { PaymentChoice, ProviderData } from './checkout-types';
+import type { OpenPaymentData, PaymentChoice, ProviderData } from './checkout-types';
 import { OrderSummary } from './order-summary';
+import { PaymentStep } from './payment-step';
 import { PAYMENT_PANELS } from './payment-panels';
 import { useCheckout, type CheckoutFailure } from './use-checkout';
 
@@ -20,6 +20,8 @@ interface CheckoutScreenProps {
   cart: CartData;
   addresses: AddressData[];
   providers: ProviderData[];
+  /** A payment the shopper started and has not finished, if there is one. */
+  openPayment?: OpenPaymentData | null;
 }
 
 function Step({ title, children }: { title: string; children: React.ReactNode }) {
@@ -48,18 +50,35 @@ function FailureNotice({ failure }: { failure: CheckoutFailure }) {
   );
 }
 
+/** A payment from an earlier try is still being confirmed: say so, and where to watch it. */
+function OpenPaymentNotice({ paymentId }: { paymentId: string }) {
+  return (
+    <div role="status" className="rounded-field border border-rule bg-yellow-tint p-4">
+      <p>
+        We are still confirming a payment you started.{' '}
+        <Link href={`/checkout/processing/${paymentId}`}>Check on it</Link> before paying again, so
+        you are not charged twice.
+      </p>
+    </div>
+  );
+}
+
 /** Pay needs an address, a way to pay we have a panel for, and a style when wrap is on. */
 const canPay = (addressId: string | null, provider: string, waitingForStyle: boolean): boolean =>
   Boolean(addressId) && provider in PAYMENT_PANELS && !waitingForStyle;
 
 /** Address, summary and payment on one page, with one primary button: "Pay ₹…". */
-export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutScreenProps) {
+export function CheckoutScreen({
+  cart,
+  addresses: saved,
+  providers,
+  openPayment = null,
+}: CheckoutScreenProps) {
   const [addresses, setAddresses] = useState(saved);
   const [addressId, setAddressId] = useState<string | null>(saved[0]?.id ?? null);
   const [payment, setPayment] = useState<PaymentChoice>({ provider: providers[0]?.id ?? '' });
   const { gift, setGift, wrapMinor, waitingForStyle } = useGift();
   const { paying, failure, pay } = useCheckout();
-  const Panel = PAYMENT_PANELS[payment.provider];
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -79,15 +98,12 @@ export function CheckoutScreen({ cart, addresses: saved, providers }: CheckoutSc
           <GiftSection value={gift} onChange={setGift} />
         </Step>
         <Step title="Pay">
-          {Panel ? (
-            <Panel value={payment} onChange={setPayment} />
-          ) : (
-            <InlineError message="There is no way to pay right now. Please try again later." />
-          )}
+          <PaymentStep providers={providers} value={payment} onChange={setPayment} />
         </Step>
       </div>
       <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
         <OrderSummary cart={cart} giftWrapMinor={wrapMinor} />
+        {openPayment ? <OpenPaymentNotice paymentId={openPayment.paymentId} /> : null}
         {failure ? <FailureNotice failure={failure} /> : null}
         <Button
           type="button"

@@ -66,6 +66,9 @@ describe('parseSettings', () => {
       BETTER_AUTH_SECRET: 'y'.repeat(32),
       BETTER_AUTH_URL: 'http://localhost:3000',
       ENABLED_PAYMENT_PROVIDERS: 'fake, razorpay',
+      RAZORPAY_KEY_ID: 'rzp_test_abc',
+      RAZORPAY_KEY_SECRET: 'secret',
+      RAZORPAY_WEBHOOK_SECRET: 'hook',
       S3_ENDPOINT: '',
       SENTRY_DSN: '',
     });
@@ -74,5 +77,57 @@ describe('parseSettings', () => {
     expect(settings.ENABLED_PAYMENT_PROVIDERS).toEqual(['fake', 'razorpay']);
     expect(settings.PORT).toBe(4000);
     expect(settings.TRUST_PROXY_HOPS).toBe(1);
+  });
+});
+
+describe('payment settings', () => {
+  const base = {
+    INTERNAL_API_KEY: 'x'.repeat(16),
+    MONGODB_URI: 'mongodb://localhost:27017/playpeak',
+    BETTER_AUTH_SECRET: 'y'.repeat(32),
+    BETTER_AUTH_URL: 'http://localhost:3000',
+  };
+  const razorpay = {
+    ...base,
+    ENABLED_PAYMENT_PROVIDERS: 'razorpay',
+    RAZORPAY_KEY_ID: 'rzp_test_abc',
+    RAZORPAY_KEY_SECRET: 'secret',
+    RAZORPAY_WEBHOOK_SECRET: 'hook',
+  };
+  const problems = (env: Record<string, string>) => {
+    try {
+      parseSettings(apiSettingsSchema, env);
+      return [];
+    } catch (error) {
+      return (error as SettingsError).problems;
+    }
+  };
+
+  it('accepts test keys, and needs nothing when Razorpay is off', () => {
+    expect(problems(razorpay)).toEqual([]);
+    expect(problems({ ...base, ENABLED_PAYMENT_PROVIDERS: 'fake' })).toEqual([]);
+  });
+
+  it('names each Razorpay value that is missing', () => {
+    const list = problems({ ...base, ENABLED_PAYMENT_PROVIDERS: 'razorpay' });
+    for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {
+      expect(list.join('\n')).toContain(name);
+    }
+  });
+
+  it('refuses a key that is neither test nor live', () => {
+    expect(problems({ ...razorpay, RAZORPAY_KEY_ID: 'abc123' }).join()).toContain('rzp_test_');
+  });
+
+  it('refuses live keys until real money is allowed on purpose', () => {
+    const live = { ...razorpay, RAZORPAY_KEY_ID: 'rzp_live_abc' };
+    expect(problems(live).join()).toContain('ALLOW_LIVE_PAYMENTS');
+    expect(problems({ ...live, ALLOW_LIVE_PAYMENTS: 'true' })).toEqual([]);
+  });
+
+  it('refuses the test payment beside Razorpay in production only', () => {
+    const both = { ...razorpay, ENABLED_PAYMENT_PROVIDERS: 'fake,razorpay' };
+    expect(problems(both)).toEqual([]);
+    expect(problems({ ...both, NODE_ENV: 'production' }).join()).toContain('Remove fake');
   });
 });

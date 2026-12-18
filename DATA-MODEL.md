@@ -127,6 +127,7 @@ One document, `_id: "team"`, with a counter. Every team change writes it first, 
 | priceMinor | integer | Above 0 |
 | currency | string | `INR` |
 | stock | integer | 0 or more |
+| holds | list of `{ paymentId, userId, quantity, until }` | Units reserved for 15 minutes while a shopper pays (spec 007). Free to buy = `stock` less the holds whose `until` is in the future. Empty by default |
 | images | array | 1–6 of `{ key, alt, width, height }`; the first is the main image. `key` is in storage, not a full address (Q39) |
 | hasSmallParts | boolean | |
 | archived | boolean | Default false |
@@ -170,7 +171,7 @@ Up to 10 per user (Q25).
 | status | `placed`, `packed`, `shipped`, `delivered`, `cancelled` | |
 | statusHistory | array | status, at, by |
 | paymentId | ObjectId | Unique |
-| paymentResult | object | provider, providerRef, outcome |
+| paymentResult | object | provider, providerRef, outcome, method (how it was paid: `upi`, `card`, `netbanking`, `wallet`, `emi`; missing on older orders) |
 | idempotencyKey | string | Unique with userId |
 
 Orders are never deleted.
@@ -182,12 +183,17 @@ Orders are never deleted.
 | provider, providerRef | string | Unique together once a reference exists |
 | amountMinor, currency | | `amountMinor` is what is charged: the subtotal less the discount |
 | subtotalMinor, discountMinor, deals | | The priced cart as the order will keep it; items carry `discountMinor` too |
+| providerPaymentRef | string | The provider's id of the successful charge (staff only) |
+| method | string | How it was paid, from the provider: `upi`, `card`, `netbanking`, `wallet`, `emi`. The only part of the payment method we keep |
+| checkedAt | date | When the provider was last asked; a status read asks at most every 10 seconds |
+| refundRef, refundReason, refundedAt | | The refund's provider id, why (`stock`, `cancelled`, `late_payment`) and when it was paid out |
+| history | array | `event`, `at`, `by` (staff id), `note`: started, paid, failed, refund_due, refunded, refund_failed, refunded_outside, checked, refund_retried. Our words only |
 | status | `pending`, `completed`, `failed`, `refund_pending`, `refunded` | |
 | items, address | | Copies used to create the order |
 | idempotencyKey | string | Unique with userId |
 | failureReason | string | Our own wording, no vendor payloads or card data |
 
-A refund that fails stays `refund_pending` until retried. A late success for an old `pending` payment is still processed.
+A shopper has at most one `pending` payment at a time (a partial unique index on `userId` where `status` is `pending`). Card, UPI and bank details, and the email and phone passed to Razorpay for prefilling, are never stored or logged. A refund that fails stays `refund_pending` until retried. A late success for an old `pending` payment is still processed.
 
 ### webhookEvents
 provider, eventId (unique together), paymentId, processedAt. Removed after 30 days.

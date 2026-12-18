@@ -28,6 +28,18 @@ test('an admin adds a product with a picture and it appears on the store', async
   await page.getByRole('button', { name: 'Add product' }).click();
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
 
+  // An admin can change the stock of a saved game, and it is what the form shows afterwards.
+  await page.getByLabel('Stock').fill('12');
+  const [patched] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === 'PATCH' && r.url().includes('/admin/products/'),
+    ),
+    page.getByRole('button', { name: 'Save changes' }).click(),
+  ]);
+  expect(patched.status()).toBe(200);
+  await page.reload();
+  await expect(page.getByLabel('Stock')).toHaveValue('12');
+
   await page.goto(`/products?q=${encodeURIComponent(name)}`);
   const card = page.locator('main a[href^="/products/"]', { hasText: name }).first();
   await expect(card).toBeVisible();

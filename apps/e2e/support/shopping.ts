@@ -14,8 +14,8 @@ export async function pickFirstGame(page: Page): Promise<string> {
   return new URL(page.url()).pathname.split('/').pop()!;
 }
 
-/** From a product page: add one to the cart, go to checkout, add an address and pay. */
-export async function checkOut(page: Page, simulate: 'success' | 'failure'): Promise<void> {
+/** From a product page: add one to the cart and go to checkout with an address saved. */
+export async function reachCheckout(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Add to cart' }).click();
   await expect(page.getByText('Added to your cart.').first()).toBeVisible();
   await page.goto('/cart');
@@ -23,6 +23,18 @@ export async function checkOut(page: Page, simulate: 'success' | 'failure'): Pro
   await expect(page).toHaveURL(/\/checkout$/);
   await addAddress(page);
   await expect(page.getByText('12 Park Road').first()).toBeVisible();
+}
+
+/** From a product page: add one to the cart, go to checkout, add an address and pay with the test payment. */
+export async function checkOut(page: Page, simulate: 'success' | 'failure'): Promise<void> {
+  await reachCheckout(page);
   await page.getByLabel(simulate === 'success' ? 'Simulate success' : 'Simulate failure').check();
   await page.getByRole('button', { name: /^Pay/ }).click();
+}
+
+/** The same, paying with Razorpay's window (which the test stands in for). The Pay button is pressed by the caller. */
+export async function reachRazorpayCheckout(page: Page): Promise<void> {
+  await reachCheckout(page);
+  await page.getByRole('radio', { name: 'UPI, cards and net banking' }).check();
+  await expect(page.getByText('Test payment. No money is taken.')).toBeVisible();
 }

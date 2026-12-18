@@ -7,12 +7,20 @@ const SECRET = 'test-webhook-secret';
 const fake = () => createFakeProvider({ webhookSecret: SECRET, production: false });
 
 paymentProviderContract('fake', fake, {
-  sign: (body) => ({ 'x-fake-signature': signFakeWebhook(SECRET, body) }),
-  event: { eventId: 'evt_1', providerRef: 'fake_pay_1', outcome: 'completed' },
+  webhook: {
+    sign: (body) => ({ 'x-fake-signature': signFakeWebhook(SECRET, body) }),
+    event: { eventId: 'evt_1', providerRef: 'fake_pay_1', outcome: 'completed' },
+  },
 });
 
 describe('fake provider', () => {
-  const request = { paymentId: 'pay_1', amountMinor: 100, currency: 'INR' };
+  const request = {
+    paymentId: 'pay_1',
+    amountMinor: 100,
+    currency: 'INR',
+    customer: { name: 'Asha Rao', phone: '9876543210', email: 'asha@example.com' },
+    description: '1 game',
+  };
 
   it('completes by default and fails when asked', async () => {
     expect((await fake().createPayment(request)).status).toBe('completed');

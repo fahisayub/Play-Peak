@@ -17,3 +17,7 @@ export const placeOrder = (input: PlaceOrderInput) =>
 
 export const readPaymentStatus = (paymentId: string) =>
   apiRequest<PaymentStatusData>('GET', `/api/v1/payments/${paymentId}`);
+
+/** The browser only reports what the payment window handed it; the shop asks the provider before believing it. */
+export const confirmPayment = (paymentId: string, proof: Record<string, string>) =>
+  apiRequest<PaymentStatusData>('POST', `/api/v1/payments/${paymentId}/confirm`, { proof });

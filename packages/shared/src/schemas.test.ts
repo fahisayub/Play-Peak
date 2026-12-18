@@ -135,7 +135,16 @@ describe('products', () => {
 
   it('needs the version on an update and does not require the other fields', () => {
     expect(updateProductBody.safeParse({ stock: 3 }).success).toBe(false);
-    expect(updateProductBody.parse({ stock: 3, version: 2 })).toEqual({ stock: 3, version: 2 });
+    expect(updateProductBody.parse({ version: 2 })).toEqual({ version: 2 });
+  });
+
+  it('needs the stock that was read whenever it carries a stock (STK-1)', () => {
+    expect(updateProductBody.safeParse({ stock: 3, version: 2 }).success).toBe(false);
+    expect(updateProductBody.parse({ stock: 3, stockWas: 7, version: 2 })).toEqual({
+      stock: 3,
+      stockWas: 7,
+      version: 2,
+    });
   });
 
   it('never lets the browser set minAge', () => {

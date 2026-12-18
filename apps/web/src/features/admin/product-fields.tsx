@@ -88,7 +88,12 @@ export function IdentityFields({
 }
 
 /** Age on the box (with the stage it files under), players, play time, price, stock and small parts. */
-export function DetailFields({ values, errors, set }: FieldsProps) {
+export function DetailFields({
+  values,
+  errors,
+  set,
+  heldUnits = 0,
+}: FieldsProps & { heldUnits?: number }) {
   const stage = stageNameFor(values.boxAge);
   const number = (field: keyof ProductValues, label: string, hint?: string) => (
     <FormField label={label} {...(hint ? { hint } : {})} {...err(errors, field)}>
@@ -114,7 +119,13 @@ export function DetailFields({ values, errors, set }: FieldsProps) {
       {number('playTimeMin', 'Shortest play (minutes)')}
       {number('playTimeMax', 'Longest play (minutes)')}
       {number('priceRupees', 'Price (₹)')}
-      {number('stock', 'Stock')}
+      {number(
+        'stock',
+        'Stock',
+        heldUnits > 0
+          ? `${heldUnits} being paid for right now. They come out of this stock if the payments go through.`
+          : undefined,
+      )}
       <label className="flex min-h-11 items-center gap-3 self-end">
         <input
           type="checkbox"

@@ -1,4 +1,4 @@
-import { adminOrdersQuery, idParams, orderStatusBody } from '@playpeak/shared';
+import { adminOrdersQuery, cancelAndRefundBody, idParams, orderStatusBody } from '@playpeak/shared';
 import { Router } from 'express';
 import { validate } from '../../platform/http/validate';
 import type { OrderAdminController } from './order.admin.controller';
@@ -24,6 +24,12 @@ export function orderAdminRoutes(controller: OrderAdminController): Router {
     requirePermission('orders:manage'),
     validate({ params: idParams, body: orderStatusBody }),
     controller.moveTo,
+  );
+  router.post(
+    '/orders/:id/cancel',
+    requirePermission('payments:refund'),
+    validate({ params: idParams, body: cancelAndRefundBody }),
+    controller.cancelAndRefund,
   );
   return router;
 }

@@ -33,6 +33,15 @@ services:
         value: 1
       - key: ENABLED_PAYMENT_PROVIDERS
         value: fake
+      # Razorpay: set these in Render's dashboard (SETUP.md), then add razorpay to the list above.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: ALLOW_LIVE_PAYMENTS
+        value: false
       - key: S3_REGION
         value: auto
       - key: MONGODB_URI

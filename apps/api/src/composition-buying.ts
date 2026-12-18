@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import type { Express, Router } from 'express';
 import type { ApiSettings } from './config/settings';
 import {
@@ -26,15 +25,19 @@ import {
   orderRoutes,
   paymentWebhookRoutes,
   type CheckoutService,
+  type OrderRefunds,
 } from './modules/orders';
 import type { CategoryRepository } from './modules/categories';
 import { createMongoPaymentRepository } from './modules/payments';
+import type { CheckoutDeps } from './modules/orders/checkout.deps';
+import { orderRefunds } from './modules/orders/refunds';
 import type { ProductRepository } from './modules/products';
 import type { IdentityProvider } from './platform/auth/identity.port';
+import type { ErrorReporter } from './platform/error-reporting/error-reporter.port';
+import type { Logger } from './platform/logging/logger.port';
 import { nextOrderNumber, type MongoDatabase } from './platform/database';
 import { chooseGeocoder } from './platform/geocoding/geocoder.choice';
-import { createPaymentRegistry } from './platform/payments/payment.registry';
-import { createFakeProvider } from './platform/payments/providers/fake/fake.provider';
+import { choosePaymentRegistry } from './platform/payments/payment.choice';
 
 export interface BuyingDeps {
   settings: ApiSettings;
@@ -43,6 +46,8 @@ export interface BuyingDeps {
   products: ProductRepository;
   categories: Pick<CategoryRepository, 'findBySlug'>;
   imageUrl: (key: string) => string;
+  logger: Logger;
+  reporter: ErrorReporter;
 }
 
 export interface Buying {
@@ -51,56 +56,61 @@ export interface Buying {
   /** Provider webhooks, which read the raw body and so go before the JSON parser. */
   mountWebhooks: (server: Express) => void;
   checkout: CheckoutService;
+  /** What cancelling an order does about the money, shared with the admin area. */
+  refunds: OrderRefunds;
   /** Shared with the account composition, which empties them when an account is closed. */
   carts: CartRepository;
   addresses: AddressRepository;
 }
 
-function paymentRegistry(settings: ApiSettings) {
-  return createPaymentRegistry(settings.ENABLED_PAYMENT_PROVIDERS, {
-    // The test payment signs its own webhooks with a secret derived from the sign-in secret, so none more is needed.
-    fake: () =>
-      createFakeProvider({
-        production: settings.NODE_ENV === 'production',
-        webhookSecret: createHmac('sha256', settings.BETTER_AUTH_SECRET)
-          .update('fake-payment-webhook')
-          .digest('hex'),
-      }),
-  });
+/** Problems with money go to the log and to the error tool, with our payment id and nothing about the shopper. */
+function paymentReport(logger: Logger, reporter: ErrorReporter) {
+  return (message: string, about: { paymentId?: string; error?: unknown }) => {
+    const { error, ...context } = about;
+    const detail = error instanceof Error ? error.message : undefined;
+    logger.error(message, { ...context, ...(detail ? { err: detail } : {}) });
+    reporter.report(error ?? new Error(message), context);
+  };
 }
 
-/** Wires everything a shopper needs to buy: the cart, addresses, payment providers, checkout and orders. */
-export function composeBuying({
-  settings,
-  database,
-  identity,
-  products,
-  categories,
-  imageUrl,
-}: BuyingDeps): Buying {
+function checkoutServices(shop: BuyingDeps, carts: CartRepository, addresses: AddressRepository) {
+  const { settings, database, products, categories, logger, reporter } = shop;
   const { connection } = database;
-  const key = settings.INTERNAL_API_KEY;
-  const carts = createMongoCartRepository(connection);
-  const addresses = createMongoAddressRepository(connection);
   const orders = createMongoOrderRepository(connection);
-  const payments = createMongoPaymentRepository(connection);
-  const registry = paymentRegistry(settings);
   const now = () => new Date();
-  const bundleCategoryId = createBundleCategoryId(categories);
-  const orderService = createOrderService({ orders, products, database, now });
-  const checkout = createCheckoutService({
+  const deps: CheckoutDeps = {
     database,
     orders,
-    payments,
+    payments: createMongoPaymentRepository(connection),
     carts,
     addresses,
     products,
-    registry,
-    bundleCategoryId,
+    registry: choosePaymentRegistry(settings),
+    bundleCategoryId: createBundleCategoryId(categories),
     nextOrderNumber: () => nextOrderNumber(connection),
     now,
+    report: paymentReport(logger, reporter),
     presentOrder: (order) => orderService.present(order),
+  };
+  const orderService = createOrderService({
+    orders,
+    products,
+    database,
+    now,
+    refunds: orderRefunds(deps),
   });
+  const checkout = createCheckoutService(deps);
+  return { orderService, checkout, refunds: orderRefunds(deps) };
+}
+
+/** Wires everything a shopper needs to buy: the cart, addresses, payment providers, checkout and orders. */
+export function composeBuying(deps: BuyingDeps): Buying {
+  const { settings, database, identity, products, categories, imageUrl } = deps;
+  const key = settings.INTERNAL_API_KEY;
+  const carts = createMongoCartRepository(database.connection);
+  const addresses = createMongoAddressRepository(database.connection);
+  const { orderService, checkout, refunds } = checkoutServices(deps, carts, addresses);
+  const bundleCategoryId = createBundleCategoryId(categories);
   const controllers = {
     cart: createCartController(createCartService({ carts, products, imageUrl, bundleCategoryId })),
     address: createAddressController(createAddressService(addresses, chooseGeocoder(settings))),
@@ -109,6 +119,7 @@ export function composeBuying({
   };
   return {
     checkout,
+    refunds,
     carts,
     addresses,
     mountApi: (api) => {
@@ -117,6 +128,6 @@ export function composeBuying({
       api.use(checkoutRoutes(controllers.checkout, identity, key));
       api.use(orderRoutes(controllers.order, identity, key));
     },
-    mountWebhooks: (server) => void server.use(paymentWebhookRoutes(controllers.checkout)),
+    mountWebhooks: (server) => void server.use(paymentWebhookRoutes(controllers.checkout, key)),
   };
 }

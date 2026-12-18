@@ -2,6 +2,7 @@ import { stageForBoxAge, DEFAULT_CURRENCY } from '@playpeak/shared';
 import { Types, type Connection } from 'mongoose';
 import type { TransactionHandle } from '../../platform/database/database.port';
 import { sessionOf } from '../../platform/database/mongo-database';
+import { heldUnits, StockOperations } from './product.stock.repository.mongo';
 import { defineProductModel, type ProductDoc } from './product.model';
 import {
   buildProductQuery,
@@ -14,6 +15,7 @@ import type {
   ProductInput,
   ProductStockRecord,
   StockLine,
+  StockOwner,
   ProductRecord,
   ProductRepository,
   ProductSummaryRecord,
@@ -26,7 +28,7 @@ const asRow = (doc: unknown): Row => doc as Row;
 
 /** The list needs no description, barcode or brand, so they are left out of the read. */
 const SUMMARY_FIELDS =
-  'slug name priceMinor currency images minAge minPlayers maxPlayers playTimeMin playTimeMax hasSmallParts stock ratingCount ratingSum updatedAt';
+  'slug name priceMinor currency images minAge minPlayers maxPlayers playTimeMin playTimeMax hasSmallParts stock holds ratingCount ratingSum updatedAt';
 
 function toSummary(doc: Row): ProductSummaryRecord {
   return {
@@ -42,7 +44,7 @@ function toSummary(doc: Row): ProductSummaryRecord {
     playTimeMin: doc.playTimeMin,
     playTimeMax: doc.playTimeMax,
     hasSmallParts: doc.hasSmallParts,
-    stock: doc.stock,
+    stock: Math.max(0, doc.stock - heldUnits(doc.holds, new Date())),
     ratingCount: doc.ratingCount,
     ratingSum: doc.ratingSum,
     updatedAt: doc.updatedAt,
@@ -81,9 +83,9 @@ function toDocument(input: ProductInput) {
 }
 
 const STOCK_FIELDS =
-  'slug name sku priceMinor currency images hasSmallParts stock archived categoryId minAge minPlayers maxPlayers';
+  'slug name sku priceMinor currency images hasSmallParts stock holds archived categoryId minAge minPlayers maxPlayers';
 
-function toStockRecord(doc: Row): ProductStockRecord {
+function toStockRecord(doc: Row, forUserId?: string): ProductStockRecord {
   return {
     id: String(doc._id),
     slug: doc.slug,
@@ -94,6 +96,7 @@ function toStockRecord(doc: Row): ProductStockRecord {
     ...(doc.images[0] ? { imageKey: doc.images[0].key } : {}),
     hasSmallParts: doc.hasSmallParts,
     stock: doc.stock,
+    reserved: heldUnits(doc.holds, new Date(), forUserId),
     archived: doc.archived,
     categoryId: String(doc.categoryId),
     minAge: doc.minAge,
@@ -104,9 +107,11 @@ function toStockRecord(doc: Row): ProductStockRecord {
 
 class MongoProductRepository implements ProductRepository {
   private readonly Product;
+  private readonly stock;
 
   constructor(connection: Connection) {
     this.Product = defineProductModel(connection);
+    this.stock = new StockOperations(this.Product, () => new Date());
   }
 
   private async closest(
@@ -162,7 +167,7 @@ class MongoProductRepository implements ProductRepository {
     return { fewerPlayers, olderChildren };
   }
 
-  async findStockByIds(ids: readonly string[]) {
+  async findStockByIds(ids: readonly string[], forUserId?: string) {
     if (!ids.length) return [];
     const docs = await this.Product.find(
       { _id: { $in: ids.map((id) => new Types.ObjectId(id)) } },
@@ -170,24 +175,19 @@ class MongoProductRepository implements ProductRepository {
     )
       .lean()
       .exec();
-    return docs.map((doc) => toStockRecord(asRow(doc)));
+    return docs.map((doc) => toStockRecord(asRow(doc), forUserId));
   }
 
-  async takeStock(lines: readonly StockLine[], tx: TransactionHandle) {
-    // Always in the same order, so two buyers of the same games meet on the first one, not crosswise.
-    for (const line of [...lines].sort((a, b) => a.productId.localeCompare(b.productId))) {
-      const result = await this.Product.updateOne(
-        {
-          _id: new Types.ObjectId(line.productId),
-          archived: false,
-          stock: { $gte: line.quantity },
-        },
-        { $inc: { stock: -line.quantity } },
-        { session: sessionOf(tx) },
-      );
-      if (result.modifiedCount !== 1) return false;
-    }
-    return true;
+  holdStock(lines: readonly StockLine[], owner: StockOwner, tx: TransactionHandle) {
+    return this.stock.hold(lines, owner, tx);
+  }
+
+  releaseStock(lines: readonly StockLine[], paymentId: string, tx?: TransactionHandle) {
+    return this.stock.release(lines, paymentId, tx);
+  }
+
+  takeStock(lines: readonly StockLine[], owner: StockOwner, tx: TransactionHandle) {
+    return this.stock.take(lines, owner, tx);
   }
 
   async countsByCategory() {
@@ -210,14 +210,8 @@ class MongoProductRepository implements ProductRepository {
     return result.matchedCount === 1;
   }
 
-  async returnStock(lines: readonly StockLine[], tx: TransactionHandle) {
-    for (const line of lines) {
-      await this.Product.updateOne(
-        { _id: new Types.ObjectId(line.productId) },
-        { $inc: { stock: line.quantity } },
-        { session: sessionOf(tx) },
-      );
-    }
+  returnStock(lines: readonly StockLine[], tx: TransactionHandle) {
+    return this.stock.giveBack(lines, tx);
   }
 }
 

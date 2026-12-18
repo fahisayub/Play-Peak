@@ -1,11 +1,13 @@
 import express, { Router } from 'express';
 import {
+  confirmPaymentBody,
   createOrderBody,
   idParams,
   providerParams,
   REQUEST_BODY_LIMIT_BYTES,
 } from '@playpeak/shared';
 import { requireSession } from '../../platform/auth/auth-middleware';
+import { requireInternalKey } from '../../platform/auth/internal-key';
 import type { IdentityProvider } from '../../platform/auth/identity.port';
 import { validate } from '../../platform/http/validate';
 import { perMinute, rateLimiter } from '../../platform/rate-limit/rate-limit';
@@ -34,6 +36,13 @@ export function checkoutRoutes(
     validate({ body: createOrderBody }),
     controller.place,
   );
+  router.get('/payments/open', ...signedIn, controller.openPayment);
+  router.post(
+    '/payments/:id/confirm',
+    ...signedIn,
+    validate({ params: idParams, body: confirmPaymentBody }),
+    controller.confirm,
+  );
   router.get(
     '/payments/:id',
     ...signedIn,
@@ -45,10 +54,12 @@ export function checkoutRoutes(
 
 /**
  * Provider webhooks read the raw body, because the signature covers the exact bytes. Mounted before the JSON
- * parser and outside the browser origin check; the signature is the proof (API.md §1).
+ * parser and outside the browser origin check; the signature is the proof (API.md §1). Our own scheduled
+ * sweep is here too, for the same reason: it is no browser, and the internal key is its proof.
  */
-export function paymentWebhookRoutes(controller: CheckoutController): Router {
+export function paymentWebhookRoutes(controller: CheckoutController, internalKey: string): Router {
   const router = Router();
+  router.post('/api/v1/internal/payments/sweep', requireInternalKey(internalKey), controller.sweep);
   router.post(
     '/api/v1/payments/webhooks/:provider',
     express.raw({ type: () => true, limit: REQUEST_BODY_LIMIT_BYTES }),

@@ -22,8 +22,17 @@ import {
   createMongoAdminOrderRepository,
   createOrderAdminController,
   createOrderAdminService,
+  createPaymentAdminController,
+  createPaymentAdminService,
   orderAdminRoutes,
+  paymentAdminRoutes,
+  type CheckoutService,
+  type OrderRefunds,
 } from './modules/orders';
+import {
+  createMongoPaymentAdminRepository,
+  createMongoPaymentRepository,
+} from './modules/payments';
 import {
   createMongoAdminProductRepository,
   createProductAdminController,
@@ -43,8 +52,42 @@ export interface AdminDeps {
   storage: ImageStorage;
   categories: CategoryRepository;
   products: ProductRepository;
+  /** What staff can do to a payment, and what cancelling an order does about the money. */
+  checkout: Pick<CheckoutService, 'checkNow' | 'retryRefund'>;
+  refunds: OrderRefunds;
   /** Routers from other compositions that live under `/admin` (reviews). */
   extraRoutes?: Router[];
+}
+
+/** The controllers for orders and payments, which share a few repositories and the checkout's money actions. */
+function moneyControllers(deps: AdminDeps, now: () => Date) {
+  const { database, identity, products, checkout, refunds } = deps;
+  const { connection } = database;
+  const orders = createMongoAdminOrderRepository(connection);
+  const records = createMongoPaymentRepository(connection);
+  return {
+    orders: createOrderAdminController(
+      createOrderAdminService({
+        orders,
+        payments: records,
+        products,
+        refunds,
+        database,
+        identity,
+        now,
+      }),
+    ),
+    payments: createPaymentAdminController(
+      createPaymentAdminService({
+        payments: createMongoPaymentAdminRepository(connection),
+        records,
+        orders,
+        identity,
+        actions: checkout,
+      }),
+    ),
+    orderedProductIds: (ids: readonly string[]) => orders.orderedProductIds(ids),
+  };
 }
 
 /** Wires everything under `/admin`: one router that checks the role, then each module's routes (API.md §9). */
@@ -55,7 +98,7 @@ export function composeAdmin(deps: AdminDeps): {
   const { settings, database, identity, storage, categories, products, extraRoutes = [] } = deps;
   const { connection } = database;
   const now = () => new Date();
-  const adminOrders = createMongoAdminOrderRepository(connection);
+  const money = moneyControllers(deps, now);
   const imageUrl = (key: string) => storage.publicUrl(key);
 
   const team = createTeamService({
@@ -73,12 +116,9 @@ export function composeAdmin(deps: AdminDeps): {
         categories,
         storage,
         imageUrl,
-        orderedProductIds: (ids) => adminOrders.orderedProductIds(ids),
+        orderedProductIds: money.orderedProductIds,
         now,
       }),
-    ),
-    orders: createOrderAdminController(
-      createOrderAdminService({ orders: adminOrders, identity, now }),
     ),
     customers: createCustomerController(createCustomerService(identity)),
     team: createTeamController(team),
@@ -90,7 +130,8 @@ export function composeAdmin(deps: AdminDeps): {
       const admin = createAdminRouter(identity, settings.INTERNAL_API_KEY);
       admin.use(categoryAdminRoutes(controllers.categories));
       admin.use(productAdminRoutes(controllers.products));
-      admin.use(orderAdminRoutes(controllers.orders));
+      admin.use(orderAdminRoutes(money.orders));
+      admin.use(paymentAdminRoutes(money.payments));
       admin.use(customerAdminRoutes(controllers.customers));
       admin.use(teamAdminRoutes(controllers.team));
       for (const routes of extraRoutes) admin.use(routes);

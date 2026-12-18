@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiRequest } from '@/lib/api/browser-request';
+import { apiRequest, type ResponseMeta } from '@/lib/api/browser-request';
 
 export interface PagedList<T> {
   items: T[];
@@ -9,6 +9,8 @@ export interface PagedList<T> {
   /** Set when the first page could not be loaded; "Load more" failures set `moreError`. */
   error: string | null;
   moreError: string | null;
+  /** The first page's `meta`, for numbers that sit above a list. */
+  meta: ResponseMeta | null;
   hasMore: boolean;
   loadMore: () => void;
   /** Reads the first page again, for example after a change. */
@@ -31,6 +33,7 @@ export function usePagedList<T extends { id: string }>(path: string): PagedList<
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
+  const [meta, setMeta] = useState<ResponseMeta | null>(null);
   const current = useRef(path);
 
   const read = useCallback(async (from: string | null, append: boolean) => {
@@ -44,6 +47,7 @@ export function usePagedList<T extends { id: string }>(path: string): PagedList<
     setMoreError(null);
     setItems((list) => (append ? [...list, ...result.data] : result.data));
     setCursor(result.meta?.nextCursor ?? null);
+    if (!append) setMeta(result.meta ?? null);
   }, []);
 
   useEffect(() => {
@@ -58,6 +62,7 @@ export function usePagedList<T extends { id: string }>(path: string): PagedList<
     loading,
     error,
     moreError,
+    meta,
     hasMore: cursor !== null,
     loadMore: () => void read(cursor, true),
     reload: () => void read(null, false),

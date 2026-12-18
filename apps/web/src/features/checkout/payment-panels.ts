@@ -1,5 +1,6 @@
 import type { PaymentPanel } from './checkout-types';
 import { FakePanel } from './providers/fake/fake-panel';
+import { RazorpayPanel } from './providers/razorpay/razorpay-panel';
 
 /**
  * One panel per payment provider, picked by the id the API returns (ARCHITECTURE.md section 3). A new gateway adds
@@ -7,4 +8,5 @@ import { FakePanel } from './providers/fake/fake-panel';
  */
 export const PAYMENT_PANELS: Record<string, PaymentPanel> = {
   fake: FakePanel,
+  razorpay: RazorpayPanel,
 };

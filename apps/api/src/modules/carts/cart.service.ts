@@ -4,6 +4,7 @@ import type { BundleCategoryId } from './cart.pricing';
 import { toCartView, type CartView, type ImageUrl } from './cart.presenter';
 import { suggestSecondGame, type SuggestionsView } from './cart.suggestions';
 import type { CartLineRecord, CartRepository } from './cart.repository';
+import { assertCanBuy } from './cart.stock';
 
 export interface CartServiceDeps {
   carts: CartRepository;
@@ -32,7 +33,10 @@ export async function loadCart(
   userId: string,
 ): Promise<{ lines: CartLineRecord[]; byId: Map<string, ProductStockRecord> }> {
   const lines = await carts.lines(userId);
-  const found = await products.findStockByIds(lines.map((line) => line.productId));
+  const found = await products.findStockByIds(
+    lines.map((line) => line.productId),
+    userId,
+  );
   return { lines, byId: new Map(found.map((product) => [product.id, product])) };
 }
 
@@ -60,12 +64,9 @@ export function createCartService(deps: CartServiceDeps): CartService {
     },
 
     async setItem(userId, productId, quantity) {
-      const [product] = await products.findStockByIds([productId]);
+      const [product] = await products.findStockByIds([productId], userId);
       if (!product) throw new AppError('NOT_FOUND', "We couldn't find that game.");
-      if (product.archived || product.stock < 1)
-        throw new AppError('PRODUCT_UNAVAILABLE', 'This game is not available now.');
-      if (quantity > product.stock)
-        throw new AppError('OUT_OF_STOCK', `Only ${product.stock} left. Choose fewer.`);
+      assertCanBuy(product, quantity);
       const saved = await carts.setLine(userId, {
         productId,
         quantity,

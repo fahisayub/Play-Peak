@@ -8,6 +8,7 @@ export * from './indian-states';
 export * from './limits';
 export * from './money';
 export * from './order-status';
+export * from './payment-method';
 export * from './permissions';
 export * from './private-pages';
 export * from './players';

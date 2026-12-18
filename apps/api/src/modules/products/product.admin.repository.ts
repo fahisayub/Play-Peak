@@ -4,6 +4,8 @@ import type { ProductImageInput, ProductInput, ProductRecord } from './product.r
 export interface AdminProductRecord extends ProductRecord {
   archived: boolean;
   version: number;
+  /** Units other shoppers are paying for right now. */
+  heldUnits: number;
 }
 
 export interface AdminProductFilter {
@@ -22,6 +24,8 @@ export interface ProductEdit {
   id: string;
   version: number;
   changes: ProductChanges;
+  /** When `changes` holds a stock: the stock the admin read. The stock is changed only if it is still that. */
+  expectedStock?: number;
   adminId: string;
 }
 
@@ -33,6 +37,8 @@ export type ProductSaved =
   | { outcome: 'saved'; product: AdminProductRecord }
   | { outcome: 'duplicate'; field: 'sku' | 'gtin' }
   | { outcome: 'stale' }
+  /** The stock moved (a sale, a cancel, someone else's edit) since the admin read it. */
+  | { outcome: 'stale_stock'; stock: number }
   | { outcome: 'not_found' };
 
 export interface AdminProductRepository {

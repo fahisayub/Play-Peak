@@ -40,4 +40,8 @@ export interface OrderData extends OrderSummaryData {
     country: string;
   };
   statusHistory: { status: OrderStatus; at: string }[];
+  /** How it was paid, when known. */
+  paymentMethod?: string | null;
+  /** After a cancel: whether the money is on its way back or already returned. */
+  refund?: { status: 'pending' | 'refunded' } | null;
 }

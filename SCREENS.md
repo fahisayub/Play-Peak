@@ -26,6 +26,7 @@ Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.
 | `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | List, create, edit | Admin | 5 |
 | `/admin/categories` | Categories | Admin | 5 |
 | `/admin/orders`, `/admin/orders/[id]` | List, detail | Admin | 5 |
+| `/admin/payments`, `/admin/payments/[id]` | Payments list, detail | Manager and admin (view); admin (refund) | 5 |
 | `/admin/customers` | Customers | Admin | 5 |
 | `/admin/reviews` | Reviews waiting and decided | Admin | 5 |
 
@@ -150,13 +151,13 @@ Plain message, search box and a link home. The error page offers "Try again".
 - **Empty:** "Your cart is empty." and "Browse games".
 
 ### Checkout `/checkout`
-- **Content:** saved addresses with "Add new" opening inline; **Gift options** (spec 004): one unticked checkbox "Add gift wrap, ₹49"; ticked, it shows three style cards (photo, "Example photo", name, one line, a "See examples" button and a radio), the message box with "n of 150 characters" and the card preview; order summary (with Subtotal, Bundle deal, Gift wrap and Total when they apply); payment panel with "Simulate success" or "Simulate failure"; "Pay ₹…".
+- **Content:** saved addresses with "Add new" opening inline; **Gift options** (spec 004): one unticked checkbox "Add gift wrap, ₹49"; ticked, it shows three style cards (photo, "Example photo", name, one line, a "See examples" button and a radio), the message box with "n of 150 characters" and the card preview; order summary (with Subtotal, Bundle deal, Gift wrap and Total when they apply); **Pay** (spec 007): a way to pay is chosen only when more than one is switched on (radio list); the test payment shows "Simulate success" or "Simulate failure", Razorpay shows "UPI, cards and net banking" with a line that Razorpay's window opens and that no card details reach us; "Pay ₹…". When a payment is still being confirmed, a notice above says "We are still confirming a payment you started" with a link to check on it, and a second Pay is not allowed meanwhile.
 - **Rules:** needs an address; an empty or blocked cart returns to `/cart`; with wrap ticked a style must be chosen ("Choose a gift wrap style, or untick gift wrap."), and Pay shows the total with the ₹49. Nothing is remembered for the next order.
 - **Examples dialog:** four photos one at a time (three of the style and one of wrapping by hand), each with a caption and the label "Example photo", Previous and Next buttons, arrow keys, a "Good to know" list, Close and "Choose *style*"; Escape closes it and focus returns to "See examples".
-- **States:** paying (button busy, page stays); failure message above the button.
+- **States:** paying (button busy, page stays; Razorpay's window opens on top and its script loads only when Pay is pressed); closing the window says "You closed the payment window. You were not charged" and the same payment reopens on the next Pay; failure message above the button.
 
 ### Payment confirming `/checkout/processing/[paymentId]`
-"Confirming your payment." Checks every few seconds. After one minute: "This is taking longer than usual. Your order will appear in your history once confirmed."
+"Confirming your payment." Checks every few seconds (the server asks the provider at most every 10 seconds). It says what is happening in plain words, never a vendor message. If the shopper's money arrives after the payment was closed or the game ran out, the order page says the refund is on its way (5 to 7 working days). After one minute: "This is taking longer than usual. Your order will appear in your history once confirmed."
 
 ### Confirmation `/checkout/confirmation/[orderId]`
 Order number, items (with the deal's saving on each line), Subtotal, Bundle deal, Gift wrap and Total, a yellow-tint note "Gift wrap: *style*" with the message when one was chosen, address, links to the order and to the store. Reloading does not order again.
@@ -193,6 +194,9 @@ List with product counts; add, rename in place, delete. Duplicate names refused.
 
 ### Orders `/admin/orders`, `/[id]`
 Table: number, date, customer, total, status; filter by status (A2); "Load more" (Q24). Detail shows items, address, payment result and one button naming the next status. An order with gift wrap leads with a boxed "Gift wrap: pack this order with the style and card below" showing the style and the words to write on the card. Delivered and Cancelled have none.
+
+### Payments `/admin/payments`, `/[id]` (managers view; admins move money)
+List: date, shopper, amount, how (UPI, Card, Net banking), status in words (Waiting, Paid, Not completed, Refund due, Refunded) and order number; filter by status, a search box (order number, shopper email, or a payment id), "Load more". A banner above says "N refunds are due" when any are. Detail: shopper, order link, how it was paid, the provider's order id, payment id and refund id (staff only), the games, and a timeline of what happened with who did it and why. Buttons: **Check with the provider now** (any staff, only while Waiting) and **Try the refund again** (admins, only while a refund is due; managers read "Only an admin can send the refund again."). On an order, a Payment block shows how it was paid with a link to the payment, and admins see **Cancel and refund** on Placed and Packed orders: a dialog names the amount, asks why (3 to 200 characters) and needs that before the red button works. Phone: the list scrolls sideways inside its own box; buttons are full width and 44px tall.
 
 ### Customers `/admin/customers`
 Table: name, email, joined, state; search (A2); "Load more" (Q24). Disable and enable with confirm. An admin's own row has no disable action.

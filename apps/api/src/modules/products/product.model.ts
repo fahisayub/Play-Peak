@@ -21,6 +21,14 @@ export interface ProductImage {
   height?: number;
 }
 
+/** Units reserved for one shopper while they pay. Counts only until `until`. */
+export interface ProductHoldDoc {
+  paymentId: Types.ObjectId;
+  userId: Types.ObjectId;
+  quantity: number;
+  until: Date;
+}
+
 export interface ProductDoc {
   name: string;
   nameSearch: string;
@@ -40,6 +48,8 @@ export interface ProductDoc {
   priceMinor: number;
   currency: string;
   stock: number;
+  /** Missing on products saved before reservations existed: read as none. */
+  holds?: ProductHoldDoc[];
   images: ProductImage[];
   hasSmallParts: boolean;
   archived: boolean;
@@ -63,6 +73,16 @@ const imageSchema = new Schema<ProductImage>(
     alt: { type: String, required: true, maxlength: TEXT_LIMITS.imageAlt },
     width: Number,
     height: Number,
+  },
+  { _id: false },
+);
+
+const holdSchema = new Schema<ProductHoldDoc>(
+  {
+    paymentId: { type: Schema.Types.ObjectId, required: true },
+    userId: { type: Schema.Types.ObjectId, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+    until: { type: Date, required: true },
   },
   { _id: false },
 );
@@ -93,6 +113,7 @@ const schema = new Schema<ProductDoc>(
     priceMinor: { ...minorMoney, min: 1 },
     currency: { type: String, required: true, default: 'INR' },
     stock: { ...int(0, Number.MAX_SAFE_INTEGER) },
+    holds: { type: [holdSchema], default: [] },
     images: {
       type: [imageSchema],
       validate: {

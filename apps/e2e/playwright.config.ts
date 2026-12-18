@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { API_URL, SERVER_ENV, WEB_PORT, WEB_URL } from './support/e2e-env';
+import { API_URL, SERVER_ENV, STUB_URL, WEB_PORT, WEB_URL } from './support/e2e-env';
 
 const root = resolve(import.meta.dirname, '../..');
 
@@ -46,6 +46,13 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: 'npx tsx support/razorpay-stub-server.ts',
+      cwd: resolve(root, 'apps/e2e'),
+      url: `${STUB_URL}/__control/health`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
     {
       command: 'npx tsx src/server.ts',
       cwd: resolve(root, 'apps/api'),

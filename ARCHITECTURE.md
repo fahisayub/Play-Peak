@@ -43,7 +43,10 @@ apps/api/src/
     payments/
       payment.port.ts        our interface and types
       payment.registry.ts    which providers are enabled
-      providers/fake/        later: providers/razorpay/, providers/stripe/
+      providers/fake/        the test payment (demo mode)
+      providers/razorpay/    Razorpay over plain `fetch`: client, mapping, webhook, operations, provider (spec 007)
+      payment.choice.ts      picks the enabled providers and refuses live money unless `ALLOW_LIVE_PAYMENTS=true`
+                             later: providers/stripe/
     storage/  auth/  logging/  error-reporting/  database/
   composition.ts             chooses adapters and wires everything
   composition-*.ts           the feature groups it hands to: shop (catalogue and the groups below), buying, reviews (with account), admin
@@ -69,7 +72,7 @@ Request path: `middleware → route → controller → service → repository �
 
 ### Ports
 
-- `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
+- `PaymentProvider`: `id`, `mode` (`demo`, `test`, `live`), `supports({ country, currency })`, `createPayment`, `resume` (reopen a waiting payment), `check(payment, { capture })` (ask the provider what happened), `verifyReturn(payment, proof, { capture })` (check the browser's proof, never believe it), `parseWebhook(rawBody, headers)` (answers `paid`, `failed`, `recheck` or `refund`) and `refund` (keyed by our payment id, so a repeat never pays twice). `createPayment` answers `completed`, `requires_action` or `failed`. Every way of learning a payment's result (browser confirm, webhook, status read, sweep, staff check) ends in the one `completeCheckout`. The admin payments service lives in `modules/orders/` because orders may import payments and not the reverse.
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
 - `IdentityProvider`: current session, `setRole`, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, roles, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
 - `BlobStore` (backup job only): `put`, `get`, `list(prefix)`, `delete`; S3 (R2) and memory adapters share one contract suite. The backup export, encryption, retention and restore live in `src/backup/` and know nothing about R2.
@@ -130,7 +133,7 @@ The response of `POST /orders` is `{ status: 'completed', order }`, `{ status: '
 
 **Close account:** one transaction removes the person's reviews, cart and addresses and corrects the rating totals; then `IdentityProvider.anonymise` runs; then sessions end. Running it again finishes an interrupted close, because Better Auth's data cannot join our transaction.
 
-Stock is not reserved while a shopper pays; the refund covers the rare clash. If reservation is needed later, it is added to these two functions.
+Stock is reserved while a shopper pays (spec 007, RZP-16). The pending payment and a 15 minute hold on each of its products are written in one transaction before the provider is called. Units free to buy are `stock` minus other shoppers' unexpired holds; an expired hold stops counting without any job running. Completion turns the hold into the sale, and a payment whose hold ran out takes stock only if the units are still free, otherwise it is refunded.
 
 **Cancel:** in one transaction, change status with a filter `status: 'Placed'`. Restore stock only if that update matched.
 

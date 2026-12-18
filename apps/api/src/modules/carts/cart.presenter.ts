@@ -44,13 +44,23 @@ export interface CartContext {
   bundleCategoryId: string | null;
 }
 
+/** Units this shopper can buy now: the stock, less what other shoppers are paying for. */
+export const freeUnits = (product: Pick<ProductStockRecord, 'stock' | 'reserved'>): number =>
+  Math.max(0, product.stock - product.reserved);
+
+/** Whether the line's units are short, and if so whether it is for good or only while others pay. */
+function stockProblem(quantity: number, product: ProductStockRecord): CartProblem[] {
+  const free = freeUnits(product);
+  if (free >= quantity) return [];
+  return [free > 0 && product.stock < quantity ? 'NOT_ENOUGH_STOCK' : 'RESERVED'];
+}
+
 /** What is wrong with one line right now. Out of stock and archived are the same to the shopper: not available. */
 export function problemsFor(line: CartLineRecord, product: ProductStockRecord): CartProblem[] {
   if (product.archived || product.stock < 1) return ['UNAVAILABLE'];
   const problems: CartProblem[] = [];
   if (product.priceMinor !== line.priceSeenMinor) problems.push('PRICE_CHANGED');
-  if (product.stock < line.quantity) problems.push('NOT_ENOUGH_STOCK');
-  return problems;
+  return [...problems, ...stockProblem(line.quantity, product)];
 }
 
 function toLine(
@@ -69,7 +79,7 @@ function toLine(
     lineTotalMinor: product.priceMinor * line.quantity,
     discountMinor: 0,
     inDeal: false,
-    stock: product.stock,
+    stock: freeUnits(product),
     hasSmallParts: product.hasSmallParts,
     problems: problemsFor(line, product),
   };

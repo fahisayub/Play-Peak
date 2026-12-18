@@ -48,7 +48,16 @@ describe('a payment that needs a further step', () => {
     const { paymentId } = first.body.data;
 
     const again = await payDelayed(buyer, addressId, key);
-    expect([again.status, again.body.data]).toEqual([202, { status: 'processing', paymentId }]);
+    // The fake provider can reopen its waiting step, so the same key gets the same window again.
+    expect([again.status, again.body.data]).toEqual([
+      202,
+      {
+        status: 'requires_action',
+        paymentId,
+        provider: 'fake',
+        clientData: { simulate: 'delayed' },
+      },
+    ]);
     expect((await buyer.get(`/payments/${paymentId}`)).body.data).toEqual({ status: 'pending' });
     expect(await stockOf('dig-up')).toBe(before);
     expect((await buyer.get('/cart')).body.data.items).toHaveLength(1);
@@ -125,10 +134,10 @@ describe('the last item (CHK-2 and the concurrency test)', () => {
     await shop.setStock('catan', 1);
     const a = await buyerWith('catan');
     const b = await buyerWith('catan');
-    const [paymentA, paymentB] = [
-      (await payDelayed(a.buyer, a.addressId)).body.data.paymentId,
-      (await payDelayed(b.buyer, b.addressId)).body.data.paymentId,
-    ];
+    // Both can only get this far if the first one's 15 minute reservation ran out while they were paying.
+    const paymentA = (await payDelayed(a.buyer, a.addressId)).body.data.paymentId;
+    await shop.c.database.connection.collection('products').updateMany({}, { $set: { holds: [] } });
+    const paymentB = (await payDelayed(b.buyer, b.addressId)).body.data.paymentId;
     const orders = await orderCount();
     const results = await Promise.all([
       shop.webhook(event(`fake_${paymentA}`)),
@@ -157,7 +166,7 @@ describe('the last item (CHK-2 and the concurrency test)', () => {
       });
     const results = await Promise.all([pay(a), pay(b)]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
-    expect(['OUT_OF_STOCK', 'PRODUCT_UNAVAILABLE']).toContain(
+    expect(['OUT_OF_STOCK', 'PRODUCT_UNAVAILABLE', 'STOCK_RESERVED']).toContain(
       results.find((r) => r.status === 409)?.body.error.code,
     );
     expect(await orderCount()).toBe(orders + 1);

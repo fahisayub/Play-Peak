@@ -16,12 +16,21 @@ export const PERMISSIONS = [
   'customers:view',
   'customers:disable',
   'team:manage',
+  'payments:view',
+  'payments:refund',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 const GRANTS: Record<UserRole, readonly Permission[]> = {
   shopper: [],
-  manager: ['catalogue:manage', 'orders:manage', 'reviews:moderate', 'customers:view'],
+  manager: [
+    'catalogue:manage',
+    'orders:manage',
+    'reviews:moderate',
+    'customers:view',
+    // Managers can see every payment; only admins move money (spec 007, Q120).
+    'payments:view',
+  ],
   admin: PERMISSIONS,
 };
 

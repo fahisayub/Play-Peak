@@ -54,6 +54,7 @@ export interface ProductSummaryRecord {
   playTimeMin: number;
   playTimeMax: number;
   hasSmallParts: boolean;
+  /** Units free to buy now: the stock, less what shoppers are paying for. */
   stock: number;
   ratingCount: number;
   ratingSum: number;
@@ -94,6 +95,8 @@ export interface ProductStockRecord {
   imageKey?: string;
   hasSmallParts: boolean;
   stock: number;
+  /** Units of that stock which other shoppers are paying for right now. */
+  reserved: number;
   archived: boolean;
   /** Which category it is in, for deals that apply to one category. */
   categoryId: string;
@@ -108,6 +111,12 @@ export interface StockLine {
   quantity: number;
 }
 
+/** Whose payment the units are for. */
+export interface StockOwner {
+  paymentId: string;
+  userId: string;
+}
+
 export interface ProductRepository {
   /**
    * Adds the product unless one with this SKU exists, and never changes an existing one, so running
@@ -120,13 +129,37 @@ export interface ProductRepository {
   findBySlug(slug: string): Promise<ProductRecord | null>;
   /** Up to `limit` of each kind, for the empty result screen (Q43). Other filters stay applied. */
   findClosest(filter: ProductFilter, limit: number): Promise<ClosestRecords>;
-  /** Archived products are included, so the cart can say why a line cannot be bought. Unknown ids are skipped. */
-  findStockByIds(ids: readonly string[]): Promise<ProductStockRecord[]>;
   /**
-   * Takes the stock for every line, or none: returns false at the first line that is archived or short, and
-   * the caller must then abort the transaction. Never goes below zero (CHK-2).
+   * Archived products are included, so the cart can say why a line cannot be bought. Unknown ids are skipped.
+   * With a shopper's id, that shopper's own holds are not counted as reserved.
    */
-  takeStock(lines: readonly StockLine[], tx: TransactionHandle): Promise<boolean>;
+  findStockByIds(ids: readonly string[], forUserId?: string): Promise<ProductStockRecord[]>;
+  /**
+   * Reserves every line for this payment for a while, replacing any hold the same shopper had on those products.
+   * Returns the id of the first product with too few free units, or null when all are held. After an id comes
+   * back the caller must abort the transaction, so no line stays held.
+   */
+  holdStock(
+    lines: readonly StockLine[],
+    owner: StockOwner,
+    tx: TransactionHandle,
+  ): Promise<string | null>;
+  /** Lets go of whatever this payment was holding. Safe to call when it holds nothing. */
+  releaseStock(
+    lines: readonly StockLine[],
+    paymentId: string,
+    tx?: TransactionHandle,
+  ): Promise<void>;
+  /**
+   * Turns the payment's holds into a sale: takes the stock for every line, or returns false at the first line
+   * that is archived or short, and the caller must then abort the transaction. A payment whose hold has run out
+   * gets only units nobody else is holding. Never goes below zero (CHK-2).
+   */
+  takeStock(
+    lines: readonly StockLine[],
+    owner: StockOwner,
+    tx: TransactionHandle,
+  ): Promise<boolean>;
   /** How many products (archived too) each category holds, by category id. */
   countsByCategory(): Promise<Record<string, number>>;
   /**

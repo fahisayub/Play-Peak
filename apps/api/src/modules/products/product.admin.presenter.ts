@@ -22,6 +22,8 @@ export interface AdminProductView {
   priceMinor: number;
   currency: string;
   stock: number;
+  /** Units other shoppers are paying for right now (spec 007, edge case 41). */
+  heldUnits: number;
   hasSmallParts: boolean;
   images: { key: string; url: string; alt: string; width?: number; height?: number }[];
   archived: boolean;
@@ -56,6 +58,7 @@ export function toAdminView(
     priceMinor: record.priceMinor,
     currency: record.currency,
     stock: record.stock,
+    heldUnits: record.heldUnits,
     hasSmallParts: record.hasSmallParts,
     images: record.images.map((image) => ({ ...image, url: imageUrl(image.key) })),
     archived: record.archived,

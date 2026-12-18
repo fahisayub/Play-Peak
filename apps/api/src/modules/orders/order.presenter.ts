@@ -33,6 +33,10 @@ export interface OrderView extends OrderSummaryView {
   giftWrap: GiftWrapCopy | null;
   address: OrderRecord['address'];
   statusHistory: { status: OrderStatus; at: string }[];
+  /** How it was paid (`upi`, `card`, …) when the provider told us, otherwise null. */
+  paymentMethod: string | null;
+  /** After a cancel: whether the money is on its way back or already returned. Otherwise null. */
+  refund: { status: 'pending' | 'refunded' } | null;
 }
 
 export const toSummaryView = (order: OrderSummaryRecord): OrderSummaryView => ({
@@ -63,5 +67,7 @@ export function toOrderView(order: OrderRecord, slugs: ReadonlyMap<string, strin
     giftWrap: order.giftWrap,
     address: order.address,
     statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at: at.toISOString() })),
+    paymentMethod: order.paymentMethod ?? null,
+    refund: null,
   };
 }

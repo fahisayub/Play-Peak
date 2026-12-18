@@ -38,8 +38,8 @@ export interface SuggestionDeps {
   bundleCategoryId: BundleCategoryId;
 }
 
-const canBuy = (product: { archived?: boolean; stock: number }) =>
-  !product.archived && product.stock >= 1;
+const canBuy = (product: { archived?: boolean; stock: number; reserved?: number }) =>
+  !product.archived && product.stock - (product.reserved ?? 0) >= 1;
 
 interface Ranked {
   candidate: ProductSummaryRecord;

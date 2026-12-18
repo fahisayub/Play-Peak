@@ -8,6 +8,7 @@ import type {
   AdminProductRecord,
   AdminProductRepository,
   ProductChanges,
+  ProductSaved,
 } from './product.admin.repository';
 import { checkNewPictures, deleteUnused } from './product.images';
 import type { ImageUrl } from './product.presenter';
@@ -52,6 +53,35 @@ const fieldError = (field: string, message: string) =>
 
 const staleVersion = () =>
   new AppError('STALE_VERSION', 'Someone else changed this game. Reload it and try again.');
+
+/**
+ * A stock the admin did not change is not written, so a sale since they opened the form is never undone (STK-1).
+ * One they did change is written only if the stock is still what they read.
+ */
+function stockEdit({ version: _version, stockWas, stock, ...rest }: UpdateProductBody) {
+  const changed = stock !== undefined && stock !== stockWas;
+  return {
+    changes: changed ? { ...rest, stock } : rest,
+    expectedStock: changed ? stockWas : undefined,
+  };
+}
+
+/** Turns every way a save can fail into the error the admin sees. */
+function throwUnlessSaved(
+  saved: ProductSaved,
+): asserts saved is Extract<ProductSaved, { outcome: 'saved' }> {
+  if (saved.outcome === 'saved') return;
+  if (saved.outcome === 'not_found') throw missing();
+  if (saved.outcome === 'stale') throw staleVersion();
+  if (saved.outcome === 'stale_stock') throw staleStock(saved.stock);
+  throw duplicate(saved.field);
+}
+
+const staleStock = (now: number) =>
+  new AppError(
+    'STALE_STOCK',
+    `The stock is now ${now}: it changed while you were editing. Check it, then save again.`,
+  );
 
 const duplicate = (field: 'sku' | 'gtin') =>
   new AppError('DUPLICATE', duplicateMessage(field), { [field]: duplicateMessage(field) });
@@ -130,19 +160,24 @@ class ProductAdmin implements ProductAdminService {
     return this.viewOf(saved.product);
   }
 
-  async update(adminId: string, id: string, { version, ...changes }: UpdateProductBody) {
+  async update(adminId: string, id: string, body: UpdateProductBody) {
     const { products, storage } = this.deps;
     const current = await products.findById(id);
     if (!current) throw missing();
+    const { changes, expectedStock } = stockEdit(body);
     checkMergedRanges(current, changes);
     if (changes.categoryId) await this.requireCategory(changes.categoryId);
     const held = current.images.map((image) => image.key);
     const sent = changes.images?.map((image) => image.key);
     if (sent) await checkNewPictures(storage, sent, held);
-    const saved = await products.update({ id, version, changes, adminId });
-    if (saved.outcome === 'not_found') throw missing();
-    if (saved.outcome === 'stale') throw staleVersion();
-    if (saved.outcome === 'duplicate') throw duplicate(saved.field);
+    const saved = await products.update({
+      id,
+      version: body.version,
+      changes,
+      expectedStock,
+      adminId,
+    });
+    throwUnlessSaved(saved);
     if (sent) await deleteUnused(storage, held, sent);
     return this.viewOf(saved.product);
   }

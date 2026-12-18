@@ -1,11 +1,20 @@
-import type { CreateOrderBody, DealCopy, DealPrice, GiftWrapCopy } from '@playpeak/shared';
+import type {
+  CartProblem,
+  CreateOrderBody,
+  DealCopy,
+  DealPrice,
+  GiftWrapCopy,
+} from '@playpeak/shared';
 import { DEFAULT_COUNTRY, DEFAULT_CURRENCY, priceGiftWrap } from '@playpeak/shared';
 import { AppError } from '../../platform/http/app-error';
-import { loadCart, priceCart, problemsFor } from '../carts';
+import { loadCart, priceCart, problemsFor, reservedMessage } from '../carts';
 import type { PaymentRecord } from '../payments';
 import type { ProductStockRecord } from '../products';
 import type { CheckoutDeps } from './checkout.deps';
 import { completeCheckout } from './complete-checkout';
+import { openPayment, renewHold } from './open-payment';
+import { settleOpenPayment, closePayment, SERVICE_DOWN } from './settle-open';
+import { paymentRequest, startedPayment, type Payer } from './started-payment';
 import type { OrderRecord } from './order.repository';
 
 export type PlaceResult =
@@ -21,9 +30,41 @@ export type PlaceResult =
 const OUT_OF_STOCK_MESSAGE =
   'A game sold out while you were paying. Your payment will be refunded.';
 
+/** A payment still waiting: its window is opened again if the provider can, after asking if it was paid. */
+async function waitingAnswer(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  email: string,
+): Promise<PlaceResult> {
+  const processing = { status: 'processing', paymentId: payment.id } as const;
+  const provider = deps.registry.get(payment.provider);
+  const started = startedPayment(payment, email);
+  if (!provider || !started) return processing;
+  try {
+    const checked = await provider.check(started, { capture: true });
+    if (checked.state === 'paid') {
+      const done = await completeCheckout(deps, payment.id, { charge: checked.charge });
+      if (done.kind === 'order') return { status: 'completed', order: done.order, created: false };
+      if (done.kind === 'out_of_stock') throw new AppError('OUT_OF_STOCK', OUT_OF_STOCK_MESSAGE);
+      return processing;
+    }
+    const clientData = await provider.resume(started);
+    if (!clientData) return processing;
+    await renewHold(deps, payment);
+    return { status: 'requires_action', paymentId: payment.id, provider: provider.id, clientData };
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    return processing;
+  }
+}
+
 /** What a repeated key answers: the first result again (API.md §6). */
-async function answerFor(deps: CheckoutDeps, payment: PaymentRecord): Promise<PlaceResult> {
-  if (payment.status === 'pending') return { status: 'processing', paymentId: payment.id };
+async function answerFor(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  email: string,
+): Promise<PlaceResult> {
+  if (payment.status === 'pending') return waitingAnswer(deps, payment, email);
   if (payment.status === 'completed') {
     const order = await deps.orders.findByPaymentId(payment.id);
     if (order) return { status: 'completed', order, created: false };
@@ -37,28 +78,36 @@ async function answerFor(deps: CheckoutDeps, payment: PaymentRecord): Promise<Pl
   throw new AppError('OUT_OF_STOCK', OUT_OF_STOCK_MESSAGE);
 }
 
+/** What stops checkout, the most final reason first: gone, then short, then held by others, then a new price. */
+function firstBlock(lines: readonly { problems: CartProblem[]; product: ProductStockRecord }[]) {
+  const having = (problem: CartProblem) => lines.find((line) => line.problems.includes(problem));
+  if (having('UNAVAILABLE'))
+    return new AppError('PRODUCT_UNAVAILABLE', 'A game in your cart is not available now.');
+  if (having('NOT_ENOUGH_STOCK'))
+    return new AppError('OUT_OF_STOCK', 'There is not enough stock for a game in your cart.');
+  const held = having('RESERVED')?.product;
+  if (held)
+    return new AppError('STOCK_RESERVED', reservedMessage(held.name, held.stock - held.reserved));
+  if (having('PRICE_CHANGED'))
+    return new AppError('CART_CHANGED', 'A price changed. Please review your cart.');
+  return null;
+}
+
 /** The cart as it is now, priced by the server. Throws the first thing that blocks checkout. */
 async function pricedLines(deps: CheckoutDeps, userId: string) {
   const { lines, byId } = await loadCart(deps, userId);
   if (!lines.length) throw new AppError('VALIDATION_ERROR', 'Your cart is empty.');
-  const priced: { product: ProductStockRecord; quantity: number }[] = [];
-  const blocks = { UNAVAILABLE: 0, NOT_ENOUGH_STOCK: 0, PRICE_CHANGED: 0 };
-  for (const line of lines) {
+  const found = lines.flatMap((line) => {
     const product = byId.get(line.productId);
-    if (!product) {
-      blocks.UNAVAILABLE++;
-      continue;
-    }
-    for (const problem of problemsFor(line, product)) blocks[problem]++;
-    priced.push({ product, quantity: line.quantity });
-  }
-  if (blocks.UNAVAILABLE)
+    return product
+      ? [{ product, quantity: line.quantity, problems: problemsFor(line, product) }]
+      : [];
+  });
+  if (found.length < lines.length)
     throw new AppError('PRODUCT_UNAVAILABLE', 'A game in your cart is not available now.');
-  if (blocks.NOT_ENOUGH_STOCK)
-    throw new AppError('OUT_OF_STOCK', 'There is not enough stock for a game in your cart.');
-  if (blocks.PRICE_CHANGED)
-    throw new AppError('CART_CHANGED', 'A price changed. Please review your cart.');
-  return priced;
+  const block = firstBlock(found);
+  if (block) throw block;
+  return found.map(({ product, quantity }) => ({ product, quantity }));
 }
 
 /** The deal as the order will keep it: a copy, so later changes to the deal never alter it. */
@@ -104,18 +153,19 @@ function checkedProvider(deps: CheckoutDeps, id: string) {
 async function takePayment(
   deps: CheckoutDeps,
   payment: PaymentRecord,
-  simulate: CreateOrderBody['payment']['simulate'],
+  how: { email: string; simulate: CreateOrderBody['payment']['simulate'] },
 ): Promise<PlaceResult> {
   const provider = checkedProvider(deps, payment.provider);
-  const outcome = await provider.createPayment({
-    paymentId: payment.id,
-    amountMinor: payment.amountMinor,
-    currency: payment.currency,
-    simulate,
-  });
+  const outcome = await provider
+    .createPayment({ ...paymentRequest(payment, how.email), simulate: how.simulate })
+    .catch(async (error: unknown) => {
+      deps.report('The provider could not start a payment.', { paymentId: payment.id, error });
+      await closePayment(deps, payment, 'The payment service could not be reached.');
+      throw new AppError('PAYMENT_FAILED', SERVICE_DOWN);
+    });
   if (outcome.providerRef) await deps.payments.setProviderRef(payment.id, outcome.providerRef);
   if (outcome.status === 'failed') {
-    await deps.payments.markFailed(payment.id, outcome.reason);
+    await closePayment(deps, payment, outcome.reason);
     throw new AppError('PAYMENT_FAILED', outcome.reason);
   }
   if (outcome.status === 'requires_action') {
@@ -132,11 +182,14 @@ async function takePayment(
 /** Writes the pending payment, then takes the money and finishes the order. */
 export async function placeOrder(
   deps: CheckoutDeps,
-  userId: string,
+  payer: Payer,
   body: CreateOrderBody,
 ): Promise<PlaceResult> {
+  const userId = payer.id;
   const seen = await deps.payments.findByKey(userId, body.idempotencyKey);
-  if (seen) return answerFor(deps, seen);
+  if (seen) return answerFor(deps, seen, payer.email);
+  const earlier = await settleOpenPayment(deps, userId);
+  if (earlier) return { status: 'completed', order: earlier, created: false };
 
   const priced = await pricedLines(deps, userId);
   const price = priceCart(priced, await deps.bundleCategoryId());
@@ -145,7 +198,7 @@ export async function placeOrder(
   checkedTotal(totalMinor, body.expectedTotalMinor);
   const address = await checkedAddress(deps, userId, body.addressId);
   const provider = checkedProvider(deps, body.payment.provider);
-  const { payment, created } = await deps.payments.createOrFind({
+  const { payment, created } = await openPayment(deps, {
     userId,
     provider: provider.id,
     amountMinor: totalMinor,
@@ -166,6 +219,6 @@ export async function placeOrder(
     idempotencyKey: body.idempotencyKey,
   });
   // A second click that got past the first check lands here: it gets the first click's answer.
-  if (!created) return answerFor(deps, payment);
-  return takePayment(deps, payment, body.payment.simulate);
+  if (!created) return answerFor(deps, payment, payer.email);
+  return takePayment(deps, payment, { email: payer.email, simulate: body.payment.simulate });
 }

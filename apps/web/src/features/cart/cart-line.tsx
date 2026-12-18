@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { formatMinor } from '@playpeak/shared';
+import { formatMinor, STOCK_HOLD_MINUTES } from '@playpeak/shared';
 import { Button } from '@/components/ui/button';
 import { ProductImage } from '@/features/catalogue/product-image';
 import { QuantityStepper } from '@/features/catalogue/quantity-stepper';
@@ -17,6 +17,17 @@ interface CartLineProps {
   busy: boolean;
   onQuantity: (quantity: number) => void;
   onRemove: () => void;
+}
+
+/** There is stock, but other shoppers are paying for it right now (spec 007, RZP-16). */
+function Reserved({ free }: { free: number }) {
+  return (
+    <p className="font-semibold text-red" role="status">
+      {free < 1
+        ? `Someone else is paying for the last one. If they don't finish, it will be available again within ${STOCK_HOLD_MINUTES} minutes.`
+        : `Only ${free} free right now, because someone else is paying for the rest. Choose fewer, or try again in ${STOCK_HOLD_MINUTES} minutes.`}
+    </p>
+  );
 }
 
 /** What is wrong with this line, in words (SCREENS.md, Cart). */
@@ -41,6 +52,7 @@ function Problems({ line, currency }: { line: CartLineData; currency: string }) 
           Only {line.stock} left. Choose fewer.
         </p>
       ) : null}
+      {line.problems.includes('RESERVED') ? <Reserved free={line.stock} /> : null}
     </>
   );
 }
@@ -73,7 +85,7 @@ export function CartLine({ line, currency, busy, onQuantity, onRemove }: CartLin
         {line.hasSmallParts ? <SmallPartsWarning className="self-start" /> : null}
       </div>
       <div className="col-span-2 flex flex-wrap items-center justify-between gap-3">
-        {unavailable ? (
+        {unavailable || mostFor(line) < 1 ? (
           <span />
         ) : (
           <div className={cn(busy && 'pointer-events-none opacity-60')}>

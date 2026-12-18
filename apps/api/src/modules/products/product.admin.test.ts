@@ -117,7 +117,11 @@ describe('admin products (ADM-1, ADM-6)', () => {
       minAge: 12,
       version: 1,
     });
-    const stale = await admin.patch(`/admin/products/${made.id}`, { stock: 1, version: 0 });
+    const stale = await admin.patch(`/admin/products/${made.id}`, {
+      stock: 1,
+      stockWas: 7,
+      version: 0,
+    });
     expect([stale.status, stale.body.error.code]).toEqual([409, 'STALE_VERSION']);
     expect((await admin.get(`/admin/products/${made.id}`)).body.data.stock).toBe(7);
   });

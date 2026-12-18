@@ -38,7 +38,7 @@ export interface NewOrder extends OrderPricing {
   currency: string;
   address: OrderAddressRecord;
   paymentId: string;
-  paymentResult: { provider: string; providerRef?: string; outcome: string };
+  paymentResult: { provider: string; providerRef?: string; method?: string; outcome: string };
   idempotencyKey: string;
   placedAt: Date;
 }
@@ -54,6 +54,8 @@ export interface OrderRecord extends OrderPricing {
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: Date }[];
   paymentId: string;
+  /** How it was paid (`upi`, `card`, …), when the provider told us. */
+  paymentMethod?: string;
   createdAt: Date;
 }
 

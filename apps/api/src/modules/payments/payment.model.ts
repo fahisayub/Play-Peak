@@ -5,6 +5,8 @@ import {
   type GiftStyleId,
   type PaymentStatus,
 } from '@playpeak/shared';
+import type { PaymentMethod } from '../../platform/payments/payment.port';
+import type { PaymentHistoryEntry, RefundReason } from './payment.repository';
 import { registerModel } from '../../platform/database/register-model';
 import { baseSchemaOptions, minorMoney } from '../../platform/database/schema-options';
 
@@ -35,10 +37,27 @@ export interface GiftWrapDoc {
   message?: string | null;
 }
 
+export interface PaymentHistoryDoc {
+  event: PaymentHistoryEntry['event'];
+  at: Date;
+  by?: Types.ObjectId;
+  note?: string;
+}
+
 export interface PaymentDoc {
   userId: Types.ObjectId;
   provider: string;
   providerRef?: string;
+  /** The provider's id of the successful charge. */
+  providerPaymentRef?: string;
+  method?: PaymentMethod;
+  /** When the provider was last asked about this payment. */
+  checkedAt?: Date;
+  refundRef?: string;
+  refundReason?: RefundReason;
+  refundedAt?: Date;
+  /** Missing on payments made before the timeline existed. */
+  history?: PaymentHistoryDoc[];
   amountMinor: number;
   /** Missing on payments made before the bundle deal: read as the amount paid. */
   subtotalMinor?: number;
@@ -100,11 +119,28 @@ const addressSchema = new Schema<PaymentAddressDoc>(
   { _id: false },
 );
 
+const historySchema = new Schema<PaymentHistoryDoc>(
+  {
+    event: { type: String, required: true },
+    at: { type: Date, required: true },
+    by: Schema.Types.ObjectId,
+    note: { type: String, maxlength: 500 },
+  },
+  { _id: false },
+);
+
 const schema = new Schema<PaymentDoc>(
   {
     userId: { type: Schema.Types.ObjectId, required: true },
     provider: { type: String, required: true },
     providerRef: String,
+    providerPaymentRef: String,
+    method: String,
+    checkedAt: Date,
+    refundRef: String,
+    refundReason: String,
+    refundedAt: Date,
+    history: { type: [historySchema], default: [] },
     amountMinor: { ...minorMoney, min: 1 },
     subtotalMinor: { ...minorMoney, required: false },
     discountMinor: { ...minorMoney, required: false, default: 0 },
@@ -125,6 +161,14 @@ schema.index(
   { provider: 1, providerRef: 1 },
   { unique: true, partialFilterExpression: { providerRef: { $type: 'string' } } },
 );
+
+schema.index(
+  { provider: 1, providerPaymentRef: 1 },
+  { unique: true, partialFilterExpression: { providerPaymentRef: { $type: 'string' } } },
+);
+schema.index({ status: 1, createdAt: 1 });
+// One open payment per shopper, enforced by the database (spec 007, RZP-8).
+schema.index({ userId: 1 }, { unique: true, partialFilterExpression: { status: 'pending' } });
 
 export const definePaymentModel = (connection: Connection) =>
   registerModel<PaymentDoc>(connection, { name: 'Payment', schema, collection: 'payments' });

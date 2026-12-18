@@ -42,6 +42,7 @@ function toRecord(doc: Row): OrderRecord {
     status: doc.status,
     statusHistory: doc.statusHistory.map(({ status, at }) => ({ status, at })),
     paymentId: String(doc.paymentId),
+    ...(doc.paymentResult.method ? { paymentMethod: doc.paymentResult.method } : {}),
     createdAt: doc.createdAt,
   };
 }

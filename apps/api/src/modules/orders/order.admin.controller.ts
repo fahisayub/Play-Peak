@@ -7,6 +7,7 @@ export interface OrderAdminController {
   list: RequestHandler;
   get: RequestHandler;
   moveTo: RequestHandler;
+  cancelAndRefund: RequestHandler;
 }
 
 export function createOrderAdminController(service: OrderAdminService): OrderAdminController {
@@ -20,5 +21,13 @@ export function createOrderAdminController(service: OrderAdminService): OrderAdm
     get: async (req, res) => sendData(res, await service.get(String(req.params.id))),
     moveTo: async (req, res) =>
       sendData(res, await service.moveTo(String(req.params.id), req.body.status as OrderStatus)),
+    cancelAndRefund: async (req, res) =>
+      sendData(
+        res,
+        await service.cancelAndRefund(String(req.params.id), {
+          staffId: String(req.user?.id),
+          reason: String(req.body.reason),
+        }),
+      ),
   };
 }

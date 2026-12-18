@@ -6,11 +6,42 @@ import { announceCartChange } from '@/features/cart/cart-events';
 import type { CartData } from '@/features/cart/cart-types';
 import { giftFeeMinor, giftRequest, type GiftChoice } from '@/features/gift/gift-types';
 import { track } from '@/lib/analytics/analytics-runtime';
-import { placeOrder } from './checkout-requests';
-import type { PaymentChoice } from './checkout-types';
+import { confirmPayment, placeOrder } from './checkout-requests';
+import type { PaymentChoice, PlacedData } from './checkout-types';
+import { PAYMENT_LAUNCHERS } from './payment-launchers';
 
 /** The cart changed or something sold out: the shopper must go back to the cart (SCREENS.md, Checkout). */
-const CART_CODES = new Set(['CART_CHANGED', 'OUT_OF_STOCK', 'PRODUCT_UNAVAILABLE']);
+const CART_CODES = new Set([
+  'CART_CHANGED',
+  'OUT_OF_STOCK',
+  'STOCK_RESERVED',
+  'PRODUCT_UNAVAILABLE',
+]);
+
+const CLOSED_WINDOW =
+  'You closed the payment window. Nothing has been charged. Press Pay to try again.';
+const NO_WINDOW =
+  'We could not open the payment window. Please check your connection and try again.';
+
+/**
+ * Where the shopper goes after the order was accepted, or why they stay. A provider with a window of its own
+ * (Razorpay) is opened here; whatever it brings back is only a hint, so the shop confirms it with the provider.
+ */
+async function nextStep(data: PlacedData): Promise<{ go: string } | { stay: string }> {
+  if (data.status === 'completed') return { go: `/checkout/confirmation/${data.order.id}` };
+  const processing = { go: `/checkout/processing/${data.paymentId}` };
+  const launch = data.status === 'requires_action' ? PAYMENT_LAUNCHERS[data.provider] : undefined;
+  if (data.status !== 'requires_action' || !launch) return processing;
+  const opened = await launch({ paymentId: data.paymentId, clientData: data.clientData });
+  if (opened.kind === 'unavailable') return { stay: NO_WINDOW };
+  if (opened.kind === 'closed') return { stay: CLOSED_WINDOW };
+  const confirmed = await confirmPayment(data.paymentId, opened.proof);
+  // Anything but a finished order is settled on the confirming page, which keeps asking until it is.
+  if (confirmed.ok && confirmed.data.status === 'completed' && confirmed.data.orderId) {
+    return { go: `/checkout/confirmation/${confirmed.data.orderId}` };
+  }
+  return processing;
+}
 
 interface PayInput {
   addressId: string;
@@ -49,14 +80,16 @@ export function useCheckout() {
       gift: giftRequest(gift),
     });
     if (result.ok) {
+      const next = await nextStep(result.data);
+      if ('stay' in next) {
+        // The window was closed or never opened: the same key reopens the same payment on the next try.
+        setFailure({ message: next.stay, backToCart: false });
+        return setPaying(false);
+      }
       announceCartChange();
       if (cart.discountMinor > 0)
         track({ name: 'deal_applied_at_checkout', deal: cart.deals[0]?.id ?? '' });
-      const next =
-        result.data.status === 'completed'
-          ? `/checkout/confirmation/${result.data.order.id}`
-          : `/checkout/processing/${result.data.paymentId}`;
-      return router.push(next);
+      return router.push(next.go);
     }
     // A lost connection keeps the key; anything the server answered starts afresh.
     if (result.status !== 0) key.current = crypto.randomUUID();
