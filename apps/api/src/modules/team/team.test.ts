@@ -153,28 +153,43 @@ describe('the shop always keeps an admin', () => {
     expect(await shop.c.identity.countAdmins()).toBe(1);
   });
 
-  it('cannot be left with none when two admins remove each other at the same moment', async () => {
-    const [first, second, third] = [
-      await shop.admin('Race One'),
-      await shop.admin('Race Two'),
-      await shop.admin('Race Three'),
-    ];
-    // Leave exactly two admins, the first and the second.
+  /** Leaves exactly two admins, the two given, whatever other admins earlier tests made. */
+  async function leaveOnly(keep: string[]): Promise<void> {
     const { items } = await shop.c.team.list({ limit: 100 });
     for (const member of items)
-      if (member.role === 'admin' && ![first.id, second.id].includes(member.id))
+      if (member.role === 'admin' && !keep.includes(member.id))
         await shop.c.team.assign({
           actorId: null,
           via: 'command',
           targetId: member.id,
           role: 'shopper',
         });
-    expect(third.id).not.toBe(first.id);
+  }
+
+  it('cannot be left with none when two admins remove each other at the same moment', async () => {
+    const [first, second] = [await shop.admin('Race One'), await shop.admin('Race Two')];
+    await leaveOnly([first.id, second.id]);
     const results = await Promise.all([
       first.delete(`/admin/team/${second.id}`),
       second.delete(`/admin/team/${first.id}`),
     ]);
-    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+    // Exactly one removal works. The other is refused either by the last-admin guard (409) or, when the first
+    // finished before it arrived, because that person is no longer an admin (403). Which one depends on timing.
+    const statuses = results.map((result) => result.status).sort();
+    expect(statuses[0]).toBe(200);
+    expect([403, 409]).toContain(statuses[1]);
+    expect(await shop.c.identity.countAdmins()).toBe(1);
+  });
+
+  it('refuses the second of two overlapping removals with the last-admin message, every time', async () => {
+    const [first, second] = [await shop.admin('Lock One'), await shop.admin('Lock Two')];
+    await leaveOnly([first.id, second.id]);
+    const remove = (targetId: string) =>
+      shop.c.team.assign({ actorId: null, via: 'command', targetId, role: 'shopper' });
+    const results = await Promise.allSettled([remove(second.id), remove(first.id)]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const refused = results.find((result) => result.status === 'rejected');
+    expect(refused).toMatchObject({ reason: { code: 'INVALID_STATE' } });
     expect(await shop.c.identity.countAdmins()).toBe(1);
   });
 });
