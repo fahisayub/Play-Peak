@@ -176,7 +176,8 @@ Run each once in a terminal and paste the result into `.env`. Make different val
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `INTERNAL_API_KEY` | `openssl rand -base64 32` (a different value) |
 | `BACKUP_ENCRYPTION_KEY` | `openssl rand -base64 48`, and keep a copy offline: a backup cannot be opened without it |
-| `GEOCODING_PROVIDER` | Leave as `nominatim` (free, no account). `fake` is for tests only and is refused in production |
+| `GEOCODING_PROVIDERS` | A list in the order tried. On the live site use `locationiq,nominatim`; on your own computer `nominatim` (free, no account) is enough. `fake` is for tests only and is refused in production |
+| `LOCATIONIQ_API_KEY` | At locationiq.com make a free account, then **Access Tokens** shows your token (free plan: 5,000 lookups a day). Paste it into `.env` and into Render yourself; never into chat. The API will not start with `locationiq` in the list and no key |
 | `AI_PROVIDERS` | Leave as `gemini`. It is a list in the order tried (for example `gemini,otherservice` once another adapter exists). `fake` is for tests only and is refused in production |
 | `GEMINI_API_KEY` | At aistudio.google.com, **Get API key**, then create a key (it makes a Google Cloud project for you). Paste it into `.env` yourself and never into chat. Leave it empty and the "Customers say" summary stays off. Free tier: Google may keep and read what is sent (published review text, no names) and sets daily limits; before real sales, turn on billing for that project so the text is not used, and keep a spending alert (spec 005, Q85). Use a different key for production, kept in Render's settings |
 | `GEMINI_MODEL` | Leave as `gemini-3.5-flash-lite`. Change it only if Google retires that model |

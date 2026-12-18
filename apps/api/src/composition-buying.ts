@@ -113,7 +113,9 @@ export function composeBuying(deps: BuyingDeps): Buying {
   const bundleCategoryId = createBundleCategoryId(categories);
   const controllers = {
     cart: createCartController(createCartService({ carts, products, imageUrl, bundleCategoryId })),
-    address: createAddressController(createAddressService(addresses, chooseGeocoder(settings))),
+    address: createAddressController(
+      createAddressService(addresses, chooseGeocoder(settings, deps.logger)),
+    ),
     checkout: createCheckoutController(checkout),
     order: createOrderController(orderService),
   };

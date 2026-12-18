@@ -35,7 +35,7 @@ export const SERVER_ENV = {
   RAZORPAY_WEBHOOK_SECRET: RAZORPAY_KEYS.webhookSecret,
   RAZORPAY_API_URL: STUB_URL,
   // The end-to-end run never reaches the real map service.
-  GEOCODING_PROVIDER: 'fake',
+  GEOCODING_PROVIDERS: 'fake',
   // Invented "Customers say" summaries: the run never reaches Google.
   AI_PROVIDERS: 'fake',
   // Every test signs in from the same address, so the production limit of 5 a minute would stop the run.
@@ -48,6 +48,16 @@ export const SERVER_ENV = {
   TIME_ZONE: 'Asia/Kolkata',
   SENTRY_DSN: '',
   NEXT_PUBLIC_SENTRY_DSN: '',
+  // The root `.env` may hold the live site's values (the real bucket, keys and Sentry). Empty means "not set", and a
+  // value set here is never replaced from that file, so a test run can never write to or call anything live.
+  S3_ENDPOINT: '',
+  S3_BUCKET: '',
+  S3_ACCESS_KEY_ID: '',
+  S3_SECRET_ACCESS_KEY: '',
+  S3_PUBLIC_URL: '',
+  LOCATIONIQ_API_KEY: '',
+  GEMINI_API_KEY: '',
+  GEMINI_FALLBACK_MODEL: '',
   // Fake ids: the consent test blocks the real scripts and only checks when they are asked for.
   NEXT_PUBLIC_ANALYTICS_PROVIDERS: 'ga4,clarity',
   NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-E2ETEST01',

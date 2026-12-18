@@ -65,6 +65,20 @@ function checkPaymentSettings(settings: PaymentSettings, context: z.RefinementCt
   }
 }
 
+/** A keyed map service needs its key; otherwise every lookup would fail at the first press. */
+function checkGeocodingSettings(
+  settings: { GEOCODING_PROVIDERS: string[]; LOCATIONIQ_API_KEY?: string | undefined },
+  context: z.RefinementCtx,
+): void {
+  if (settings.GEOCODING_PROVIDERS.includes('locationiq') && !settings.LOCATIONIQ_API_KEY) {
+    context.addIssue({
+      code: 'custom',
+      path: ['LOCATIONIQ_API_KEY'],
+      message: 'Needed when locationiq is in GEOCODING_PROVIDERS',
+    });
+  }
+}
+
 /** Every setting the API reads. `.env.example` must list exactly these names (see settings.test.ts). */
 export const apiSettingsSchema = z
   .object({
@@ -93,8 +107,26 @@ export const apiSettingsSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
-    /** Who turns a device location into a city and PIN code. `fake` invents answers and is refused in production. */
-    GEOCODING_PROVIDER: z.enum(['nominatim', 'fake']).default('nominatim'),
+    /**
+     * Who turns a device location into a city and PIN code, in the order they are tried: if the first cannot,
+     * the next does. `fake` invents answers and is refused in production.
+     */
+    GEOCODING_PROVIDERS: z
+      .string()
+      .default('nominatim')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean),
+      )
+      .pipe(
+        z
+          .array(z.enum(['locationiq', 'nominatim', 'fake']))
+          .min(1, 'List at least one: locationiq, nominatim or fake'),
+      ),
+    /** The LocationIQ account's access token. A secret. Needed when locationiq is in GEOCODING_PROVIDERS. */
+    LOCATIONIQ_API_KEY: optional(z.string()),
     /**
      * Who writes the review summary, in the order they are tried: if the first cannot, the next does.
      * `fake` invents answers and is refused in production.
@@ -123,7 +155,10 @@ export const apiSettingsSchema = z
     S3_PUBLIC_URL: optional(z.url()),
     SENTRY_DSN: optional(z.url()),
   })
-  .superRefine((settings, context) => checkPaymentSettings(settings, context));
+  .superRefine((settings, context) => {
+    checkPaymentSettings(settings, context);
+    checkGeocodingSettings(settings, context);
+  });
 
 /** Used only by the seed script. */
 export const seedSettingsSchema = z.object({

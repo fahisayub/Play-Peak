@@ -14,7 +14,7 @@ export function testSettings(overrides: Record<string, string> = {}): ApiSetting
     BETTER_AUTH_URL: 'http://localhost:3000',
     ENABLED_PAYMENT_PROVIDERS: 'fake',
     // Tests never reach the real map service.
-    GEOCODING_PROVIDER: 'fake',
+    GEOCODING_PROVIDERS: 'fake',
     ...overrides,
   });
 }

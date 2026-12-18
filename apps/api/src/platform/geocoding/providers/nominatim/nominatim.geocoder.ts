@@ -1,5 +1,5 @@
 import { GeocoderUnavailableError, type Geocoder } from '../../geocoder.port';
-import { placeFromAnswer } from './nominatim.response';
+import { placeFromAnswer } from '../../osm-address';
 import { createSpacer, type Spacer } from './request-spacer';
 
 const BASE_URL = 'https://nominatim.openstreetmap.org/reverse';
@@ -47,9 +47,13 @@ export function createNominatimGeocoder(options: NominatimOptions): Geocoder {
           headers: { 'User-Agent': userAgent, Accept: 'application/json' },
           signal: AbortSignal.timeout(timeoutMs),
         });
-      } catch {
-        // The reason is left out on purpose: a network error may quote the address that was asked for.
-        throw new GeocoderUnavailableError('The map service did not answer.');
+      } catch (error) {
+        // Only the kind of failure is kept: a network error's own text may quote the spot that was asked for.
+        throw new GeocoderUnavailableError(
+          error instanceof Error && error.name === 'TimeoutError'
+            ? 'The map service timed out.'
+            : 'The map service did not answer.',
+        );
       }
       if (!response.ok)
         throw new GeocoderUnavailableError(`The map service said ${response.status}.`);
