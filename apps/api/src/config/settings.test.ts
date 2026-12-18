@@ -125,10 +125,28 @@ describe('payment settings', () => {
     expect(problems({ ...live, ALLOW_LIVE_PAYMENTS: 'true' })).toEqual([]);
   });
 
-  it('refuses the test payment beside Razorpay in production only', () => {
-    const both = { ...razorpay, ENABLED_PAYMENT_PROVIDERS: 'fake,razorpay' };
-    expect(problems(both)).toEqual([]);
-    expect(problems({ ...both, NODE_ENV: 'production' }).join()).toContain('Remove fake');
+  it('refuses the test payment in production in every combination, and allows it elsewhere (PAY-10)', () => {
+    const production = { NODE_ENV: 'production' };
+    for (const list of ['fake', 'fake,razorpay', 'razorpay,fake', ' razorpay , fake ']) {
+      const env = { ...razorpay, ENABLED_PAYMENT_PROVIDERS: list };
+      expect(problems(env), `${list} outside production`).toEqual([]);
+      const list2 = problems({ ...env, ...production }).join();
+      expect(list2, `${list} in production`).toContain('ENABLED_PAYMENT_PROVIDERS');
+      expect(list2).toContain('Remove fake');
+    }
+  });
+
+  it('refuses a production setting that lists no payment provider at all', () => {
+    expect(problems({ ...base, NODE_ENV: 'production' }).join()).toContain(
+      'ENABLED_PAYMENT_PROVIDERS',
+    );
+    expect(
+      problems({ ...base, NODE_ENV: 'production', ENABLED_PAYMENT_PROVIDERS: '' }).join(),
+    ).toContain('ENABLED_PAYMENT_PROVIDERS');
+  });
+
+  it('starts in production with Razorpay alone', () => {
+    expect(problems({ ...razorpay, NODE_ENV: 'production' })).toEqual([]);
   });
 });
 

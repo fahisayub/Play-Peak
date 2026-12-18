@@ -154,7 +154,7 @@ Leave both DSNs empty on your machine.
 
 1. Sign up at razorpay.com. Test mode needs no business papers.
 2. Switch the dashboard to **Test mode** (top of the page). Account and settings, **API keys**, **Generate test key**. You get a key id (`rzp_test_…`) and a secret shown once.
-3. Paste them into `.env` yourself, never into chat: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Make a webhook secret with `openssl rand -base64 32` and put it in `RAZORPAY_WEBHOOK_SECRET`. Set `ENABLED_PAYMENT_PROVIDERS=fake,razorpay` (the order is the order shoppers see; keep `fake` for your own testing). Leave `RAZORPAY_API_URL` empty and `ALLOW_LIVE_PAYMENTS=false`.
+3. Paste them into `.env` yourself, never into chat: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Make a webhook secret with `openssl rand -base64 32` and put it in `RAZORPAY_WEBHOOK_SECRET`. Set `ENABLED_PAYMENT_PROVIDERS=fake,razorpay` on your own machine (the order is the order shoppers see; keep `fake` for your own testing). On the live site it must be `razorpay` alone: the API refuses to start in production with `fake` in the list, alone or beside Razorpay. Leave `RAZORPAY_API_URL` empty and `ALLOW_LIVE_PAYMENTS=false`.
 4. The webhook needs a public address, so register it after the first deploy, on the shop's address (`OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
 5. For the 15-minute sweep, add the repository variable `SWEEP_URL` and the secret `INTERNAL_API_KEY` in GitHub (`OPERATIONS.md` §7d).
 6. Test with Razorpay's test cards and UPI ids (listed in their docs, Payments, Test mode). The app refuses `rzp_live_` keys while `ALLOW_LIVE_PAYMENTS` is not `true`.
@@ -162,7 +162,7 @@ Leave both DSNs empty on your machine.
 **Go-live checklist (do not skip any):**
 - [ ] Razorpay account activated (business details and bank account verified) and the payment methods you want switched on in the dashboard
 - [ ] Live keys in Render's settings (never in `.env` on your machine), a live webhook with its own secret, then `ALLOW_LIVE_PAYMENTS=true`
-- [ ] `fake` removed from `ENABLED_PAYMENT_PROVIDERS` in production
+- [ ] `ENABLED_PAYMENT_PROVIDERS=razorpay` in production (the API refuses to start with `fake` there, so this is checked for you; the live checkout shows no "Simulate" buttons)
 - [ ] A Content Security Policy is in place that allows `https://checkout.razorpay.com` and `https://*.razorpay.com` (`SECURITY.md` §9)
 - [ ] One real, small UPI payment from an Android phone and one from an iPhone, then refunded from Admin, Payments: UPI app opening (Intent) does not exist in test mode, so this is the only way to check it
 - [ ] The privacy page and `CONTENT.md` §5 have been read by a professional (they now name Razorpay)

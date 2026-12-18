@@ -1,6 +1,6 @@
 # 010. Real Razorpay payments only on the live site
 
-Status: draft (DECISIONS Q135, confirmed in your message of 2026-12-18: "no need for simulate, I need the real Razorpay")
+Status: built on `fix/production-payments` (DECISIONS Q135, 176); the owner steps 1, 3 and 4 below are still open (your message of 2026-12-18: "no need for simulate, I need the real Razorpay")
 
 ## Problem
 

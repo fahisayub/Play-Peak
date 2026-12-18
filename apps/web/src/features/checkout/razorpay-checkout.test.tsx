@@ -94,6 +94,16 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('paying with Razorpay', () => {
+  it('shows no simulate buttons and no choice of provider when Razorpay is the only one (PAY-12)', () => {
+    for (const providers of [test, live]) {
+      show(providers);
+      expect(document.body.textContent ?? '').not.toMatch(/simulate/i);
+      expect(screen.queryByRole('radio', { name: /success|failure|test payment/i })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Pay ₹500' })).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it('says plainly that a test payment takes no money, and says nothing of the kind when live', () => {
     show();
     expect(screen.getByText('Test payment. No money is taken.')).toBeTruthy();

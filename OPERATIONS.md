@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | Database | Local replica set | In memory | Atlas |
 | Images | Development bucket | Fake adapter | Public bucket |
-| Payment | Fake | Fake, or Razorpay test mode | Razorpay test mode until go-live, then live |
+| Payment | Fake (or Razorpay test mode) | Fake, or Razorpay test mode | Razorpay only: test mode until go-live, then live. `fake` is refused in production (spec 010) |
 | Search engines | Off | Off | Off until real sales |
 | Analytics and error monitoring | Off | Off | On |
 
@@ -132,7 +132,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 
 - **First admin:** the seed makes one from `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` when that email has no account. It never changes an account that already exists.
 - **More team members:** an admin opens Admin, Team, types the email of an account the person made themselves, and picks Manager or Admin. A manager runs the shop but cannot disable customers or manage the team. Each change is recorded under "Recent changes".
-- **Recover access** (for example the only admin lost their login, or you need to make yourself admin): from the project folder run `bun run role:set -- <email> admin`. The person must already have an account. The command follows the same rules as the screen (a role is never taken from the last admin) and records the change.
+- **Recover access** (for example the only admin lost their login, or you need to make yourself admin): from the project folder run `bun run role:set -- <email> admin`. When it runs against the live database it runs with `NODE_ENV=production`, which refuses `ENABLED_PAYMENT_PROVIDERS` containing `fake`: put `ENABLED_PAYMENT_PROVIDERS=razorpay` on the command line for that one run (`ENABLED_PAYMENT_PROVIDERS=razorpay NODE_ENV=production ...`) or in the file you point it at, not in your everyday `.env`. The person must already have an account. The command follows the same rules as the screen (a role is never taken from the last admin) and records the change.
 - A role change applies on the person's next request. A demoted manager is refused at once, and the Admin link disappears after a refresh.
 
 ## 7c. The review summary ("Customers say")

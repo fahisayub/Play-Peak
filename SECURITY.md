@@ -45,7 +45,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Framing the site | `frame-ancestors 'none'` |
 | Hostile upload | See §3 |
 | Fake payment confirmation | Signature over the raw body; duplicate events ignored |
-| Free goods through the fake provider | The API refuses to start with `fake` enabled in production alongside a real provider; `delayed` is accepted outside production only |
+| Free goods through the fake provider | The API refuses to start with `fake` in `ENABLED_PAYMENT_PROVIDERS` when `NODE_ENV=production`, alone or beside Razorpay (spec 010, PAY-10; before 2026-12-18 it was refused only beside a real provider, so a live shop set to `fake` alone gave free orders); `delayed` is accepted outside production only |
 | Real money by mistake | Razorpay live keys (`rzp_live_`) are refused unless `ALLOW_LIVE_PAYMENTS=true`; the go-live steps are in `SETUP.md` |
 | A forged "I paid" from the browser | The browser's proof is checked with Razorpay's signature and then Razorpay is asked directly; only its answer makes an order. Amount and currency are checked before capture |
 | Webhook secret or key leaked | The webhook needs its own secret; rotate it in Razorpay and Render (`OPERATIONS.md`) |
