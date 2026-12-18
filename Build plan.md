@@ -343,7 +343,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [x] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
 - [ ] Add a small set of test users and orders for local use only (users done; orders wait for the order model's repository in Phase 5)
 
-**2.7 First deploy** (not started: it needs your Render and Atlas accounts, SETUP.md step 0.12. Everything above is built so that deploying is configuration only.)
+**2.7 First deploy** (not started: it needs your Render and Atlas accounts, SETUP.md step 0.12. Everything above is built so that deploying is configuration only.) **Plan written 2026-12-18:** the step-by-step first release (seed production instead of copying the local database, R2, Sentry, webhook and sweep) is `OPERATIONS.md` section 3a, with the choices as Q122 to Q130 in `DECISIONS.md` (entry 168); waiting for your answers.
 
 - [ ] `render.yaml` with the web and API services and the settings from the deployment section above
 - [ ] Set environment variables on Render; keep secrets out of Git

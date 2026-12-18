@@ -50,6 +50,35 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 
 **Roll back:** redeploy the previous version in Render (the free plan keeps the last two) or revert the commit. Data is not rolled back, which is why migrations only add.
 
+## 3a. First production release (DECISIONS 168, Q122 to Q130)
+
+**What moves.** The production database is filled by the **seed**, not by copying the local one: 4 categories, 33 products, their pictures uploaded to R2, and the admin from `SEED_ADMIN_*`. No shoppers, orders, payments, carts, sessions or demo reviews. The seed is safe to run again (same product, same picture keys, no copies).
+
+**Keep the two kinds of settings apart.**
+
+| File | Holds | Used by |
+| --- | --- | --- |
+| `.env` | This computer only: local database (`playpeak-mongo`), no `S3_*`, no Sentry, localhost addresses | `bun run dev`, tests |
+| `.env.production` (git-ignored by `.env.*`) | The live Atlas address **with `/playpeak` at the end**, R2, Sentry, Razorpay test keys, `NODE_ENV=production` | Only the one-off seed in step 4 |
+| Render dashboard | The same live values, typed in by the owner | The two services |
+
+**Steps.** "You" means the owner; Claude never reads `.env` or `.env.production`.
+
+| # | Who | Step | Check |
+| --- | --- | --- | --- |
+| 1 | You | Test locally (the stack runs on 3300 and 4300 against the local database; Razorpay test keys work, the webhook cannot reach a laptop so payments finish through the status check). | Your own checklist (SETUP §7a) |
+| 2 | You | Atlas address: add the database name, `...mongodb.net/playpeak?...`. Create `.env.production`. Cloudflare: bucket public read, and a CORS rule that allows the shop's web address to `PUT` (signed uploads). | Claude checks only names and reachability |
+| 3 | Claude | Dry check: load the live settings and list any missing or refused names (names only, nothing printed from values); connect to Atlas read-only and list collection counts; confirm the bucket answers. | No writes |
+| 4 | Claude, on your word | Seed production: `NODE_ENV=production npx tsx --env-file=../../.env.production scripts/seed.ts --force --no-reviews` from `apps/api`. | Counts 4 and 33; one picture opens from `S3_PUBLIC_URL`; admin can log in |
+| 5 | You | Render: set the live values on both services (API and web lists are in `render.yaml`). Differences from the local file: `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, the https addresses for `BETTER_AUTH_URL`, `API_URL` and `SITE_URL`, `ENABLED_PAYMENT_PROVIDERS=razorpay` (not `fake`), `ALLOW_LIVE_PAYMENTS=false`, `SITE_INDEXABLE=false`, `S3_PUBLIC_URL` on **both** services, `SENTRY_DSN` on the API, `NEXT_PUBLIC_SENTRY_DSN` on the web app (read at build). The API will not start until `RAZORPAY_WEBHOOK_SECRET` has a value: use a temporary random string, replaced in step 8. | Render shows both services live |
+| 6 | Claude, on your word | Push `feature/razorpay` so the checks run (no deploy comes from a branch). | CI green |
+| 7 | Claude, when you say merge | Merge to `main`; Render deploys the API, then the web app. Smoke test (§3): health through the web address, home, a product with its picture, log in, a test-card order, the admin Payments page. | Sentry gets one deliberate test error |
+| 8 | You | Razorpay dashboard: register the webhook at `https://<api address>/api/v1/payments/webhooks/razorpay` with the events in §7d, using a secret you make (§7d), and put that same secret in Render (replaces the temporary one). GitHub: variable `SWEEP_URL` and secret `INTERNAL_API_KEY` (copy it from Render's `playpeak-shared` group). Sentry: an e-mail alert for new issues. Change the admin password. | A test payment completes by webhook |
+
+**Later, as separate tasks:** the Content Security Policy (SECURITY launch check), the encrypted backup (`BACKUP_*` secrets and one restore tried), analytics ids, readable Sentry stack traces (source maps), the live Razorpay switch (SETUP §7a), and removing the `fake` payment and geocoding choices from production.
+
+**Rollback of this release.** Seeding only adds, so a bad seed is fixed by dropping the `playpeak` database in Atlas and running it again; the `test` database is never used. A bad deploy is rolled back in Render as above.
+
 ## 4. Free plan limits
 
 - Services sleep after 15 minutes without traffic and take about a minute to wake.
