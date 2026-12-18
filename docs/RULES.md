@@ -79,7 +79,7 @@ A failing check blocks the merge. Until Phase 2 sets up the tools, these rules r
 
 The repository is public so it can be shown to others (Q45). Everything committed is visible to anyone and cannot be taken back, so every commit is treated as published.
 
-- **Never commit:** secrets or `.env` files, database exports, real customer or order data, the makers' pictures (they stay in `seed/images/`, which Git ignores) or text copied from other sites.
+- **Never commit:** secrets or `.env` files, database exports, real customer or order data, the makers' pictures (they stay in `seed/images/`, which Git ignores) or text copied from other sites. Screenshots of our own pages may be committed under `docs/images/` (the README uses two), but only pages with no product picture in them, and never a signed-in page.
 - **No personal details** (emails, phones, addresses) in code, documents, seed data or tests. Use placeholders such as `shopper@example.com`.
 - **Commits use GitHub's no-reply address**, not a personal email. Turn on "Keep my email addresses private" and "Block command line pushes that expose my email" in GitHub's email settings.
 - **A leaked secret is rotated, not just deleted.** Deleting it from a later commit leaves it in the history.

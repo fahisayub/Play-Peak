@@ -6,7 +6,7 @@
 
 Version 1 takes no real money and starts with sample data, so it should not appear in search as a working shop. `SITE_INDEXABLE=false` (the default) adds `noindex` to every page and leaves `sitemap.xml` empty. Set it to `true` only for real sales. Preview deployments are always `false`.
 
-`SITE_URL` sets the one official address. Canonical links, the sitemap and social tags use it. Any other host, including `onrender.com` once a domain exists, redirects to it permanently. The API sends `X-Robots-Tag: noindex`.
+`SITE_URL` sets the one official address. Canonical links, the sitemap and social tags use it. Any other host, including the `onrender.com` address (the live shop's official address is `https://playpeak.rehours.com`), redirects to it permanently. The API sends `X-Robots-Tag: noindex`.
 
 ## 2. Addresses
 

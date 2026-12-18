@@ -2,7 +2,25 @@
 
 An online toy and board game store. Parents shop by their child's age and the number of players. *Every age has a new peak.*
 
-This is a demo shop: nothing is charged or shipped. The repository is public, so it never holds secrets or personal details (`docs/RULES.md` section 8).
+**Live: https://playpeak.rehours.com**
+
+<p>
+  <img src="docs/images/home-desktop.png" alt="The Play Peak home page on a laptop: choose an age stage (Base Camp, Trail, Ridge, Summit) and a number of players, then show the games that fit" width="720">
+  <img src="docs/images/home-phone.png" alt="The same page on a phone" width="200">
+</p>
+
+This is a demo shop: nothing is shipped, and nothing real is charged. **Payments go through Razorpay in test mode**, so use Razorpay's test card (`4111 1111 1111 1111`, any future date, any CVV) or the test UPI id `success@razorpay`; no real money moves. The repository is public, so it never holds secrets or personal details (`docs/RULES.md` section 8).
+
+## What it does
+
+- Find a toy by **age stage** (Base Camp 3+, Trail 5+, Ridge 8+, Summit 12+), **players**, category and price; every card shows play time, price and small-parts notes.
+- Sign up and log in with email and password, keep addresses ("Use my location" fills the city, state and PIN code), cart, bundle deal, gift wrap and message, checkout and your orders.
+- Pay with Razorpay (UPI, cards and more; test mode today). Reviews with an AI-written "Customers say" summary.
+- An admin area for the team: products, categories, orders, payments and refunds, customers, reviews, and who is on the team (admin and manager roles).
+
+## Built with
+
+Next.js 16 and React 19 (web), Express 5, MongoDB with Mongoose, and Better Auth (API), Zod, Tailwind 4, Playwright. Pictures in Cloudflare R2, errors in Sentry. One Render service runs both programs. Every outside service sits behind a replaceable adapter (`docs/ARCHITECTURE.md`).
 
 ## Where to read
 
@@ -12,9 +30,15 @@ This is a demo shop: nothing is charged or shipped. The repository is public, so
 | `docs/RULES.md` | Standards every change must meet |
 | `docs/ARCHITECTURE.md` | How the code is structured |
 | `docs/DESIGN.md`, `docs/SCREENS.md` | Tokens, patterns and every screen |
-| `Build plan.md` | What is done and what is next |
+| `docs/API.md`, `docs/DATA-MODEL.md` | Every endpoint, and the database |
+| `docs/SECURITY.md`, `docs/QUALITY.md`, `docs/SEO.md`, `docs/CONTENT.md` | Security and privacy, accessibility and speed, search metadata, wording |
+| `docs/TEST-PLAN.md` | What is tested and how |
 | `docs/SETUP.md` | Accounts, tools and where each setting comes from |
+| `docs/OPERATIONS.md` | Settings, deploy, backups, logs and runbooks |
+| `docs/specs/` | One spec per feature |
+| `Build plan.md` | What is done and what is next |
 | `DECISIONS.md` | Why things are the way they are |
+| `CLAUDE.md` | The same map for Claude Code: layout, commands, rules and what never to do |
 
 ## Run it on your machine
 

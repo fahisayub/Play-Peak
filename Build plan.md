@@ -191,7 +191,7 @@ Steps for each item are in `docs/SETUP.md`; the settings are listed in `.env.exa
 - [ ] Render account connected to the repository
 - [ ] Google Analytics property, Microsoft Clarity project and Sentry account (free plans)
 - [ ] Node.js LTS and Bun installed locally
-- [ ] Domain name decided, or accept the free `onrender.com` addresses for version 1
+- [x] Domain name decided: the live shop is at `https://playpeak.rehours.com` (DECISIONS 178)
 - [ ] Brand assets: logo or wordmark, and the tagline "Every age has a new peak"
 - [ ] Before real sales: permission for the makers' pictures, or our own photos
 

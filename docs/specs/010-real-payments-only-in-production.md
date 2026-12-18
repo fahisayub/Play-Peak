@@ -53,7 +53,7 @@ Razorpay (already built, spec 007).
 
 1. **Now, no code (owner, 2 minutes):** in Render set `ENABLED_PAYMENT_PROVIDERS` to `razorpay`, check `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are the test keys, `ALLOW_LIVE_PAYMENTS` is `false`, and `RAZORPAY_WEBHOOK_SECRET` is set (any random string until step 3), then deploy. The simulate buttons disappear.
 2. Branch `fix/production-payments`: the guard (PAY-10), tests, docs (PAY-11, PAY-12, PAY-15).
-3. Owner: in Razorpay's dashboard (test mode) add the webhook `https://play-peak.onrender.com/api/v1/payments/webhooks/razorpay` with `payment.captured`, `payment.authorized`, `order.paid`, `refund.processed`, `refund.failed` and a secret made with `openssl rand -base64 32`; put the same secret in Render; add the GitHub variable `SWEEP_URL` (`https://play-peak.onrender.com/api/v1/internal/payments/sweep`) and the secret `INTERNAL_API_KEY` (copy from Render).
+3. Owner: in Razorpay's dashboard (test mode) add the webhook `https://playpeak.rehours.com/api/v1/payments/webhooks/razorpay` with `payment.captured`, `payment.authorized`, `order.paid`, `refund.processed`, `refund.failed` and a secret made with `openssl rand -base64 32`; put the same secret in Render; add the GitHub variable `SWEEP_URL` (`https://playpeak.rehours.com/api/v1/internal/payments/sweep`) and the secret `INTERNAL_API_KEY` (copy from Render).
 4. Live test, owner on phone and laptop: a test card (4111 1111 1111 1111, any future date, any CVV), a UPI test id (`success@razorpay`), a failed payment (`failure@razorpay`), closing the window and paying again; each result checked in Admin, Payments.
 
 ## Open questions

@@ -187,7 +187,7 @@ Run each once in a terminal and paste the result into `.env`. Make different val
 
 ## 9. Decisions, not accounts
 
-- **Domain.** Recommendation: use the free `onrender.com` addresses for version 1, and keep `SITE_INDEXABLE=false`. When you buy a domain, set `SITE_URL`, add it to the R2 CORS rule and to the Analytics and Clarity streams.
+- **Domain.** The live shop is at `https://playpeak.rehours.com` (a custom domain on the Render service). `SITE_URL` and `BETTER_AUTH_URL` must both be exactly that address, and the Razorpay webhook (`https://playpeak.rehours.com/api/v1/payments/webhooks/razorpay`) and the GitHub `SWEEP_URL` (`https://playpeak.rehours.com/api/v1/internal/payments/sweep`) use it too. Keep `SITE_INDEXABLE=false` until real sales. A new domain means: set both settings, add it to the R2 CORS rule and to the Analytics and Clarity streams, and change the webhook and `SWEEP_URL`.
 - **Brand.** The wordmark and tagline "Every age has a new peak" are in `docs/DESIGN.md`. Say if you want a different logo; otherwise I draw the wordmark in Phase 1.
 - **Makers' pictures.** The seed pictures belong to their makers. Before real sales, get written permission or take your own photos.
 
