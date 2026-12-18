@@ -32,7 +32,7 @@ export function chooseGeocoder(settings: ApiSettings, logger: Logger): Geocoder 
   const names = settings.GEOCODING_PROVIDERS;
   if (names.includes('fake')) {
     if (settings.NODE_ENV === 'production') {
-      throw new Error('GEOCODING_PROVIDERS may not include fake in production (SETUP.md).');
+      throw new Error('GEOCODING_PROVIDERS may not include fake in production (docs/SETUP.md).');
     }
     return createFakeGeocoder();
   }

@@ -1,6 +1,6 @@
 # Play Peak data model
 
-**Status: confirmed, 2026-12-15.** Build plan step 0.5. `PRD.md` wins on behaviour. Marks such as **(Q25)** point to decisions in `DECISIONS.md`, confirmed on 2026-12-14.
+**Status: confirmed, 2026-12-15.** Build plan step 0.5. `docs/PRD.md` wins on behaviour. Marks such as **(Q25)** point to decisions in `DECISIONS.md`, confirmed on 2026-12-14.
 
 ## 1. Problems that are cheap now and expensive later
 
@@ -86,9 +86,9 @@ All have `_id`, `createdAt`, `updatedAt`.
 - `disabled` is stored as `banned` (boolean) with `banReason` and `banExpires`. A banned person with the correct password gets 403 `BANNED_USER`; with a wrong password they get the same general error as anyone.
 - A transaction on the shared client works, so the shop's orders and Better Auth can use one connection.
 - Ending every session of a person is `internalAdapter.deleteUserSessions(userId)`. It is used when an account is disabled, closed or has its password changed.
-- Only the identity adapter reads these collections (`ARCHITECTURE.md`, ports and adapters).
+- Only the identity adapter reads these collections (`docs/ARCHITECTURE.md`, ports and adapters).
 
-### roleChanges (ours, specs/001)
+### roleChanges (ours, docs/specs/001)
 | Field | Type | Rules |
 | --- | --- | --- |
 | actorId | ObjectId | Who made the change; empty when the command did |
@@ -98,7 +98,7 @@ All have `_id`, `createdAt`, `updatedAt`.
 
 Index `createdAt` descending. Written in the same transaction as the role change; never edited or deleted by the app; holds ids only, no personal data.
 
-### locks (ours, specs/001)
+### locks (ours, docs/specs/001)
 One document, `_id: "team"`, with a counter. Every team change writes it first, so two changes at once cannot both pass the "at least one admin" check: MongoDB makes one wait and run again.
 
 ### categories
@@ -262,7 +262,7 @@ Add an index only with the query it serves. Check new queries with `explain` and
 | images | Catalogue | Delete replaced images; expire uploads never saved |
 
 - Products that were ordered are archived, others deleted with their image. Categories are deleted only when empty.
-- Closing an account anonymises the user and removes cart, addresses and reviews. Orders and payments keep their copies; `SECURITY.md` must say for how long.
+- Closing an account anonymises the user and removes cart, addresses and reviews. Orders and payments keep their copies; `docs/SECURITY.md` must say for how long.
 - Schema changes after launch use numbered scripts in `scripts/migrations/`, recorded in a `migrations` collection.
 - The free Atlas tier cannot enable backups, has 512 MB of storage and about 100 operations a second ([free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), checked 2026-12-15: backups are only a private preview, 100 operations a second, and a cluster with no connections for 30 days is paused; the daily backup job keeps it active). Confirm the current figures when creating the cluster.
 

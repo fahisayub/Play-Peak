@@ -14,7 +14,7 @@ Work one phase at a time. A phase starts only when the one before it is done and
 | 5 | Manage (milestone 4) | Admin and account |
 | 6 | Ship (milestone 5) | Checked live site |
 
-**Follow these while doing any task:** `RULES.md` (development standards), `ARCHITECTURE.md` (how code is structured) and `DESIGN.md` (tokens and design patterns). `PRD.md` wins where they differ on what the product does.
+**Follow these while doing any task:** `docs/RULES.md` (development standards), `docs/ARCHITECTURE.md` (how code is structured) and `docs/DESIGN.md` (tokens and design patterns). `docs/PRD.md` wins where they differ on what the product does.
 
 ---
 
@@ -43,7 +43,7 @@ play-peak/
     web/                 Next.js
       src/app/(store)/   list, product, cart, checkout, orders, account
       src/app/admin/     products, categories, orders, customers, reviews
-    api/                 Express; the folders inside src/ (modules, platform, composition) are in ARCHITECTURE.md section 3
+    api/                 Express; the folders inside src/ (modules, platform, composition) are in docs/ARCHITECTURE.md section 3
       src/app.ts         builds the app
       src/server.ts      starts it
       scripts/seed.ts
@@ -58,7 +58,7 @@ play-peak/
 
 ## Express standards
 
-- Requests pass route, controller, service, repository, then model (`ARCHITECTURE.md` section 3). Business rules stay in services.
+- Requests pass route, controller, service, repository, then model (`docs/ARCHITECTURE.md` section 3). Business rules stay in services.
 - Mount Better Auth at `/api/auth/*splat` before `express.json()`.
 - One error handler and one response shape for every endpoint: `{ data, meta? }` or `{ error: { code, message, fields? } }`.
 - Status codes: 400 bad input, 401 signed out, 403 wrong role, 404 missing or not yours, 409 stock or state conflict.
@@ -74,7 +74,7 @@ play-peak/
 | Start | `node scripts/start.mjs`: the API on the internal port in `API_URL`, then the web app on Render's `PORT` |
 | Health check | `/api/health`, through the web app to the API |
 | Redeploy when these change | `apps/web`, `apps/api`, `packages`, `scripts`, lockfile |
-| Environment | The full list is in `OPERATIONS.md` section 2 and `render.yaml`. `API_URL` is a fixed internal address read at build time; `BETTER_AUTH_URL` and `SITE_URL` are the shop's public address |
+| Environment | The full list is in `docs/OPERATIONS.md` section 2 and `render.yaml`. `API_URL` is a fixed internal address read at build time; `BETTER_AUTH_URL` and `SITE_URL` are the shop's public address |
 
 - Keep the root directory empty so both builds can reach `packages/shared`.
 - One service runs both programs (`node scripts/start.mjs`, spec 008). The browser reaches the API only through the web app's `/api/*` forwarding, so the API is not public, but it still protects itself (rate limits, origin check, signatures).
@@ -86,13 +86,13 @@ play-peak/
 
 ## Phase 0. Define and document everything
 
-Nothing is built until this phase is signed off. Its output is a set of documents that answer how the product works, looks, ranks, performs and stays safe. Work through 0.1 to 0.12 in order. Items marked **(beyond PRD)** are additions to keep or drop; keeping one means updating `PRD.md` too.
+Nothing is built until this phase is signed off. Its output is a set of documents that answer how the product works, looks, ranks, performs and stays safe. Work through 0.1 to 0.12 in order. Items marked **(beyond PRD)** are additions to keep or drop; keeping one means updating `docs/PRD.md` too.
 
 ### 0.1 Product decisions
 
 Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
-- [x] **Product list.** `product-spec.md` and `seed/products.json` hold 33 real products with their makers' pictures (2026-12-14, one added 2026-12-15). Stock is sample data; fields marked estimated need checking against the packaging.
+- [x] **Product list.** `docs/product-spec.md` and `seed/products.json` hold 33 real products with their makers' pictures (2026-12-14, one added 2026-12-15). Stock is sample data; fields marked estimated need checking against the packaging.
 - [x] Decide the **age picker** wording. The PRD says the filter value is the child's age and products at or below it match, closest first. Recommended: the picker offers the four stages (Base Camp 3+, Trail 5+, Ridge 8+, Summit 12+) and sends 3, 5, 8 or 12 as the age. Confirm this is what you want, or whether parents type an exact age.
 - [x] Decide the **players picker** options. Recommended: 1, 2, 3 to 4, 5 or more, each mapped to a `playersMin` and `playersMax` range.
 - [x] Decide **price filter units**. Recommended: the UI uses rupees, the API takes paise, and the conversion happens in one shared helper.
@@ -107,27 +107,27 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Decide whether each category gets **its own address** (`/category/<slug>`) using the product list screen. Recommended: yes, it can rank in search. **(beyond PRD)**
 - [x] Decide language and region. Recommended: English only, India only, rupees, for version 1.
 
-### 0.2 Content and product data (`product-spec.md`, `CONTENT.md`)
+### 0.2 Content and product data (`docs/product-spec.md`, `docs/CONTENT.md`)
 
 - [x] The 33 products with every field, and the 4 categories with a short description each
 - [x] Writing rules for product names, descriptions and image alt text
 - [x] Copy for home, about, empty states, errors, confirmations and form messages
 - [x] Image list with size, ratio, format and source or licence for each
 
-### 0.3 Screens and journeys (`SCREENS.md`)
+### 0.3 Screens and journeys (`docs/SCREENS.md`)
 
 - [x] Route map: every address, who can open it, and what happens otherwise
 - [x] Shopper and admin journeys, including failure paths (payment fails, stock runs out, price changes, session expires, account disabled)
 - [x] For each screen: purpose, content in order, actions, loading, empty, error and success states
 - [x] Query parameters for search, filters and pages
 
-### 0.4 Responsive behaviour (section in `SCREENS.md`)
+### 0.4 Responsive behaviour (section in `docs/SCREENS.md`)
 
 - [x] Supported widths (from 320px), browsers and devices
 - [x] For each screen, what changes on phone, tablet and desktop: navigation, filters, product grid, cart, checkout, admin tables and forms
 - [x] Touch targets, on-screen keyboard types, landscape, zoom to 200%, slow network
 
-### 0.5 Data model (`DATA-MODEL.md`)
+### 0.5 Data model (`docs/DATA-MODEL.md`)
 
 - [x] Every collection and field with type, required, default, limits and validation, including Better Auth's collections and `counters`
 - [x] Relationships diagram
@@ -135,14 +135,14 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Rules for delete, archive, close account and what orders copy
 - [x] Seed data plan and how the schema changes after launch
 
-### 0.6 API specification (`API.md`)
+### 0.6 API specification (`docs/API.md`)
 
 - [x] Every endpoint in PRD section 7, plus `/api/health` and the sign-in endpoints used
 - [x] For each: access, parameters, request and response examples, validation, status and error codes
 - [x] Pagination, sorting order, rate limit numbers and idempotency
 - [x] Every PRD requirement maps to an endpoint, and every endpoint to a screen
 
-### 0.7 SEO (`SEO.md`) **(beyond PRD)**
+### 0.7 SEO (`docs/SEO.md`) **(beyond PRD)**
 
 - [x] Address structure and slug rules, including what happens when a product is renamed or archived
 - [x] For each public page type (home, list, category, product, about): title, meta description, heading structure, canonical address, social preview
@@ -153,14 +153,14 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Server-rendered content, internal links, image alt text and file names
 - [x] Note that free hosting sleeping can hurt crawling
 
-### 0.8 Accessibility and performance (`QUALITY.md`)
+### 0.8 Accessibility and performance (`docs/QUALITY.md`)
 
 - [x] WCAG 2.2 AA checklist: keyboard, focus, labels, contrast, screen reader messages, reduced motion
 - [x] Performance budget: largest content under 2.5s, response to input under 200ms, layout shift under 0.1, page weight and font limits **(beyond PRD)**
 - [x] API list and product requests under 500ms for most calls (PRD section 8)
 - [x] Image sizing and caching rules
 
-### 0.9 Security, privacy and legal (`SECURITY.md`)
+### 0.9 Security, privacy and legal (`docs/SECURITY.md`)
 
 - [x] Access table: every endpoint against visitor, shopper, admin and disabled user
 - [x] Threats and their defences, starting from "Things to take care of" below
@@ -168,7 +168,7 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 - [x] Pages for privacy policy, terms, shipping and returns, and contact **(beyond PRD)**
 - [x] Before real sales, check with a professional: toy safety certification such as BIS, data protection law, and e-commerce disclosure rules in India
 
-### 0.10 Analytics, testing and operations (`TEST-PLAN.md`, `OPERATIONS.md`)
+### 0.10 Analytics, testing and operations (`docs/TEST-PLAN.md`, `docs/OPERATIONS.md`)
 
 - [x] Events to measure: search, filter, product view, add to cart, checkout, order. No personal data in them **(beyond PRD)**
 - [x] Choose the tools: Google Analytics, Microsoft Clarity and Sentry on free plans, each swappable; Render free plan (Q35 to Q37)
@@ -177,15 +177,15 @@ Ticked items were confirmed on 2026-12-14: the recommendation in each applies.
 
 ### 0.11 Design and architecture
 
-- [x] Approve or change the **look** in `DESIGN.md` ("Cut-paper peak", approved from the preview page on 2026-12-15).
-- [x] Accept or change the **technical choices** in `ARCHITECTURE.md` that the PRD does not cover: payment and image-storage adapters, Server Components by default, no global state library, React Hook Form, in-memory replica set for tests, extra error codes, light mode only, Lucide icons.
+- [x] Approve or change the **look** in `docs/DESIGN.md` ("Cut-paper peak", approved from the preview page on 2026-12-15).
+- [x] Accept or change the **technical choices** in `docs/ARCHITECTURE.md` that the PRD does not cover: payment and image-storage adapters, Server Components by default, no global state library, React Hook Form, in-memory replica set for tests, extra error codes, light mode only, Lucide icons.
 - [x] Keep or drop the **additions beyond the PRD** (A1 to A9 in `DECISIONS.md`).
 
 ### 0.12 Accounts and tools
 
-Steps for each item are in `SETUP.md`; the settings are listed in `.env.example`.
+Steps for each item are in `docs/SETUP.md`; the settings are listed in `.env.example`.
 
-- [ ] GitHub repository created at `fahisayub/Play-Peak` (linked as `origin` on 2026-12-15, nothing pushed); public, so it can be shown on calls (Q45); follow `RULES.md` §8
+- [ ] GitHub repository created at `fahisayub/Play-Peak` (linked as `origin` on 2026-12-15, nothing pushed); public, so it can be shown on calls (Q45); follow `docs/RULES.md` §8
 - [ ] MongoDB: Atlas for production; a local or in-memory replica set for development and tests, so they do not share the free tier's limits
 - [ ] Cloudflare R2 bucket (or any S3-compatible bucket) with an access key, public read for product images, and a CORS rule for the web address
 - [ ] Render account connected to the repository
@@ -197,9 +197,9 @@ Steps for each item are in `SETUP.md`; the settings are listed in `.env.example`
 
 ### Sign-off
 
-- [x] Agree `RULES.md` and `ENGINEERING-REPORT.md` (agreed 2026-12-15)
-- [x] Payment design in `DATA-MODEL.md` and `API.md`: `payments` and `webhookEvents` collections, currency on amounts, webhook route, `requires_action` response
-- [x] Check every document against `PRD.md`, and update the PRD for each addition you keep
+- [x] Agree `docs/RULES.md` and `docs/ENGINEERING-REPORT.md` (agreed 2026-12-15)
+- [x] Payment design in `docs/DATA-MODEL.md` and `docs/API.md`: `payments` and `webhookEvents` collections, currency on amounts, webhook route, `requires_action` response
+- [x] Check every document against `docs/PRD.md`, and update the PRD for each addition you keep
 - [x] Run `/plan-eng-review` on the documents and settle what it raised (done 2026-12-15, Q47 to Q50). `/plan-design-review` skipped on your decision (Q51): the look was already confirmed from the preview page
 - [x] You approve Phase 0 (approved 2026-12-15; 0.12 account steps stay open, they are only needed from Phase 2)
 
@@ -218,7 +218,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [x] Typography: heading and body fonts, size scale, line heights
 - [x] Spacing, radius, shadow and breakpoint scale (phone, tablet, desktop)
 - [x] Icon set and the illustration or photo style for product images (same crop and ratio for every image)
-- [x] Write it all into `DESIGN.md` (done). Turning it into Tailwind theme tokens and shadcn/ui variables is task 2.8
+- [x] Write it all into `docs/DESIGN.md` (done). Turning it into Tailwind theme tokens and shadcn/ui variables is task 2.8
 - [x] Voice and microcopy rules: friendly and short, never alarming, plain words for errors
 
 **1.2 Reusable components** (design each in default, hover, focus, disabled, loading and error states)
@@ -272,7 +272,7 @@ Goal: every screen in PRD section 5 is designed at phone and desktop width, with
 - [x] Check every PRD section 3 requirement has a screen, and every screen has loading, empty and error states
 - [x] Accessibility pass on the designs: contrast, focus order, labels, alt text plan, touch targets of at least 44 px
 - [x] `/plan-design-review` skipped on your decision (Q51); the designs were checked in the browser instead and are locked with the preview approvals (entries 54, 66 to 71)
-- [x] The previews contain pictures that belong to their makers, so they stay outside the public repository, in `~/.gstack/projects/playpeak/designs/` (`preview-20261215`, `phase1-public-20261215`, `phase1-shopper-admin-20261215`). The repository's record of the design is `DESIGN.md` and `SCREENS.md`; the README (task 2.1) points to them
+- [x] The previews contain pictures that belong to their makers, so they stay outside the public repository, in `~/.gstack/projects/playpeak/designs/` (`preview-20261215`, `phase1-public-20261215`, `phase1-shopper-admin-20261215`). The repository's record of the design is `docs/DESIGN.md` and `docs/SCREENS.md`; the README (task 2.1) points to them
 
 **Result (2026-12-15):** the three preview pages are checked at 375, 768 and 1280 wide. An automated pass over every screen found no touch target under 44px, no unlabelled field and no picture without alt text.
 
@@ -290,7 +290,7 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [x] Shared TypeScript config (strict mode), ESLint, Prettier, `.editorconfig`, `.gitignore`, and the root `.env.example` (one `.env` at the repository root in development, Q44)
 - [x] One command at the root runs web and API together (for example `bun run dev`)
 - [x] Root scripts for `lint`, `typecheck`, `test`, `build`
-- [x] Enforce `RULES.md`: ESLint size and complexity limits, dependency-cruiser for layers, module entries, cycles and vendor imports, Knip for unused code (the colour and font rule is a Vitest scan in `apps/web`, see 2.8)
+- [x] Enforce `docs/RULES.md`: ESLint size and complexity limits, dependency-cruiser for layers, module entries, cycles and vendor imports, Knip for unused code (the colour and font rule is a Vitest scan in `apps/web`, see 2.8)
 - [x] Git hooks (lint-staged or similar) and a branching rule (short-lived branches, pull requests into `main`) Branching rule: short-lived branches and pull requests into `main`, written in the README.
 - [x] GitHub Actions CI: install, lint, type check, test, build and a secret scan on every pull request (written; it has not run on GitHub yet because nothing is pushed)
 - [x] README with setup, env, seed and test commands (update it as you go)
@@ -322,13 +322,13 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [x] Mongoose models for `payments`, `webhookEvents`,
   categories, products, carts, addresses, orders, reviews and a `counters` collection, matching PRD section 6
 - [x] Mongoose validation mirrors Zod: price above 0, stock 0 or more, boxAge 1 to 12 with minAge derived as 3/5/8/12, 1 to 6 images, min not above max for players and play time, 6-digit PIN
-- [x] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived; no search index in version 1, `DATA-MODEL.md` section 5); unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `DATA-MODEL.md` §5
+- [x] Indexes: unique user email; unique category name; unique product slug; product filter indexes (category, minAge, players, price, archived; no search index in version 1, `docs/DATA-MODEL.md` section 5); unique one cart per user; unique order number; unique `(userId, idempotencyKey)`; orders by `userId` and `createdAt`; the four review indexes in `docs/DATA-MODEL.md` §5
 - [x] Order number counter helper
 - [x] Timestamp plugin, shared date formatter with time zone, migration runner
 
 **2.5 Auth**
 
-- [x] **Spike first (eng review A8):** with Better Auth on the shared Mongoose connection, sign up a user and record the type of its id (ObjectId or text); ban and unban and record the field names; run a transaction on the shared client; check the exact auth routes in `API.md` §2. Fix `DATA-MODEL.md` before building on the result
+- [x] **Spike first (eng review A8):** with Better Auth on the shared Mongoose connection, sign up a user and record the type of its id (ObjectId or text); ban and unban and record the field names; run a transaction on the shared client; check the exact auth routes in `docs/API.md` §2. Fix `docs/DATA-MODEL.md` before building on the result
 - [x] Better Auth set up in Express with the admin plugin and the Mongo adapter, mounted at `/api/auth/*splat` before `express.json()`
 - [x] `IdentityProvider` adapter with all 10 operations, a fake, and one contract suite both pass (Q47) (it has 11 with `createUser`, added for the seed)
 - [x] Sign up with name, email, password (8 characters minimum). Role is always shopper and a role in the request is ignored (AUTH-1)
@@ -346,22 +346,22 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 - [x] Seed is safe to re-run (upserts, no duplicates) and refuses to run against production unless forced
 - [ ] Add a small set of test users and orders for local use only (users done; orders wait for the order model's repository in Phase 5)
 
-**2.7 First deploy** (not started: it needs your Render and Atlas accounts, SETUP.md step 0.12. Everything above is built so that deploying is configuration only.) **Plan written 2026-12-18:** the step-by-step first release (seed production instead of copying the local database, R2, Sentry, webhook and sweep) is `OPERATIONS.md` section 3a, with the choices as Q122 to Q130 in `DECISIONS.md` (entry 168); waiting for your answers.
+**2.7 First deploy** (not started: it needs your Render and Atlas accounts, docs/SETUP.md step 0.12. Everything above is built so that deploying is configuration only.) **Plan written 2026-12-18:** the step-by-step first release (seed production instead of copying the local database, R2, Sentry, webhook and sweep) is `docs/OPERATIONS.md` section 3a, with the choices as Q122 to Q130 in `DECISIONS.md` (entry 168); waiting for your answers.
 
 - [x] `render.yaml` with one service for the web app and the API and the settings from the deployment section above (spec 008, entry 170; not yet tried on Render)
 - [ ] Set environment variables on Render; keep secrets out of Git
 - [ ] Deploy both apps early, even if nearly empty
 - [ ] Confirm `/api/health` works through the web address
 - [ ] Check that sign-in rate limits see the real visitor address, through the web address and directly to the API; set `trust proxy` to the exact number of proxies (eng review A5)
-- [ ] Measure the first request through the `/api` rewrite when the service is asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `OPERATIONS.md` §4 (eng review A7)
+- [ ] Measure the first request through the `/api` rewrite when the service is asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `docs/OPERATIONS.md` §4 (eng review A7)
 
 **2.8 Web foundation (design tokens and shared layout)**
 
 - [x] Next.js 16 app in `apps/web` with TypeScript strict, Tailwind v4 and shadcn/ui; Baloo 2 and Figtree through `next/font`
-- [x] `DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it (done as a Vitest scan that fails on a literal colour or font and checks the token block against `DESIGN.md`, rather than an ESLint rule)
-- [x] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback. Page changes use a `template.tsx` rise animation (14px, 320ms) instead of View Transitions, decided in the design review.
+- [x] `docs/DESIGN.md` tokens become the Tailwind theme and the shadcn/ui variables, in one place; a lint rule refuses literal colours and fonts outside it (done as a Vitest scan that fails on a literal colour or font and checks the token block against `docs/DESIGN.md`, rather than an ESLint rule)
+- [x] Shared layout: header (search, cart count, account menu, mobile menu), footer as in `docs/SCREENS.md`, consent banner with "Cookie settings", View Transitions and the reduced-motion fallback. Page changes use a `template.tsx` rise animation (14px, 320ms) instead of View Transitions, decided in the design review.
 - [ ] Base components from the Phase 1 previews: button (press-down, one yellow primary per view), input, select, textarea, form field, dialog, toast, skeleton, empty state, inline error with retry (done: button, input, label, form field, password field, dialog, toast, skeleton, empty state, inline error. Select and textarea wait for the phase whose form first needs them; the inline error's retry is used by the product list from Phase 3.)
-- [x] Full-page error and 404 pages as in `SCREENS.md`
+- [x] Full-page error and 404 pages as in `docs/SCREENS.md`
 
 **Done when (PRD):** login works through `/api` on Render, CI is green, seed runs, and a signed-up user is always a shopper.
 
@@ -396,9 +396,9 @@ Requirements: CAT-1 to CAT-6, HOME-1, SEO-1, INFO-1 (and PRIV-1 for the footer l
 - [x] Pagination keeps the filters
 - [x] Product page with every field from CAT-4; add to cart button (visitor sees a login prompt); "Only N left" at 5 or fewer in stock (CAT-6) ("Add to cart" sends a visitor to log in and back. For a signed-in shopper it says the cart opens in the next update, because the cart is Phase 4; "already in cart" also waits for Phase 4. Reviews show "No reviews yet." until Phase 5.)
 - [x] Category pages at `/category/:slug` with the same filters, from the `category` query (CAT-5)
-- [x] Empty result after choosing an age and players: "We don't have a game for exactly this yet" and the closest games under two headings, never a blank page (`SCREENS.md`, Q43)
-- [x] Privacy, terms, shipping and returns, and contact pages from `CONTENT.md`, linked from the footer together with "Cookie settings" (INFO-1, PRIV-1) (the business name, contact email, reply days and grievance officer are still the square-bracket blanks from `CONTENT.md`; the pages mark them in yellow. They need your details before real sales.)
-- [x] Everything in `SEO.md` for home, list, category and product pages: metadata, canonical, structured data, sitemap, `robots.txt`, `noindex` on private pages (done: titles, descriptions, canonical, social tags with a 1200x630 brand picture, Product, BreadcrumbList, Organization and WebSite data, sitemap, robots.txt, noindex on sign up and log in. The Rich Results Test, Search Console and the redirect from other hosts are launch checks in Phase 6.)
+- [x] Empty result after choosing an age and players: "We don't have a game for exactly this yet" and the closest games under two headings, never a blank page (`docs/SCREENS.md`, Q43)
+- [x] Privacy, terms, shipping and returns, and contact pages from `docs/CONTENT.md`, linked from the footer together with "Cookie settings" (INFO-1, PRIV-1) (the business name, contact email, reply days and grievance officer are still the square-bracket blanks from `docs/CONTENT.md`; the pages mark them in yellow. They need your details before real sales.)
+- [x] Everything in `docs/SEO.md` for home, list, category and product pages: metadata, canonical, structured data, sitemap, `robots.txt`, `noindex` on private pages (done: titles, descriptions, canonical, social tags with a 1200x630 brand picture, Product, BreadcrumbList, Organization and WebSite data, sitemap, robots.txt, noindex on sign up and log in. The Rich Results Test, Search Console and the redirect from other hosts are launch checks in Phase 6.)
 - [x] About page
 
 **Done when (PRD):** filters give correct results on seed data; age 8+ with 2 to 4 players shows only matching products; small-parts products show the warning.
@@ -467,7 +467,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 **Products (ADM-1, ADM-2) and uploads**
 
-- [x] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB; R2 cannot enforce size on a signed upload, so the server checks the stored size and the first bytes when the product is saved and deletes a bad file (`API.md` section 9); return the storage key
+- [x] `POST /admin/uploads` returns a short-lived signed URL; accept JPG, PNG or WebP only and up to 2 MB; R2 cannot enforce size on a signed upload, so the server checks the stored size and the first bytes when the product is saved and deletes a bad file (`docs/API.md` section 9); return the storage key
 - [x] `GET`, `POST /admin/products`; `GET`, `PATCH /admin/products/:id`; slug generated from the name and kept unique
 - [x] Web product form with direct image upload, preview, client and server validation, and alt text from the product name
 - [x] New product appears on the store and in filters straight away (ADM-1)
@@ -505,7 +505,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [x] `GET /admin/reviews`, `PATCH /admin/reviews/:id` with the version check
 - [x] Rating totals on the product changed in the same transaction as the review's status
 - [x] Web: reviews and your-review form on the product page, rating on cards, "Write a review" on delivered orders, admin queue
-- [x] Rating structured data only when there is a published review (`SEO.md`)
+- [x] Rating structured data only when there is a published review (`docs/SEO.md`)
 - [x] Tests: not delivered refused, one per product, edit and delete update totals, publish twice counts once, edited version refused
 
 **Account (ACC-1)**
@@ -533,7 +533,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [x] Error page, not-found page and success messages (toasts) in place (error page, global error page, not-found page and toasts exist; the error pages now report to Sentry)
 - [ ] Accessibility pass: keyboard through the whole buying flow and admin forms, labelled fields, visible focus, contrast, image alt text, screen reader check on cart and checkout (open: an automated test checks titles, one h1, alt text, names on buttons, links and fields on 22 screens, and visible focus; walking the buying flow by keyboard and a screen reader on cart and checkout is still to do)
 - [ ] Images are resized and lazy loaded; product list and product API requests are under 500 ms on warm services (open: needs the live site)
-- [ ] Check the live site against `SEO.md` (metadata, structured data, sitemap) and `QUALITY.md` (performance budget, accessibility); favicon and social image
+- [ ] Check the live site against `docs/SEO.md` (metadata, structured data, sitemap) and `docs/QUALITY.md` (performance budget, accessibility); favicon and social image
 
 **Security and operations**
 
@@ -543,13 +543,13 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 - [ ] Confirm cookies are secure and HTTP-only, and rate limits see real visitor addresses behind Render (open: set in code (HTTP-only, SameSite Lax, Secure in production); Secure and the real visitor address behind Render can only be seen on the live site)
 - [x] Logs checked for leaked passwords, cookies and addresses (checked after a real e2e run; none found)
 - [ ] Backups: a scheduled database export (the free Atlas tier has none) or a paid tier, and one restore tried (built and tested against a second local database; the real bucket and a restore on Atlas are done at the first deploy, so this stays open)
-- [x] Sentry connected to web and API; one daily health check, no frequent uptime pings (`OPERATIONS.md` §4, §6) (adapters built and tested; they start when the two addresses are set, which needs your Sentry account. The daily health check is in `.github/workflows/daily.yml` and starts when the repository variable `HEALTH_URL` is set)
-- [x] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`OPERATIONS.md` §7) (built and browser-tested; asking Clarity support to mask `age` and `q` is yours)
+- [x] Sentry connected to web and API; one daily health check, no frequent uptime pings (`docs/OPERATIONS.md` §4, §6) (adapters built and tested; they start when the two addresses are set, which needs your Sentry account. The daily health check is in `.github/workflows/daily.yml` and starts when the repository variable `HEALTH_URL` is set)
+- [x] Google Analytics and Clarity adapters, Accept or Decline banner (PRIV-1), private pages excluded, `age` and `q` removed, Clarity support asked to mask them (`docs/OPERATIONS.md` §7) (built and browser-tested; asking Clarity support to mask `age` and `q` is yours)
 - [ ] Install the latest patched Next.js 16 release (a security release was due on 15 December 2026) and re-check before launch (16.5.2 installed; confirm it carries the 15 December fix at launch)
-- [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `SECURITY.md`)
+- [ ] Before real sales: two-step sign-in for admins, a paid database tier, written permission for the makers' pictures (PRD section 4, `docs/SECURITY.md`)
 - [ ] Before real sales: remove the demo reviews in `seed/reviews.json` from the live database and the seed (they are invented; `DECISIONS.md` 130) (the "Customers say" summaries built on them go with them, spec 005)
 - [ ] Before real sales: turn on billing for the Google project behind `GEMINI_API_KEY` (the free tier lets Google keep and read what is sent), add a spending alert, use a separate production key, and add the Gemini summary and the "AI-generated" label to the professional-check list (spec 005, Q85)
-- [x] Before real sales: replace the public OpenStreetMap geocoder behind "Use my location" with a keyed or self-hosted one (its policy is for light use; `OPERATIONS.md` §7b, Q62) (built: LocationIQ first, the public server second, spec 009; stays open until the owner adds `LOCATIONIQ_API_KEY` on Render and tries the button)
+- [x] Before real sales: replace the public OpenStreetMap geocoder behind "Use my location" with a keyed or self-hosted one (its policy is for light use; `docs/OPERATIONS.md` §7b, Q62) (built: LocationIQ first, the public server second, spec 009; stays open until the owner adds `LOCATIONIQ_API_KEY` on Render and tries the button)
 - [ ] Before real sales: a sign-in rate limit by email as well as by visitor (Q49, deferred from the eng review)
 - [ ] Before the first real payment provider: a sweeper that asks the provider about payments left `pending` for over 15 minutes. A crash between a failed stock check and saving `refund_pending` would otherwise leave a charged shopper with no order and no record (eng review, Failure modes; Q50)
 - [x] Note the free-plan sleep behaviour in the README and in a small first-load message if the site takes long to wake
@@ -574,7 +574,7 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 - [ ] Production environment variables set on Render, production Atlas database, production bucket
 - [ ] Run the seed against production once, then change the admin password
-- [ ] Deploy only after checks pass, then smoke test (`OPERATIONS.md` §3)
+- [ ] Deploy only after checks pass, then smoke test (`docs/OPERATIONS.md` §3)
 - [ ] Smoke test the live site: sign up, buy, admin ships the order
 - [ ] Write down the rollback steps and test one rollback
 - [ ] Tag the release (`v1.0.0`)
@@ -585,18 +585,18 @@ Requirements: ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3.
 
 ## Follow-up specs (after the first build)
 
-Written from `specs/_TEMPLATE.md`, built only after the spec is agreed.
+Written from `docs/specs/_TEMPLATE.md`, built only after the spec is agreed.
 
-- [x] `specs/001-roles-and-private-pages.md` (roles, team access and private pages): a `manager` role next to `admin`, one permission map, every admin page and route guarded by its own permission, a Team screen for admins, a record of role changes, a command for the first admin, and tests that walk every page and endpoint as visitor, shopper, manager and admin. Status: verified.
-- [x] `specs/002-use-my-location.md` (use my location): a button on the address form that fills city, state and PIN code from the browser's location, through a `Geocoder` port in the API with an OpenStreetMap adapter, limits, a privacy line and a `Permissions-Policy` header. Status: built, verified.
-- [x] `specs/003-bundle-deal.md` (bundle deal): any 2 board games get 10% off automatically, shown in the cart. Cart prompt with progress and suggestions matched by age and players, offer line on the product and category pages, a Subtotal, Bundle deal and Total at checkout and on orders, the deal copied onto the payment and the order, and a check that the total charged equals the total shown. Status: built and verified 2026-12-17.
-- [x] `specs/004-gift-wrap-and-message.md` (gift wrap ₹49 and a message of up to 150 characters at checkout): unticked checkbox, three styles chosen from eleven free-licence example photos with a "See examples" dialog, live card preview, priced and checked on the server, copied onto the payment and order and shown on the order, confirmation and (boxed) the admin order. Status: built and verified.
-- [x] `specs/005-ai-review-summary.md` (reviews, ratings and an AI "Customers say" summary): reviews, ratings, average and count already exist, so this adds a summary for products with 3 or more reviews with words: 2 to 3 sentences and up to 4 tags from a closed list ("Fun: high", "Rules: confusing"), labelled "AI-generated from customer reviews". Gemini behind a new `ReviewSummarizer` port (adapter, fake, contract suite), written in the background and stored, so a page view never calls Google; shown only while every review it used is still published; Hide and Regenerate for the team. The AI service is swappable: `AI_PROVIDERS` lists writers in order (today `gemini`, with an optional `GEMINI_FALLBACK_MODEL`), a failed one hands over to the next, and a new service is one folder and one registry line. Status: **built and verified** (every check, 425 API, 213 web and 83 shared tests, 35 browser tests). **Still open: the live check.** Put `GEMINI_API_KEY` in `.env` yourself, then I make one real call to confirm the request and answer shape, which the Gemini adapter has only been built to the documents for.
-- [x] `specs/006-responsive-standard-and-audit.md` (responsive standard and a full audit): one written standard (layout by width only, phone under 768, tablet 768 to 1023, desktop 1024 and up, smallest 320 x 256, page capped at 1200 and centred, text in `rem`, 44px targets with a 24px floor, pinned things at most 25% of the screen, pictures sized for the screen), a test of every route at 7 sizes on every run and 16 sizes plus zoom widths on demand, a screen-by-screen audit read by eye, and fixes for what it finds (first: the cookie banner at 400% zoom, pictures about 3.6 MB on the first phone list page, `px` text sizes, a few small checkboxes and links). Status: **built and committed locally (DECISIONS 154).** Chrome, WebKit (3 tests need a retry), Pixel and iPhone profiles pass; Firefox could not start on this Mac and was not tested. Still to do by you: the real-phone checklist (iPhone and Android, in the spec), your Firefox check. To measure on the first deploy: free Render memory for the picture service.
-- [ ] `specs/007-razorpay-payments.md` (Razorpay payments, test mode first, branch `feature/razorpay`): Razorpay as one adapter behind the payment port; pop-up window, with the order made only from a signed webhook or our own check of Razorpay (never the browser alone), through the existing `completeCheckout`; the port gains `resume`, `check` and `verifyReturn`; refunds by Razorpay payment id for sold-out, cancelled and late payments; one open payment per shopper; stock reserved for 15 minutes while someone is paying; an admin Payments page with refunds and cancel-and-refund; a sweeper (also the item under Phase 6 payments) and a throttled check on status reads; new payment fields `providerPaymentRef`, `method` and refund fields; no new package; live keys refused until you switch them on. Status: **draft, confirmed (DECISIONS 159), being built on `feature/razorpay`.** Steps are in the spec. **Status 2026-12-18:** steps 1 to 10 built and committed on `feature/razorpay` (not pushed, not merged); unit, API, component and browser tests pass (Firefox not run here). Still open and the user's: the manual run with their test keys, the Content Security Policy decision, webhook and sweep set-up after the first deploy, then the merge.
-- [ ] `specs/008-one-service-deploy.md` (one Render service for the web app and the API, branch `feature/one-server`): `scripts/start.mjs` starts the API on an internal port, waits for its health, then starts the web app on Render's port, and stops both if either stops; `render.yaml` becomes one service; the Razorpay webhook and the sweep use the shop's address; `TRUST_PROXY_HOPS=2`. Status: **built and tested locally (DECISIONS 170, 171)**; the first deploy proves it on Render. Open: memory of both programs on the free 512 MB (Q133).
-- [ ] `specs/009-location-lookup-reliability.md` ("Use my location" on the live site, branch `fix/location-lookup`): log why a lookup fails (no position, no key), a keyed provider (LocationIQ) tried first and the public OpenStreetMap service second, credits. Status: **built and tested on `fix/location-lookup` (DECISIONS 174, Q134 confirmed)**; waiting for your free key in Render, then the button tried on phone and laptop.
-- [ ] `specs/010-real-payments-only-in-production.md` (real Razorpay only on the live site, branch `fix/production-payments`): the API refuses `fake` in production, live settings, webhook and sweep, live test-card and UPI test run. Status: **code built (DECISIONS 176, Q135 confirmed)**: the guard, its tests, the no-Simulate checkout test and the documents. Still the owner's: set `ENABLED_PAYMENT_PROVIDERS=razorpay` in Render (the new code will not start with `fake`), register the webhook, add `SWEEP_URL` and `INTERNAL_API_KEY` in GitHub, run the live test.
+- [x] `docs/specs/001-roles-and-private-pages.md` (roles, team access and private pages): a `manager` role next to `admin`, one permission map, every admin page and route guarded by its own permission, a Team screen for admins, a record of role changes, a command for the first admin, and tests that walk every page and endpoint as visitor, shopper, manager and admin. Status: verified.
+- [x] `docs/specs/002-use-my-location.md` (use my location): a button on the address form that fills city, state and PIN code from the browser's location, through a `Geocoder` port in the API with an OpenStreetMap adapter, limits, a privacy line and a `Permissions-Policy` header. Status: built, verified.
+- [x] `docs/specs/003-bundle-deal.md` (bundle deal): any 2 board games get 10% off automatically, shown in the cart. Cart prompt with progress and suggestions matched by age and players, offer line on the product and category pages, a Subtotal, Bundle deal and Total at checkout and on orders, the deal copied onto the payment and the order, and a check that the total charged equals the total shown. Status: built and verified 2026-12-17.
+- [x] `docs/specs/004-gift-wrap-and-message.md` (gift wrap ₹49 and a message of up to 150 characters at checkout): unticked checkbox, three styles chosen from eleven free-licence example photos with a "See examples" dialog, live card preview, priced and checked on the server, copied onto the payment and order and shown on the order, confirmation and (boxed) the admin order. Status: built and verified.
+- [x] `docs/specs/005-ai-review-summary.md` (reviews, ratings and an AI "Customers say" summary): reviews, ratings, average and count already exist, so this adds a summary for products with 3 or more reviews with words: 2 to 3 sentences and up to 4 tags from a closed list ("Fun: high", "Rules: confusing"), labelled "AI-generated from customer reviews". Gemini behind a new `ReviewSummarizer` port (adapter, fake, contract suite), written in the background and stored, so a page view never calls Google; shown only while every review it used is still published; Hide and Regenerate for the team. The AI service is swappable: `AI_PROVIDERS` lists writers in order (today `gemini`, with an optional `GEMINI_FALLBACK_MODEL`), a failed one hands over to the next, and a new service is one folder and one registry line. Status: **built and verified** (every check, 425 API, 213 web and 83 shared tests, 35 browser tests). **Still open: the live check.** Put `GEMINI_API_KEY` in `.env` yourself, then I make one real call to confirm the request and answer shape, which the Gemini adapter has only been built to the documents for.
+- [x] `docs/specs/006-responsive-standard-and-audit.md` (responsive standard and a full audit): one written standard (layout by width only, phone under 768, tablet 768 to 1023, desktop 1024 and up, smallest 320 x 256, page capped at 1200 and centred, text in `rem`, 44px targets with a 24px floor, pinned things at most 25% of the screen, pictures sized for the screen), a test of every route at 7 sizes on every run and 16 sizes plus zoom widths on demand, a screen-by-screen audit read by eye, and fixes for what it finds (first: the cookie banner at 400% zoom, pictures about 3.6 MB on the first phone list page, `px` text sizes, a few small checkboxes and links). Status: **built and committed locally (DECISIONS 154).** Chrome, WebKit (3 tests need a retry), Pixel and iPhone profiles pass; Firefox could not start on this Mac and was not tested. Still to do by you: the real-phone checklist (iPhone and Android, in the spec), your Firefox check. To measure on the first deploy: free Render memory for the picture service.
+- [ ] `docs/specs/007-razorpay-payments.md` (Razorpay payments, test mode first, branch `feature/razorpay`): Razorpay as one adapter behind the payment port; pop-up window, with the order made only from a signed webhook or our own check of Razorpay (never the browser alone), through the existing `completeCheckout`; the port gains `resume`, `check` and `verifyReturn`; refunds by Razorpay payment id for sold-out, cancelled and late payments; one open payment per shopper; stock reserved for 15 minutes while someone is paying; an admin Payments page with refunds and cancel-and-refund; a sweeper (also the item under Phase 6 payments) and a throttled check on status reads; new payment fields `providerPaymentRef`, `method` and refund fields; no new package; live keys refused until you switch them on. Status: **draft, confirmed (DECISIONS 159), being built on `feature/razorpay`.** Steps are in the spec. **Status 2026-12-18:** steps 1 to 10 built and committed on `feature/razorpay` (not pushed, not merged); unit, API, component and browser tests pass (Firefox not run here). Still open and the user's: the manual run with their test keys, the Content Security Policy decision, webhook and sweep set-up after the first deploy, then the merge.
+- [ ] `docs/specs/008-one-service-deploy.md` (one Render service for the web app and the API, branch `feature/one-server`): `scripts/start.mjs` starts the API on an internal port, waits for its health, then starts the web app on Render's port, and stops both if either stops; `render.yaml` becomes one service; the Razorpay webhook and the sweep use the shop's address; `TRUST_PROXY_HOPS=2`. Status: **built and tested locally (DECISIONS 170, 171)**; the first deploy proves it on Render. Open: memory of both programs on the free 512 MB (Q133).
+- [ ] `docs/specs/009-location-lookup-reliability.md` ("Use my location" on the live site, branch `fix/location-lookup`): log why a lookup fails (no position, no key), a keyed provider (LocationIQ) tried first and the public OpenStreetMap service second, credits. Status: **built and tested on `fix/location-lookup` (DECISIONS 174, Q134 confirmed)**; waiting for your free key in Render, then the button tried on phone and laptop.
+- [ ] `docs/specs/010-real-payments-only-in-production.md` (real Razorpay only on the live site, branch `fix/production-payments`): the API refuses `fake` in production, live settings, webhook and sweep, live test-card and UPI test run. Status: **code built (DECISIONS 176, Q135 confirmed)**: the guard, its tests, the no-Simulate checkout test and the documents. Still the owner's: set `ENABLED_PAYMENT_PROVIDERS=razorpay` in Render (the new code will not start with `fake`), register the webhook, add `SWEEP_URL` and `INTERNAL_API_KEY` in GitHub, run the live test.
 
 ## Things to take care of
 

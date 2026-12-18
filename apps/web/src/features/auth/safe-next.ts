@@ -3,7 +3,7 @@ const hasControlCharacter = (text: string): boolean =>
 
 /**
  * Where to go after logging in. Only an address on this site is accepted, so a crafted link cannot
- * send someone elsewhere (SCREENS.md, Access).
+ * send someone elsewhere (docs/SCREENS.md, Access).
  */
 export function safeNextPath(next: string | null | undefined, fallback = '/'): string {
   if (!next || !next.startsWith('/')) return fallback;

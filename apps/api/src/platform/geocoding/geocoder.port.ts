@@ -24,7 +24,7 @@ export class GeocoderUnavailableError extends Error {
 
 /**
  * Our interface for turning a spot into an address. Only an adapter knows which service does it
- * (ARCHITECTURE.md §3). The point is personal data: an adapter must not log it or put it in an error.
+ * (docs/ARCHITECTURE.md §3). The point is personal data: an adapter must not log it or put it in an error.
  */
 export interface Geocoder {
   /** `null` when the service has nothing for that spot. Throws `GeocoderUnavailableError` when it cannot answer. */

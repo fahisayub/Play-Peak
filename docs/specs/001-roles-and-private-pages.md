@@ -48,7 +48,7 @@ Naming (Q53, confirmed): the brief says "user or admin". The project's customer 
 
 **Out:**
 
-- Inviting by email, and a new staff member choosing their own password from a link. Version 1 sends no email (`PRD.md` section 1). Added when email arrives (see "Extending later").
+- Inviting by email, and a new staff member choosing their own password from a link. Version 1 sends no email (`docs/PRD.md` section 1). Added when email arrives (see "Extending later").
 - Custom roles made on screen. Roles are fixed in code; the owner picks one for each person.
 - Two-step admin sign-in, a sign-in limit by email, password reset (on the "Before real sales" list or out of version 1).
 - Sign-up, log-in and account close (AUTH-1, AUTH-2, ACC-1). This spec covers who may reach what.
@@ -57,13 +57,13 @@ Naming (Q53, confirmed): the brief says "user or admin". The project's customer 
 
 | Question | Finding | What we do |
 | --- | --- | --- |
-| Where is the real check? | Next.js says a proxy or middleware is for quick, "optimistic" redirects only; the real check belongs next to the data. OWASP's Next.js sheet agrees, and one real flaw (CVE-2025-29927) bypassed checks that lived only in middleware | The API is the real check on every request. Web redirects are convenience (`ARCHITECTURE.md` section 5). No proxy file (Q56) |
+| Where is the real check? | Next.js says a proxy or middleware is for quick, "optimistic" redirects only; the real check belongs next to the data. OWASP's Next.js sheet agrees, and one real flaw (CVE-2025-29927) bypassed checks that lived only in middleware | The API is the real check on every request. Web redirects are convenience (`docs/ARCHITECTURE.md` section 5). No proxy file (Q56) |
 | Is a layout enough? | No. A layout does not protect pages under it that can be rendered on their own | Every private and admin `page.tsx` calls its own guard. The admin layout keeps a check too, but not as the only one |
 | Roles or permissions? | Common practice for apps with more than one staff level is role-based access control: roles are named bundles, code checks a **permission** ("can manage orders"), never a role name. Adding a role then never touches a route or a page | One `can(role, permission)` function in `packages/shared`. Routes and pages name a permission. Nothing outside it reads `role === 'admin'` |
 | Fixed roles or custom roles? | Custom-role editors are a large feature with their own risks. Small shops do well with two or three fixed roles | Fixed roles in code (Q57). Owner chooses a role per person |
 | Adding staff without email | Without email, the safe choice is to attach a role to an account the person made themselves. The owner never types or sees another person's password | Add by the email of an existing account (Q58) |
 | Audit | Access changes are the events most worth keeping a record of | One small collection of role changes, written with the change (Q59) |
-| 403 or 404 for someone else's object? | Sources accept either and agree on consistency. 404 hides that the object exists | Keep 404 for "missing or not yours" (`PRD.md` section 7, `SECURITY.md` section 1) |
+| 403 or 404 for someone else's object? | Sources accept either and agree on consistency. 404 hides that the object exists | Keep 404 for "missing or not yours" (`docs/PRD.md` section 7, `docs/SECURITY.md` section 1) |
 | What should a blocked page return? | Next.js 16 can send a real 403 with `forbidden()`, but behind the experimental `authInterrupts` flag. A custom message on a normal page returns 200 | Not-found page (404) for a person without the permission (Q54, confirmed) |
 | Can a cached role go stale? | Better Auth's cookie cache lives in the browser and cannot be revoked by the server, so a changed role can stay hidden until it expires | Cookie cache stays off (already set). The role is read from the database on every request, so a change takes effect at once |
 | How to prove it? | Test the whole matrix of who calls what; the failure to catch is a 200 with someone else's data | A sweep over every endpoint (exists) and every page (new), now with the four roles as rows |
@@ -76,7 +76,7 @@ Checked against the code on 2026-12-16.
 
 | Part | State | Where |
 | --- | --- | --- |
-| Role field, default `shopper`, never from the client | Built, tested. Two values: `shopper`, `admin` | `DATA-MODEL.md`; sign-up drops unknown fields |
+| Role field, default `shopper`, never from the client | Built, tested. Two values: `shopper`, `admin` | `docs/DATA-MODEL.md`; sign-up drops unknown fields |
 | `requireSession`, `requireRole`; disabled account refused | Built, tested. Checks one named role | `auth-middleware.ts` |
 | One admin router, role check first, 300 requests a minute | Built, tested. One check for everything | `admin-router.ts` |
 | Sweep: all 18 admin endpoints give 401 to a visitor and 403 to a shopper | Built, tested | `admin-access.test.ts` |
@@ -89,7 +89,7 @@ Checked against the code on 2026-12-16.
 | Admin menu link only for admins | Built. Needs to include managers | `account-links.ts` |
 | Admin pages guarded | **Layout only** (all 8 admin pages); a shopper sees a message with status 200 | `app/admin/layout.tsx` |
 | `requireAdmin` helper | Written, **unused** | `server-session.ts` |
-| Docs agree on what a shopper sees on an admin address | **No.** `SCREENS.md` says not-found at line 32 and a message at line 176 | `SCREENS.md` |
+| Docs agree on what a shopper sees on an admin address | **No.** `docs/SCREENS.md` says not-found at line 32 and a message at line 176 | `docs/SCREENS.md` |
 | More than one staff role | **None** | |
 | A way to add, change or remove staff | **None.** The seed only creates a new admin; promoting an existing account needed a hand edit in the database | `seed-people.ts` |
 | A record of role changes | **None** | |
@@ -145,7 +145,7 @@ Endpoint to permission map (the sweep reads this):
 | ROLE-16 | One command makes the first admin or recovers access: `bun run role:set -- <email> <role>` in `apps/api`. It follows the same rules as ROLE-13 (except "own role"), records the change, logs the user id and never the email, and does nothing if the role is already that value | Tests cover grant, remove, last admin, unknown email, repeat. Running it needs no hand edit in the database | **gap** |
 | ROLE-17 | One list names every private web page and every admin web page, and tests walk it for each role | A new page under `app/admin` or a private folder that is not on the list fails a test | **gap** |
 | ROLE-19 | The admin area has a sidebar, not tabs. From 1024px wide, a sticky left column lists the pages the person may open, with icons and the current page marked. Below that it is an "Admin menu" button that opens the same list in a drawer from the left. Only permitted pages are listed | A manager sees five links and no Team; an admin sees six; on a 375px phone the sidebar is hidden, the button opens the drawer, choosing a link goes there and closes it; no page scrolls sideways at 375, 768 and 1440 | built |
-| ROLE-18 | The docs agree: `SCREENS.md` has one rule for a person on an admin address they cannot open | `SCREENS.md` lines 32 and 176 say the same thing as the page does | **gap** |
+| ROLE-18 | The docs agree: `docs/SCREENS.md` has one rule for a person on an admin address they cannot open | `docs/SCREENS.md` lines 32 and 176 say the same thing as the page does | **gap** |
 
 ## Design
 
@@ -159,7 +159,7 @@ Endpoint to permission map (the sweep reads this):
 | Disabled account | 401 `ACCOUNT_DISABLED` | Redirect to log in (the session is gone) |
 | Person with the permission | 200 | The page |
 
-### Layers (where each check lives, per `ARCHITECTURE.md`)
+### Layers (where each check lives, per `docs/ARCHITECTURE.md`)
 
 - **Shared package:** `permissions.ts` holds `USER_ROLES`, `STAFF_ROLES`, `PERMISSIONS`, the map and `can(role, permission)`. API and web import it, so they cannot drift. It has a unit test of the table above.
 - **Route (API):** `requireSession` attaches the person. `requirePermission(permission)` replaces `requireRole`. `createAdminRouter` demands a staff role, and each sub-router (catalogue, orders, reviews, customers, team) is created with its permission, so a route cannot be added without one.
@@ -185,7 +185,7 @@ The admin layout shows the sidebar to staff, the not-found page to a signed-in p
 - A list of staff: name, email, role, added on. Each row has a role drop-down and a Remove button (a confirm dialog says what they will lose). Your own row shows your role as text and no controls.
 - "Add a team member": email and role. Help text: "They need an account first. Ask them to sign up, then add them here."
 - "Recent changes": the last 20 role changes in plain words ("Asha made Ravi a manager, 12 Dec 2026, 10:20 am").
-- Empty, loading, error and confirm states as in `DESIGN.md`; fields labelled; drop-downs use the shared `Select`.
+- Empty, loading, error and confirm states as in `docs/DESIGN.md`; fields labelled; drop-downs use the shared `Select`.
 
 ### The list that tests walk (ROLE-17)
 
@@ -203,7 +203,7 @@ A small file in `packages/shared/src/` named for what it holds, `private-pages.t
 
 ## Non-functional requirements
 
-- **Security and privacy:** the API is authoritative; page checks are convenience. The not-found answer for other people's data is identical for "missing" and "not yours" in status and body. Logs carry user ids, never emails or addresses (`RULES.md`, `SECURITY.md`). Team endpoints are rate limited with the rest of the admin router. The record of changes holds user ids, not emails. No password is ever entered, shown or stored by an admin for another person.
+- **Security and privacy:** the API is authoritative; page checks are convenience. The not-found answer for other people's data is identical for "missing" and "not yours" in status and body. Logs carry user ids, never emails or addresses (`docs/RULES.md`, `docs/SECURITY.md`). Team endpoints are rate limited with the rest of the admin router. The record of changes holds user ids, not emails. No password is ever entered, shown or stored by an admin for another person.
 - **Performance:** one session call per page request (React `cache`), no check at the edge, no extra database trip beyond the one the API already makes. The team list is small (tens of people) and paged like the others.
 - **Accessibility and responsiveness:** the not-found page already has a heading, a way home and a search box. The Team screen is keyboard-operable, labels every control, announces add, change and remove results, and works at phone width (table scrolls inside its box like the other admin tables). 44px targets.
 - **SEO:** every private and admin page keeps `noindex` through `privatePageMetadata`, and stays out of the sitemap.
@@ -229,16 +229,16 @@ A small file in `packages/shared/src/` named for what it holds, `private-pages.t
 | API is down when a guard runs | `getServerSession` returns no session, so a visitor is sent to log in; a signed-in person sees the existing "could not load" screen on data pages. Nobody is shown private data |
 | The audit record cannot be written | The role change is rolled back; nothing changes without a record |
 | Prefetch of a private link by a visitor | Redirect only; no private data is in the page |
-| Payment webhook calls | Not covered here: signature, not session (`SECURITY.md` section 1) |
+| Payment webhook calls | Not covered here: signature, not session (`docs/SECURITY.md` section 1) |
 
 ## Data and API changes
 
 **Data**
 
-- `user.role` allowed values become `shopper`, `manager`, `admin` (`DATA-MODEL.md`; the default stays `shopper`). The Better Auth admin plugin is configured with the same three role names, so its own admin functions accept them. Existing `admin` and `shopper` users need no migration.
+- `user.role` allowed values become `shopper`, `manager`, `admin` (`docs/DATA-MODEL.md`; the default stays `shopper`). The Better Auth admin plugin is configured with the same three role names, so its own admin functions accept them. Existing `admin` and `shopper` users need no migration.
 - New collection `roleChanges` (plural, ours): `actorId` (user id, or empty when made by the command), `via` (`screen` or `command`), `targetId`, `from`, `to`, `createdAt`. Index on `createdAt` descending. Kept even after an account is closed (ids only, no personal data).
 
-**API** (new section in `API.md`, all `A` access with `team:manage`)
+**API** (new section in `docs/API.md`, all `A` access with `team:manage`)
 
 | Endpoint | Request | Answer |
 | --- | --- | --- |
@@ -252,7 +252,7 @@ Existing admin endpoints change only in which permission they need (map above). 
 
 **Shared package:** `USER_ROLES` gains `manager`; new `permissions.ts`; shared Zod schemas for the team requests.
 
-**Identity port:** adds `setRole(userId, role)` and a `role` filter on `listUsers`; loses `requireRole`. `ARCHITECTURE.md` section 4 updates the operation list.
+**Identity port:** adds `setRole(userId, role)` and a `role` filter on `listUsers`; loses `requireRole`. `docs/ARCHITECTURE.md` section 4 updates the operation list.
 
 ## Third-party dependencies
 
@@ -260,7 +260,7 @@ None new. Better Auth stays behind `IdentityProvider`; its admin plugin is alrea
 
 ## Tasks
 
-Each is small enough for one commit and keeps the `RULES.md` limits. Order: T1, T2, T3 (the shared base), then T4 to T6 (API), T7 to T8 (web), T9 (tests), T10 (docs), T11 (verify).
+Each is small enough for one commit and keeps the `docs/RULES.md` limits. Order: T1, T2, T3 (the shared base), then T4 to T6 (API), T7 to T8 (web), T9 (tests), T10 (docs), T11 (verify).
 
 - [x] **T1 Shared permissions.** `USER_ROLES` gains `manager`; `permissions.ts` with `PERMISSIONS`, the map, `can`, `STAFF_ROLES`; unit test of the table in "Roles and permissions".
 - [x] **T2 Identity port.** `setRole`, a role filter on `listUsers`, drop `requireRole`; both adapters; contract tests; Better Auth admin plugin configured with the three roles.
@@ -271,7 +271,7 @@ Each is small enough for one commit and keeps the `RULES.md` limits. Order: T1, 
 - [x] **T7 Web guards and sidebar.** `getServerSession` wrapped in `cache`; `requireUser`, `requireStaff`, `requirePermission`; use in all admin pages; the tab row replaced by the sidebar and phone drawer, filtered by `can` (ROLE-19); `private-pages.ts` and its unit test.
 - [x] **T8 Team screen.** `/admin/team` with list, add, change, remove, recent changes; client tests for each state.
 - [x] **T9 Access end-to-end test.** `apps/e2e/tests/access.spec.ts` over the list, for the four roles; another person's order and confirmation page; log in returns to `next`; the Team screen end to end (add, change, remove).
-- [x] **T10 Docs.** `PRD.md` (role table, ADM requirement for team), `SCREENS.md` (one rule at lines 32 and 176; the Team screen), `DATA-MODEL.md`, `ARCHITECTURE.md` sections 4 and 5, `SECURITY.md` section 1 (a column for manager), `API.md` section 9, `DESIGN.md` if a new pattern appears, `README.md` and `OPERATIONS.md` (first admin, recover access), `SETUP.md`, `TEST-PLAN.md`, `Build plan.md`, `DECISIONS.md`.
+- [x] **T10 Docs.** `docs/PRD.md` (role table, ADM requirement for team), `docs/SCREENS.md` (one rule at lines 32 and 176; the Team screen), `docs/DATA-MODEL.md`, `docs/ARCHITECTURE.md` sections 4 and 5, `docs/SECURITY.md` section 1 (a column for manager), `docs/API.md` section 9, `docs/DESIGN.md` if a new pattern appears, `README.md` and `docs/OPERATIONS.md` (first admin, recover access), `docs/SETUP.md`, `docs/TEST-PLAN.md`, `Build plan.md`, `DECISIONS.md`.
 - [x] **T11 Verify.** Prettier, ESLint, dependency-cruiser, Knip, TypeScript, all tests, the full end-to-end suite, `bun audit`. Then set Status to `verified`.
 
 ## Open questions

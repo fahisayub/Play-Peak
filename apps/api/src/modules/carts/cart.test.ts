@@ -127,7 +127,7 @@ describe('cart', () => {
     expect(line.priceSeenMinor).toBe(jenga.priceMinor);
     expect(line.priceMinor).toBe(jenga.priceMinor + 5000);
     expect(review.canCheckout).toBe(false);
-    // Reading again changes nothing: only accepting does (ARCHITECTURE.md §6).
+    // Reading again changes nothing: only accepting does (docs/ARCHITECTURE.md §6).
     expect((await asha.get('/cart')).body.data.items[0].priceSeenMinor).toBe(jenga.priceMinor);
     const accepted = await asha.put(`/cart/items/${jenga.id}`, { quantity: line.quantity });
     expect(

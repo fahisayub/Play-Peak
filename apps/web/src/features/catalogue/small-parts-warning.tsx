@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/** The exact warning text, the same on the product page and the cart (DESIGN.md section 5). */
+/** The exact warning text, the same on the product page and the cart (docs/DESIGN.md section 5). */
 export const SMALL_PARTS_TEXT = 'Not for children under 3';
 
 /** A quiet note, not an alarm: soft paper surface, ink text and a small info icon. Not shown on cards. */

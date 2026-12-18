@@ -13,7 +13,7 @@ import { CartSummary } from './cart-summary';
 import type { CartData } from './cart-types';
 import { cartSignature, dealOf, needsReview, useCartActions } from './use-cart-actions';
 
-/** The cart page: the lines, a review banner when something changed, and the total (SCREENS.md, Cart). */
+/** The cart page: the lines, a review banner when something changed, and the total (docs/SCREENS.md, Cart). */
 export function CartScreen({ initial }: { initial: CartData }) {
   const { cart, busy, error, changeQuantity, remove, addGame, acceptChanges, clear } =
     useCartActions(initial);

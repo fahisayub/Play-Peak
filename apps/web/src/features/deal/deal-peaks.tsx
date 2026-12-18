@@ -15,7 +15,7 @@ const PEAKS = [
 
 /**
  * Two small peaks that fill as the cart nears the deal. Decoration only: the words beside them carry the meaning,
- * so they are hidden from screen readers (DESIGN.md, Bundle deal). Nothing moves; the fill is a plain colour change.
+ * so they are hidden from screen readers (docs/DESIGN.md, Bundle deal). Nothing moves; the fill is a plain colour change.
  */
 export function DealPeaks({ filled, tone, className }: DealPeaksProps) {
   const fill = tone === 'applied' ? 'fill-green stroke-green' : 'fill-yellow stroke-ink';

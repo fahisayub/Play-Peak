@@ -9,7 +9,7 @@ export interface CursorMeta {
   nextCursor: string | null;
 }
 
-/** Success shape: `{ data, meta? }` (ARCHITECTURE.md §4). */
+/** Success shape: `{ data, meta? }` (docs/ARCHITECTURE.md §4). */
 export function sendData<T>(
   res: Response,
   data: T,

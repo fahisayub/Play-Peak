@@ -135,7 +135,7 @@ describe('admin products (ADM-1, ADM-6)', () => {
   });
 });
 
-describe('pictures (API.md §9)', () => {
+describe('pictures (docs/API.md §9)', () => {
   it('hands out an upload address for a JPG, PNG or WebP of up to 2 MB, and nothing else', async () => {
     const ok = await admin.post('/admin/uploads', { contentType: 'image/webp', size: 1000 });
     expect(ok.body.data).toMatchObject({ key: expect.stringMatching(/^products\/.+\.webp$/) });

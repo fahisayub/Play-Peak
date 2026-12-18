@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BlobStore } from './blob-store.port';
 
-/** Every BlobStore adapter must pass this suite (RULES.md section 5). */
+/** Every BlobStore adapter must pass this suite (docs/RULES.md section 5). */
 export function blobStoreContract(name: string, create: () => BlobStore): void {
   describe(`BlobStore contract: ${name}`, () => {
     it('keeps what was put, lists by prefix, and forgets what was deleted', async () => {

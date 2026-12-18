@@ -13,7 +13,7 @@ import { LoadMore } from './load-more';
 import { usePagedList } from './use-paged-list';
 import { TAP_LINK } from '@/lib/tap-target';
 
-/** All orders newest first, filtered by status, with "Load more" (SCREENS.md section 7). */
+/** All orders newest first, filtered by status, with "Load more" (docs/SCREENS.md section 7). */
 export function OrdersScreen() {
   const [status, setStatus] = useState<'' | OrderStatus>('');
   const list = usePagedList<AdminOrderRow>(

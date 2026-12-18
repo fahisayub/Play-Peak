@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   Design tokens (DESIGN.md section 2). This block is the only place colours,
+   Design tokens (docs/DESIGN.md section 2). This block is the only place colours,
    fonts, radii and shadows are written as literal values.
    ========================================================================== */
 :root {
@@ -188,7 +188,7 @@
   a {
     color: var(--pp-blue);
   }
-  /* Focus: 3px ring with 2px offset, appearing instantly (DESIGN.md section 5). */
+  /* Focus: 3px ring with 2px offset, appearing instantly (docs/DESIGN.md section 5). */
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
@@ -204,7 +204,7 @@
   }
 }
 
-/* Motion (DESIGN.md section 7): transform and opacity only, with a reduced-motion fallback. */
+/* Motion (docs/DESIGN.md section 7): transform and opacity only, with a reduced-motion fallback. */
 @keyframes page-in {
   from {
     opacity: 0;

@@ -90,7 +90,7 @@ function moneyControllers(deps: AdminDeps, now: () => Date) {
   };
 }
 
-/** Wires everything under `/admin`: one router that checks the role, then each module's routes (API.md §9). */
+/** Wires everything under `/admin`: one router that checks the role, then each module's routes (docs/API.md §9). */
 export function composeAdmin(deps: AdminDeps): {
   mountApi: (api: Router) => void;
   team: TeamService;

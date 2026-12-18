@@ -26,7 +26,7 @@ function listEvents(params: URLSearchParams): AnalyticsEvent[] {
 
 /**
  * The events a page address stands for, so the pages themselves need no tracking code
- * (OPERATIONS.md section 7).
+ * (docs/OPERATIONS.md section 7).
  */
 export function eventsFor(pathname: string, params: URLSearchParams): AnalyticsEvent[] {
   const product = /^\/products\/([^/]+)$/.exec(pathname)?.[1];

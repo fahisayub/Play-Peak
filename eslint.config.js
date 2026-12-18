@@ -1,4 +1,4 @@
-// Enforces RULES.md section 2 (size and simplicity) and part of section 3.
+// Enforces docs/RULES.md section 2 (size and simplicity) and part of section 3.
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';

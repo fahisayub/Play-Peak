@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** A table that scrolls sideways on a phone instead of squeezing its columns (SCREENS.md section 8). */
+/** A table that scrolls sideways on a phone instead of squeezing its columns (docs/SCREENS.md section 8). */
 export function AdminTable({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="relative overflow-x-auto rounded-card border border-rule bg-card">

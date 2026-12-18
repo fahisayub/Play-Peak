@@ -1,6 +1,6 @@
 import type { CategoryRecord, CategoryRepository } from './category.repository';
 
-/** The shape `GET /categories` returns (API.md section 3). */
+/** The shape `GET /categories` returns (docs/API.md section 3). */
 export interface CategoryView {
   id: string;
   name: string;

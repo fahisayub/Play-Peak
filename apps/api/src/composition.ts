@@ -50,7 +50,7 @@ const chooseIdentity = (settings: ApiSettings, connection: MongoDatabase['connec
     production: settings.NODE_ENV === 'production',
   }).provider;
 
-/** The one place that chooses adapters and wires everything together (ARCHITECTURE.md §3). */
+/** The one place that chooses adapters and wires everything together (docs/ARCHITECTURE.md §3). */
 export async function compose(
   settings: ApiSettings,
   options: { storage?: ImageStorage } = {},

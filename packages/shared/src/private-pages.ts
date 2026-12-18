@@ -14,7 +14,7 @@ export interface PrivatePage {
 const ID = 'a'.repeat(24);
 
 /**
- * Every page that is not for the public, and who may open it (specs/001). Two tests read this list: one fails when a
+ * Every page that is not for the public, and who may open it (docs/specs/001). Two tests read this list: one fails when a
  * page under a private folder is missing from it or does not check its access, and the end-to-end test opens every
  * entry as each kind of person. A new private page goes here first.
  */

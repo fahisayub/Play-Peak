@@ -46,9 +46,9 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Hostile upload | See §3 |
 | Fake payment confirmation | Signature over the raw body; duplicate events ignored |
 | Free goods through the fake provider | The API refuses to start with `fake` in `ENABLED_PAYMENT_PROVIDERS` when `NODE_ENV=production`, alone or beside Razorpay (spec 010, PAY-10; before 2026-12-18 it was refused only beside a real provider, so a live shop set to `fake` alone gave free orders); `delayed` is accepted outside production only |
-| Real money by mistake | Razorpay live keys (`rzp_live_`) are refused unless `ALLOW_LIVE_PAYMENTS=true`; the go-live steps are in `SETUP.md` |
+| Real money by mistake | Razorpay live keys (`rzp_live_`) are refused unless `ALLOW_LIVE_PAYMENTS=true`; the go-live steps are in `docs/SETUP.md` |
 | A forged "I paid" from the browser | The browser's proof is checked with Razorpay's signature and then Razorpay is asked directly; only its answer makes an order. Amount and currency are checked before capture |
-| Webhook secret or key leaked | The webhook needs its own secret; rotate it in Razorpay and Render (`OPERATIONS.md`) |
+| Webhook secret or key leaked | The webhook needs its own secret; rotate it in Razorpay and Render (`docs/OPERATIONS.md`) |
 | Staff abuse of refunds | Only admins move money; each refund, retry and cancel is on the payment's timeline with who and why; refunds are keyed by payment id so a repeat pays once |
 | Overselling, double orders | Conditional stock update, unique keys, transaction |
 | Fake or paid reviews | Delivered purchases only, one per product, checked by an admin |
@@ -93,7 +93,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 
 - **Nothing about the child is stored.** The age filter is in the page address only. Analytics must not record it against a person.
 - No card details ever reach our servers.
-- Analytics and error tools receive no name, email, phone, address, user id, order number or search text. The full rules are in `OPERATIONS.md` §6 and §7.
+- Analytics and error tools receive no name, email, phone, address, user id, order number or search text. The full rules are in `docs/OPERATIONS.md` §6 and §7.
 - Analytics loads only after the visitor accepts the banner (PRIV-1).
 - Logs never contain passwords, cookies, delivery addresses, phone numbers or emails.
 - **Device position** (spec 002): asked only after a press; sent in a POST body, never a web address, so access logs and the analytics page address cannot hold it; rounded to 4 decimals on the server; used for one lookup and dropped; never in a log line, error report, analytics event or database; the adapter's errors never quote it. The in-memory answer cache holds a rounded spot with its city, state and PIN, not a person. Only a signed-in person can ask, 10 times a minute.
@@ -147,9 +147,9 @@ Version 1 takes no real money. These come from secondary sources or general know
 ## 9. Checks before launch
 
 - [ ] Access test passes for every row in §1
-- [ ] No secrets or personal details in Git history, since the repository is public (`RULES.md` §8); audit clean or exceptions noted
+- [ ] No secrets or personal details in Git history, since the repository is public (`docs/RULES.md` §8); audit clean or exceptions noted
 - [ ] Headers and cookies checked on the live site
 - [ ] Logs inspected for personal data
 - [ ] One Clarity recording, one analytics report and one Sentry error inspected for personal data
 - [ ] One backup restored
-- [ ] Payments (spec 007): test-mode run done with the manual checklist; webhook registered and one event delivered; a payment made then refunded by an admin; **a Content Security Policy is added that allows `https://checkout.razorpay.com` for scripts and `https://*.razorpay.com` for frames, connections and images** (the shop sets none today, DECISIONS 164); live keys only after the go-live list in `SETUP.md`
+- [ ] Payments (spec 007): test-mode run done with the manual checklist; webhook registered and one event delivered; a payment made then refunded by an admin; **a Content Security Policy is added that allows `https://checkout.razorpay.com` for scripts and `https://*.razorpay.com` for frames, connections and images** (the shop sets none today, DECISIONS 164); live keys only after the go-live list in `docs/SETUP.md`

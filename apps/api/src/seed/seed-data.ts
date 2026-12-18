@@ -32,7 +32,7 @@ const fileSchema = z.object({ products: z.array(productSchema).min(1) });
 
 export type SeedProduct = z.infer<typeof productSchema>;
 
-/** The four shop categories, with the wording from CONTENT.md section 3. */
+/** The four shop categories, with the wording from docs/CONTENT.md section 3. */
 export const SEED_CATEGORIES = [
   {
     slug: 'board-games',

@@ -10,7 +10,7 @@ export interface SentryOptions {
 
 /**
  * Errors only: no tracing, no replay, no breadcrumbs, and nothing about the request or the person is sent
- * (OPERATIONS.md section 6). The default integrations are off, so nothing is read from requests; the only
+ * (docs/OPERATIONS.md section 6). The default integrations are off, so nothing is read from requests; the only
  * things sent are the error, its stack and the plain labels in `context` (a request id).
  */
 export function createSentryReporter({

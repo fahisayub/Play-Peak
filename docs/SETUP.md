@@ -1,10 +1,10 @@
 # Play Peak setup: accounts and tools
 
-**Status: draft for review, 2026-12-15.** Build plan step 0.12. Settings are named in `OPERATIONS.md` §2; the sample file is `.env.example`.
+**Status: draft for review, 2026-12-15.** Build plan step 0.12. Settings are named in `docs/OPERATIONS.md` §2; the sample file is `.env.example`.
 
 ## Ground rules
 
-- **Secrets stay on your machine.** Passwords, keys and connection strings go into `.env` (ignored by Git) or the Render dashboard. Never paste them into chat, an issue, a commit or a screenshot. If one leaks, rotate it (`SECURITY.md` §5).
+- **Secrets stay on your machine.** Passwords, keys and connection strings go into `.env` (ignored by Git) or the Render dashboard. Never paste them into chat, an issue, a commit or a screenshot. If one leaks, rotate it (`docs/SECURITY.md` §5).
 - **Free plans only for version 1** (Q37). Each service below has a free plan; where a screen may ask for a card, it is said so.
 - **Screens change.** The names below are from the vendors' documentation and may differ slightly. The goal of each step is in bold.
 - Do the steps in order. Steps 1 to 3 unblock Phase 2; the rest are needed later and can wait until the phase that uses them.
@@ -28,14 +28,14 @@
 
 **Goal: a public repository you can show on calls, with nothing private inside.**
 
-The repository is `https://github.com/fahisayub/Play-Peak`. It is empty and public, on purpose (Q45), so the rules in `RULES.md` §8 apply to every commit.
+The repository is `https://github.com/fahisayub/Play-Peak`. It is empty and public, on purpose (Q45), so the rules in `docs/RULES.md` §8 apply to every commit.
 
 1. **Hide your email (do this before the first push).** Settings, Emails, turn on "Keep my email addresses private" and "Block command line pushes that expose my email". Your GitHub no-reply address is `32778039+fahisayub@users.noreply.github.com`.
 2. **Commit history: done (2026-12-15).** The commits had a personal email as author. All 10 now use the no-reply address, with the same content and dates, and new commits use it too (set for this project only). Nothing had been pushed.
 3. The local project already points at the repository as `origin`. Nothing has been pushed. I push `main` only when you say so.
 4. Settings, Code security: turn on **secret scanning** and **push protection** (free on public repositories). Add Dependabot alerts.
 5. After the first push (Phase 2, when checks exist): Settings, Branches, add a rule for `main` that requires a pull request and passing checks.
-6. For the daily job (`.github/workflows/daily.yml`): Settings, Secrets and variables, Actions. Add the repository **variable** `HEALTH_URL` (the shop's address plus `/api/health`; the API is reached through the web app) and the **secrets** listed at the end of `.env.example` (`BACKUP_*`). Each step starts working as soon as its value exists; until then it is skipped. Then run the workflow once by hand (Actions, Daily, Run workflow) and try one restore (`OPERATIONS.md` section 5).
+6. For the daily job (`.github/workflows/daily.yml`): Settings, Secrets and variables, Actions. Add the repository **variable** `HEALTH_URL` (the shop's address plus `/api/health`; the API is reached through the web app) and the **secrets** listed at the end of `.env.example` (`BACKUP_*`). Each step starts working as soon as its value exists; until then it is skipped. Then run the workflow once by hand (Actions, Daily, Run workflow) and try one restore (`docs/OPERATIONS.md` section 5).
 7. No `LICENSE` file for now (Q46). Without one, others can read the code but not reuse it. If you later want it open to reuse, MIT is the usual simple choice.
 
 Public repositories get unlimited Actions minutes for standard runners, so the checks and the daily backup job cost nothing.
@@ -69,7 +69,7 @@ The `MONGODB_URI` in `.env.example` already matches it. Start it later with `doc
 3. Database Access, add two users, each with a **long random password made of letters and digits only** (symbols must be escaped in the connection string):
    - `playpeak_app`: role "Read and write to any database", or better a custom role limited to the `playpeak` database.
    - `playpeak_backup`: role **Read any database** (read only).
-4. Network Access: add **0.0.0.0/0** ("allow from anywhere"). Render's free plan and the daily backup job run from changing addresses, so a fixed list cannot work. The long passwords are the protection (`OPERATIONS.md` §5).
+4. Network Access: add **0.0.0.0/0** ("allow from anywhere"). Render's free plan and the daily backup job run from changing addresses, so a fixed list cannot work. The long passwords are the protection (`docs/OPERATIONS.md` §5).
 5. Connect, Drivers: copy the connection string, put `playpeak_app` and its password in, and add the database name:
    `mongodb+srv://playpeak_app:<password>@<cluster>.mongodb.net/playpeak?retryWrites=true&w=majority`
 6. Production setting: `MONGODB_URI`, set in Render later. The backup user's string becomes the GitHub secret `BACKUP_MONGODB_URI`. For your own machine, leave `.env` on the local string from step 2.
@@ -117,7 +117,7 @@ R2 has a free allowance of 10 GB of storage a month, 1 million writes and 10 mil
 3. Note the region you will use: **Singapore**, matching Atlas. Check that it is offered on the free plan on the day.
 4. Stop there. `render.yaml` in the repository creates **one** service that runs the web app and the API together (`node scripts/start.mjs`, spec 008) and lists the settings to fill in the dashboard (every line marked `sync: false`). It has not been tried yet, so expect to adjust it at the first deploy.
 
-Remember the limits in `OPERATIONS.md` §4: sleeping after 15 minutes, a shared 750-hour monthly pool, and no pings to keep it awake.
+Remember the limits in `docs/OPERATIONS.md` §4: sleeping after 15 minutes, a shared 750-hour monthly pool, and no pings to keep it awake.
 
 ## 6. Google Analytics and Microsoft Clarity
 
@@ -132,7 +132,7 @@ Remember the limits in `OPERATIONS.md` §4: sleeping after 15 minutes, a shared 
 **Microsoft Clarity**
 1. At clarity.microsoft.com, create a project named Play Peak with the production web address.
 2. Copy the **Project ID** (a short string in the setup code). It is `NEXT_PUBLIC_CLARITY_PROJECT_ID`.
-3. In the project's settings, set masking to **Strict**. Describe the site as for parents, not for children (`OPERATIONS.md` §7).
+3. In the project's settings, set masking to **Strict**. Describe the site as for parents, not for children (`docs/OPERATIONS.md` §7).
 
 On your own machine leave `NEXT_PUBLIC_ANALYTICS_PROVIDERS` empty. In production set it to `ga4,clarity` and add the two ids. Visitors see neither tool until they press Accept.
 
@@ -144,7 +144,7 @@ On your own machine leave `NEXT_PUBLIC_ANALYTICS_PROVIDERS` empty. In production
 2. Create two projects: **playpeak-api** (platform Node.js or Express) and **playpeak-web** (platform Next.js).
 3. Copy each project's **DSN**. The API one is `SENTRY_DSN`; the web one is `NEXT_PUBLIC_SENTRY_DSN`.
 4. Organisation settings, Security and privacy: turn on the data scrubber and **do not store IP addresses**. Leave session replay and performance tracing off.
-5. Alerts: send new-issue emails to the person named in `OPERATIONS.md` §6. Decide who that is.
+5. Alerts: send new-issue emails to the person named in `docs/OPERATIONS.md` §6. Decide who that is.
 
 Leave both DSNs empty on your machine.
 
@@ -155,17 +155,17 @@ Leave both DSNs empty on your machine.
 1. Sign up at razorpay.com. Test mode needs no business papers.
 2. Switch the dashboard to **Test mode** (top of the page). Account and settings, **API keys**, **Generate test key**. You get a key id (`rzp_test_…`) and a secret shown once.
 3. Paste them into `.env` yourself, never into chat: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Make a webhook secret with `openssl rand -base64 32` and put it in `RAZORPAY_WEBHOOK_SECRET`. Set `ENABLED_PAYMENT_PROVIDERS=fake,razorpay` on your own machine (the order is the order shoppers see; keep `fake` for your own testing). On the live site it must be `razorpay` alone: the API refuses to start in production with `fake` in the list, alone or beside Razorpay. Leave `RAZORPAY_API_URL` empty and `ALLOW_LIVE_PAYMENTS=false`.
-4. The webhook needs a public address, so register it after the first deploy, on the shop's address (`OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
-5. For the 15-minute sweep, add the repository variable `SWEEP_URL` and the secret `INTERNAL_API_KEY` in GitHub (`OPERATIONS.md` §7d).
+4. The webhook needs a public address, so register it after the first deploy, on the shop's address (`docs/OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
+5. For the 15-minute sweep, add the repository variable `SWEEP_URL` and the secret `INTERNAL_API_KEY` in GitHub (`docs/OPERATIONS.md` §7d).
 6. Test with Razorpay's test cards and UPI ids (listed in their docs, Payments, Test mode). The app refuses `rzp_live_` keys while `ALLOW_LIVE_PAYMENTS` is not `true`.
 
 **Go-live checklist (do not skip any):**
 - [ ] Razorpay account activated (business details and bank account verified) and the payment methods you want switched on in the dashboard
 - [ ] Live keys in Render's settings (never in `.env` on your machine), a live webhook with its own secret, then `ALLOW_LIVE_PAYMENTS=true`
 - [ ] `ENABLED_PAYMENT_PROVIDERS=razorpay` in production (the API refuses to start with `fake` there, so this is checked for you; the live checkout shows no "Simulate" buttons)
-- [ ] A Content Security Policy is in place that allows `https://checkout.razorpay.com` and `https://*.razorpay.com` (`SECURITY.md` §9)
+- [ ] A Content Security Policy is in place that allows `https://checkout.razorpay.com` and `https://*.razorpay.com` (`docs/SECURITY.md` §9)
 - [ ] One real, small UPI payment from an Android phone and one from an iPhone, then refunded from Admin, Payments: UPI app opening (Intent) does not exist in test mode, so this is the only way to check it
-- [ ] The privacy page and `CONTENT.md` §5 have been read by a professional (they now name Razorpay)
+- [ ] The privacy page and `docs/CONTENT.md` §5 have been read by a professional (they now name Razorpay)
 
 ## 8. Secrets you make yourself
 
@@ -188,7 +188,7 @@ Run each once in a terminal and paste the result into `.env`. Make different val
 ## 9. Decisions, not accounts
 
 - **Domain.** Recommendation: use the free `onrender.com` addresses for version 1, and keep `SITE_INDEXABLE=false`. When you buy a domain, set `SITE_URL`, add it to the R2 CORS rule and to the Analytics and Clarity streams.
-- **Brand.** The wordmark and tagline "Every age has a new peak" are in `DESIGN.md`. Say if you want a different logo; otherwise I draw the wordmark in Phase 1.
+- **Brand.** The wordmark and tagline "Every age has a new peak" are in `docs/DESIGN.md`. Say if you want a different logo; otherwise I draw the wordmark in Phase 1.
 - **Makers' pictures.** The seed pictures belong to their makers. Before real sales, get written permission or take your own photos.
 
 ## Filling in `.env`

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * The one button (DESIGN.md section 5). Primary is yellow and there is one per view. Primary and
+ * The one button (docs/DESIGN.md section 5). Primary is yellow and there is one per view. Primary and
  * secondary have a 5px bottom edge that grows on hover and sinks when pressed.
  */
 const buttonVariants = cva(

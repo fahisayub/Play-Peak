@@ -49,7 +49,7 @@ export function requireStaff(identity: IdentityProvider): RequestHandler {
 }
 
 /**
- * Put on every `/admin` route after `requireStaff` has run (specs/001). Asks the shared permission map, so no
+ * Put on every `/admin` route after `requireStaff` has run (docs/specs/001). Asks the shared permission map, so no
  * route names a role.
  */
 export function requirePermission(permission: Permission): RequestHandler {

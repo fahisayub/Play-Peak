@@ -32,7 +32,7 @@ const ENDINGS: Partial<
 
 /**
  * "Confirming your payment." Asks every few seconds until the payment completes (then opens the order) or ends.
- * After a minute it says it is taking longer, and keeps checking (SCREENS.md, Payment confirming).
+ * After a minute it says it is taking longer, and keeps checking (docs/SCREENS.md, Payment confirming).
  */
 export function PaymentConfirming({ paymentId }: { paymentId: string }) {
   const router = useRouter();

@@ -14,7 +14,7 @@ import { useProductList, type ProductQuery } from './use-product-list';
 
 const FIRST: ProductQuery = { q: '', category: '', archived: '', page: 1 };
 
-/** Every product, active and archived, with search and filters (SCREENS.md section 7). */
+/** Every product, active and archived, with search and filters (docs/SCREENS.md section 7). */
 export function ProductsScreen() {
   const [query, setQuery] = useState<ProductQuery>(FIRST);
   const [categories, setCategories] = useState<AdminCategory[]>([]);

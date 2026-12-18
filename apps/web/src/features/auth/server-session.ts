@@ -23,7 +23,7 @@ export const getServerSession = cache(async (): Promise<Identity | null> => {
 
 /**
  * For pages only a signed-in person may open: sends a visitor to log in and back. This is a convenience;
- * the API still checks the session on every request (ARCHITECTURE.md section 5).
+ * the API still checks the session on every request (docs/ARCHITECTURE.md section 5).
  */
 export async function requireUser(returnTo: string): Promise<Identity> {
   const user = await getServerSession();
@@ -40,7 +40,7 @@ export async function requireStaff(returnTo: string): Promise<Identity> {
 
 /**
  * For one admin page: a visitor logs in, and anyone without the permission sees the not-found page, so a page
- * says nothing about what exists (specs/001). Every admin page calls this itself, not only the layout.
+ * says nothing about what exists (docs/specs/001). Every admin page calls this itself, not only the layout.
  */
 export async function requirePermission(
   permission: Permission,

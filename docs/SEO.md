@@ -94,7 +94,7 @@ JSON-LD in the server's HTML, on product pages:
 - Product and list content is rendered on the server and readable without JavaScript.
 - Categories link to products; products link back through breadcrumbs.
 - Image alt text is the product name; files are named from the slug.
-- Speed targets are in `QUALITY.md`.
+- Speed targets are in `docs/QUALITY.md`.
 - Free hosting sleeps. A crawler may meet a slow or failed first request, so use a paid plan before relying on search.
 
 ## 9. Checks before launch

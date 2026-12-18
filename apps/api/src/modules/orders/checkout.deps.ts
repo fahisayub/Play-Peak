@@ -8,7 +8,7 @@ import type { ProductRepository } from '../products';
 import type { OrderView } from './order.presenter';
 import type { OrderRecord, OrderRepository } from './order.repository';
 
-/** Everything checkout needs, handed in by `composition.ts` so tests can pass fakes (ARCHITECTURE.md §3). */
+/** Everything checkout needs, handed in by `composition.ts` so tests can pass fakes (docs/ARCHITECTURE.md §3). */
 export interface CheckoutDeps {
   database: Database;
   orders: OrderRepository;
@@ -19,7 +19,7 @@ export interface CheckoutDeps {
   registry: PaymentRegistry;
   /** The category the bundle deal applies to, so checkout prices the cart exactly as the cart screen does. */
   bundleCategoryId: BundleCategoryId;
-  /** Taken before the checkout transaction, never inside it (DATA-MODEL.md §1). */
+  /** Taken before the checkout transaction, never inside it (docs/DATA-MODEL.md §1). */
   nextOrderNumber: () => Promise<string>;
   now: () => Date;
   /** Tells the people who run the shop that something about money needs a look. Never shown to a shopper. */

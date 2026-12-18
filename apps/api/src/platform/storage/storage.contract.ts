@@ -3,7 +3,7 @@ import type { ImageStorage } from './storage.port';
 
 const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 
-/** Every ImageStorage adapter must pass this suite (RULES.md §5). */
+/** Every ImageStorage adapter must pass this suite (docs/RULES.md §5). */
 export function imageStorageContract(name: string, create: () => ImageStorage): void {
   describe(`ImageStorage contract: ${name}`, () => {
     it('gives a ticket whose key is a new image key under products/', async () => {

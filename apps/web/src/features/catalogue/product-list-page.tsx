@@ -23,7 +23,7 @@ interface ProductListPageProps {
   category?: CategoryData;
 }
 
-/** The list page for `/products` and `/category/[slug]`: heading, chips, filters, results (SCREENS.md section 5). */
+/** The list page for `/products` and `/category/[slug]`: heading, chips, filters, results (docs/SCREENS.md section 5). */
 export async function ProductListPage({
   basePath,
   filters,

@@ -9,7 +9,7 @@ const STAGE_COLOUR: Record<string, string> = {
   summit: 'bg-stage-summit',
 };
 
-/** Always the stage name and the age: "Trail 5+". Stage colours take card-coloured text only (DESIGN.md section 2). */
+/** Always the stage name and the age: "Trail 5+". Stage colours take card-coloured text only (docs/DESIGN.md section 2). */
 export function StageBadge({ minAge, className }: { minAge: number; className?: string }) {
   const stage = stageFor(minAge)!;
   return (

@@ -14,7 +14,7 @@ Play Peak is an online toy and board game store where parents shop by a child's 
 - An admin can run the whole catalogue without a developer.
 - Age, players, play time and small-parts safety are visible before buying.
 
-**Not in version 1:** live (real-money) payments until the go-live checklist in `SETUP.md` is done (Razorpay test mode is built, spec 007), password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations.
+**Not in version 1:** live (real-money) payments until the go-live checklist in `docs/SETUP.md` is done (Razorpay test mode is built, spec 007), password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations.
 
 ## 2. Users and journeys
 
@@ -25,7 +25,7 @@ Play Peak is an online toy and board game store where parents shop by a child's 
 | Manager | Everything a shopper does, plus manage products, categories, orders and reviews, and see customers | Disable customers, manage the team |
 | Admin | Everything a manager does, plus disable customers and manage the team | Disable or change their own account's role, or leave the shop with no admin |
 
-A role is one of `shopper`, `manager`, `admin`, saved on the user and never taken from a request. What each staff role may do is one list of permissions in `packages/shared` (`specs/001`).
+A role is one of `shopper`, `manager`, `admin`, saved on the user and never taken from a request. What each staff role may do is one list of permissions in `packages/shared` (`docs/specs/001`).
 
 **Shopper journey:** choose age and players, open a product, add to cart, enter an address, pay (simulated), see the order in history, and review the product once delivered.
 
@@ -46,9 +46,9 @@ Every requirement is needed for version 1. All changes are saved in the database
 | CAT-4 | Product page | Shows image, price, stage and age, players, play time, stock and warning |
 | CART-1 | Add, view, change, remove, clear | Cart persists across devices; quantity cannot exceed stock |
 | ADDR-1 | Add, list, edit, delete addresses | Only the owner can see or change them |
-| ADDR-2 | "Use my location" fills city, state and PIN code in the address form | After the person agrees in the browser, the three fields are filled from where the device is, in India only; they stay editable; the location is never saved or logged (`specs/002-use-my-location.md`) |
-| GIFT-1 | Gift wrap and message: at checkout the shopper can add gift wrap for ₹49 (once per order, unticked by default) in one of three styles chosen from example photos, and a message of up to 150 characters | The server prices the wrap; the total shown includes it and is checked like any total; the style and message are copied onto the payment and the order and shown on the confirmation, the order page and, boxed, on the admin order; every photo is labelled "Example photo"; nothing is pre-ticked (`specs/004-gift-wrap-and-message.md`) |
-| DEAL-1 | Bundle deal: any 2 board games in the cart get 10% off, applied automatically and shown in the cart | The server prices it; the cart, checkout and every order show Subtotal, Bundle deal and Total; the total charged equals the total shown, or the payment is refused and the shopper reviews the cart; unit prices are never struck through; no timers, scarcity or pre-added items (`specs/003-bundle-deal.md`) |
+| ADDR-2 | "Use my location" fills city, state and PIN code in the address form | After the person agrees in the browser, the three fields are filled from where the device is, in India only; they stay editable; the location is never saved or logged (`docs/specs/002-use-my-location.md`) |
+| GIFT-1 | Gift wrap and message: at checkout the shopper can add gift wrap for ₹49 (once per order, unticked by default) in one of three styles chosen from example photos, and a message of up to 150 characters | The server prices the wrap; the total shown includes it and is checked like any total; the style and message are copied onto the payment and the order and shown on the confirmation, the order page and, boxed, on the admin order; every photo is labelled "Example photo"; nothing is pre-ticked (`docs/specs/004-gift-wrap-and-message.md`) |
+| DEAL-1 | Bundle deal: any 2 board games in the cart get 10% off, applied automatically and shown in the cart | The server prices it; the cart, checkout and every order show Subtotal, Bundle deal and Total; the total charged equals the total shown, or the payment is refused and the shopper reviews the cart; unit prices are never struck through; no timers, scarcity or pre-added items (`docs/specs/003-bundle-deal.md`) |
 | CHK-1 | Pay with the test payment (success or failure) or with Razorpay (spec 007: UPI, cards and net banking in Razorpay's window, test mode only until go-live) | Failure creates no order and keeps the cart; a payment is finished by the browser, the webhook, a status read or the 15-minute sweep, whichever comes first, and makes one order; money that arrives for a closed payment is refunded |
 | CHK-2 | Place order | Stock drops, cart empties, one order even on a repeated click or repeated payment confirmation; if stock ran out while paying, the payment is refunded and no order is made |
 | ORD-1 | Order history and detail | Shows own orders only, with prices paid |
@@ -95,7 +95,7 @@ Addresses take a 10-digit phone number. Design targets are WCAG AA contrast and 
 - **Limits:** 10 of one product, 50 cart lines, 10 addresses.
 - **Order number:** `PP-` and six digits; gaps are allowed.
 - **Close account:** personal details are removed from the account; the account record stays so orders remain linked. The last admin cannot close their account.
-- **Rate limits:** sign-in, checkout, uploads and public reads are limited; the numbers are in `API.md`.
+- **Rate limits:** sign-in, checkout, uploads and public reads are limited; the numbers are in `docs/API.md`.
 - **Disabled customer:** told the account is disabled only after a correct password.
 - **Admin edits:** saving a product that changed meanwhile is refused.
 - **Freshness:** public catalogue pages may be up to 60 seconds old.
@@ -134,7 +134,7 @@ Every data screen has loading, empty and error states, and works at phone width.
 | reviews | productId, userId, orderId, rating, title, body, authorName, status, version, moderatedBy, moderatedAt | One per user per product; only for a delivered order |
 | webhookEvents | provider, eventId, paymentId, processedAt | Unique provider and eventId |
 
-Every collection also has createdAt and updatedAt. Field types, limits and indexes are in `DATA-MODEL.md`.
+Every collection also has createdAt and updatedAt. Field types, limits and indexes are in `docs/DATA-MODEL.md`.
 
 ## 7. API
 
@@ -167,7 +167,7 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Admin | `GET`, `POST /admin/team`; `PATCH`, `DELETE /admin/team/:id`; `GET /admin/team/changes` | Manage the team (admin only) |
 | Admin | `POST /admin/uploads` | Short-lived image upload URL |
 
-Full requests, responses and limits are in `API.md`. `GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.
+Full requests, responses and limits are in `docs/API.md`. `GET /api/health` reports service status. Errors use 400 for bad input, 401 signed out, 403 wrong role, 404 missing or not yours, and 409 stock or state conflicts.
 
 ## 8. Quality and security
 
@@ -198,7 +198,7 @@ The browser calls Next.js, which forwards `/api` to Express. Express alone reads
 | Tests | Vitest, Supertest, Playwright |
 | Hosting | Render, one web service running the web app and the API together, free plan (spec 008) |
 
-The folder layout, environment settings and Render settings are in `Build plan.md`. Development standards are in `RULES.md`, and the code structure is in `ARCHITECTURE.md`.
+The folder layout, environment settings and Render settings are in `Build plan.md`. Development standards are in `docs/RULES.md`, and the code structure is in `docs/ARCHITECTURE.md`.
 
 ## 10. Milestones
 
@@ -210,7 +210,7 @@ The folder layout, environment settings and Render settings are in `Build plan.m
 | 4. Manage | ADM-1 to ADM-6, ACC-1, ACC-2, REV-1 to REV-3 | Every admin and account action works |
 | 5. Ship | PRIV-1, OPS-1, quality, tests, deployment | All checks below pass on the live site |
 
-The seed data is the 33 products in `product-spec.md`, four categories and one admin.
+The seed data is the 33 products in `docs/product-spec.md`, four categories and one admin.
 
 ## 11. Definition of done
 

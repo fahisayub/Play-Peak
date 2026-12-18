@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 /**
  * While the banner is open the page carries `data-consent-open`, so the other pinned bar (the phone "Add to cart")
- * steps aside: one pinned thing at a time (DESIGN.md section 4, rule 11).
+ * steps aside: one pinned thing at a time (docs/DESIGN.md section 4, rule 11).
  */
 function useConsentOpenFlag(open: boolean): void {
   useEffect(() => {

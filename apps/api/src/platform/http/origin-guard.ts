@@ -6,7 +6,7 @@ const WEBHOOK_PREFIX = '/api/v1/payments/webhooks/';
 
 /**
  * Requests that change data must come from our own site and, when they carry a body, be JSON
- * (API.md §1). Provider webhooks are exempt: their signature is the check.
+ * (docs/API.md §1). Provider webhooks are exempt: their signature is the check.
  */
 export function originGuard(allowedOrigins: string[]): RequestHandler {
   const allowed = new Set(allowedOrigins);

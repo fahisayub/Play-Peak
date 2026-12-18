@@ -5,7 +5,7 @@ import { loadRootEnvFile, loadSettings } from '../src/config/load-settings';
 const USAGE = `Usage: bun run role:set -- <email> <${USER_ROLES.join(' | ')}>`;
 
 /**
- * Makes a person an admin or manager, or takes the role away (OPERATIONS.md). The same rules as the Team screen
+ * Makes a person an admin or manager, or takes the role away (docs/OPERATIONS.md). The same rules as the Team screen
  * apply, and the change is recorded. It never prints the email back, only what changed.
  */
 async function main(): Promise<void> {

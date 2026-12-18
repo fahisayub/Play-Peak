@@ -2,7 +2,7 @@ import type { DealStatus } from '@playpeak/shared';
 
 export type { DealStatus };
 
-/** What the second game has in common with the one in the cart (API.md section 4). */
+/** What the second game has in common with the one in the cart (docs/API.md section 4). */
 export type SuggestionMatch = 'age_and_players' | 'age' | 'players';
 
 export interface SuggestionData {

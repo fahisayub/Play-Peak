@@ -1,7 +1,7 @@
 import type { ProductRecord, ProductSummaryRecord } from './product.repository';
 import type { CategoryView } from '../categories';
 
-/** One product as the list and the cards show it (API.md section 3). */
+/** One product as the list and the cards show it (docs/API.md section 3). */
 export interface ProductCard {
   id: string;
   slug: string;
@@ -18,7 +18,7 @@ export interface ProductCard {
   inStock: boolean;
   ratingAverage: number | null;
   ratingCount: number;
-  /** For the sitemap's last-modified date (SEO.md section 7). */
+  /** For the sitemap's last-modified date (docs/SEO.md section 7). */
   updatedAt: string;
 }
 

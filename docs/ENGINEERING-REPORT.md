@@ -1,6 +1,6 @@
 # Engineering approach: research and recommendation
 
-Date: 2026-12-14. The binding rules that come out of this are in `RULES.md`.
+Date: 2026-12-14. The binding rules that come out of this are in `docs/RULES.md`.
 
 ## What you asked for
 
@@ -22,12 +22,12 @@ We already have most of it:
 
 | Spec Kit stage | Our file |
 | --- | --- |
-| Constitution (standing principles) | `RULES.md`, `CLAUDE.md` |
-| Specify and clarify | `PRD.md`, Phase 0 documents, `specs/` |
-| Plan | `ARCHITECTURE.md`, `DESIGN.md` |
+| Constitution (standing principles) | `docs/RULES.md`, `CLAUDE.md` |
+| Specify and clarify | `docs/PRD.md`, Phase 0 documents, `docs/specs/` |
+| Plan | `docs/ARCHITECTURE.md`, `docs/DESIGN.md` |
 | Tasks | `Build plan.md` |
 
-Installing the tool would add a second set of the same files. New work gets one spec from `specs/_TEMPLATE.md`.
+Installing the tool would add a second set of the same files. New work gets one spec from `docs/specs/_TEMPLATE.md`.
 
 ## 2. Replaceable vendors
 
@@ -66,7 +66,7 @@ Frameworks are not wrapped. Hiding them costs a great deal and still would not m
 
 ## 4. Maintainability
 
-Size limits, one job per file, modules that expose one public entry, no circular imports, and an explicit check before adding any package. ESLint covers size and complexity. [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) or [eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) covers who may import what. The numbers in `RULES.md` are my proposal, not an industry standard.
+Size limits, one job per file, modules that expose one public entry, no circular imports, and an explicit check before adding any package. ESLint covers size and complexity. [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) or [eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) covers who may import what. The numbers in `docs/RULES.md` are my proposal, not an industry standard.
 
 ## Cost
 

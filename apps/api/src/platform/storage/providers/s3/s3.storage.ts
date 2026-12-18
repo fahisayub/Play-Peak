@@ -65,7 +65,7 @@ async function uploadTicket(
   };
 }
 
-/** Works with Cloudflare R2 and any S3-compatible service (SETUP.md). */
+/** Works with Cloudflare R2 and any S3-compatible service (docs/SETUP.md). */
 export function createS3Storage(options: S3StorageOptions, client?: S3Client): ImageStorage {
   const s3 = client ?? createClient(options);
   const Bucket = options.bucket;

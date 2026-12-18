@@ -166,7 +166,7 @@ describe('other models', () => {
 });
 
 describe('indexes', () => {
-  it('creates the unique and filter indexes from DATA-MODEL.md section 5', async () => {
+  it('creates the unique and filter indexes from docs/DATA-MODEL.md section 5', async () => {
     const models = [
       defineCategoryModel,
       defineProductModel,

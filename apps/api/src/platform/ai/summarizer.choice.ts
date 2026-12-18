@@ -23,7 +23,7 @@ const REGISTRY: Record<ProviderName, (settings: ApiSettings) => ReviewSummarizer
       : [],
   fake: (settings) => {
     if (settings.NODE_ENV === 'production') {
-      throw new Error('AI_PROVIDERS may not include fake in production (SETUP.md).');
+      throw new Error('AI_PROVIDERS may not include fake in production (docs/SETUP.md).');
     }
     return [createFakeSummarizer()];
   },

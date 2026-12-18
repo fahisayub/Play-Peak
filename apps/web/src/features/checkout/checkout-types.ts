@@ -14,7 +14,7 @@ export interface PaymentChoice {
   simulate?: 'success' | 'failure';
 }
 
-/** What `POST /orders` answers when it did not fail (API.md section 6). */
+/** What `POST /orders` answers when it did not fail (docs/API.md section 6). */
 export type PlacedData =
   | { status: 'completed'; order: OrderData }
   | {

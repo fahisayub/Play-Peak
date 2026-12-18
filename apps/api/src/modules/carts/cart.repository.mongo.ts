@@ -88,6 +88,6 @@ class MongoCartRepository implements CartRepository {
   }
 }
 
-/** A class, so each method is its own function under the 50-line limit (RULES.md §2). */
+/** A class, so each method is its own function under the 50-line limit (docs/RULES.md §2). */
 export const createMongoCartRepository = (connection: Connection): CartRepository =>
   new MongoCartRepository(connection);

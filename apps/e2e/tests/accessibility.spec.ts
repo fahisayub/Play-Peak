@@ -38,7 +38,7 @@ async function retryIfNavigating<T>(page: Page, read: () => Promise<T>): Promise
   }
 }
 
-/** The basics a screen reader depends on, checked on the page as rendered (QUALITY.md, accessibility). */
+/** The basics a screen reader depends on, checked on the page as rendered (docs/QUALITY.md, accessibility). */
 async function problemsOn(page: Page, path: string): Promise<string[]> {
   await page.goto(path);
   await page.waitForLoadState('networkidle');

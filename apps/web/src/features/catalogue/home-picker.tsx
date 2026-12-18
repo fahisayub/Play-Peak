@@ -9,7 +9,7 @@ import { listHref } from './list-address';
 import { playersChange } from './list-filters';
 import { STAGE_TILE } from './stage-style';
 
-/** The four tiles rise left to right like a peak (DESIGN.md section 5). */
+/** The four tiles rise left to right like a peak (docs/DESIGN.md section 5). */
 const TILE_HEIGHTS = [124, 148, 172, 196];
 /** The jagged top edge of a tile, like torn paper. */
 const TORN_TOP =

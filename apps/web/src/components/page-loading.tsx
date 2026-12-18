@@ -8,7 +8,7 @@ const SLOW_AFTER_MS = 6000;
 
 /**
  * What a signed-in page shows while its data is read. After a few seconds it explains why it is slow, because
- * on the free hosting plan the shop sleeps when nobody visits and takes about a minute to wake (OPERATIONS.md section 4).
+ * on the free hosting plan the shop sleeps when nobody visits and takes about a minute to wake (docs/OPERATIONS.md section 4).
  */
 export function PageLoading() {
   const [slow, setSlow] = useState(false);

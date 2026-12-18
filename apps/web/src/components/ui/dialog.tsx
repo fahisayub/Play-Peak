@@ -11,7 +11,7 @@ export const DialogClose = DialogPrimitive.Close;
 const POSITION = {
   centre:
     'left-1/2 top-1/2 w-[min(440px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 rounded-card border-[1.5px] border-ink p-6',
-  /** The phone filter sheet: slides up from the bottom (DESIGN.md section 7). */
+  /** The phone filter sheet: slides up from the bottom (docs/DESIGN.md section 7). */
   sheet:
     'inset-x-0 bottom-0 max-h-[85dvh] w-full overflow-y-auto rounded-t-card border-t-[1.5px] border-ink p-5 animate-sheet-in',
   /** The admin menu on a phone or tablet: slides in from the left. */

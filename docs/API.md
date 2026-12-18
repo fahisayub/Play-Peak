@@ -1,6 +1,6 @@
 # Play Peak API specification
 
-**Status: confirmed, 2026-12-15.** Build plan step 0.6. Behaviour comes from `PRD.md`, fields and limits from `DATA-MODEL.md`. Exact schemas will live in `packages/shared`.
+**Status: confirmed, 2026-12-15.** Build plan step 0.6. Behaviour comes from `docs/PRD.md`, fields and limits from `docs/DATA-MODEL.md`. Exact schemas will live in `packages/shared`.
 
 ## 1. Conventions
 
@@ -72,7 +72,7 @@ Query: `q` (up to 80), `age` (3, 5, 8, 12), `playersMin`, `playersMax`, `categor
 ```
 
 ### `GET /products/closest`
-For the empty result screen (SCREENS.md, Q43). Same filters as the list, without `page` and `pageSize`. Returns up to 3 of each kind, with the other filters still applied:
+For the empty result screen (docs/SCREENS.md, Q43). Same filters as the list, without `page` and `pageSize`. Returns up to 3 of each kind, with the other filters still applied:
 
 ```json
 { "data": { "fewerPlayers": [ …list shape… ], "olderChildren": [ …list shape… ] } }

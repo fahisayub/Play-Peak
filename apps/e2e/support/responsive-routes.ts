@@ -1,4 +1,4 @@
-/** Every screen of the shop, and the sizes the responsive standard is checked at (DESIGN.md section 4, spec 006). */
+/** Every screen of the shop, and the sizes the responsive standard is checked at (docs/DESIGN.md section 4, spec 006). */
 
 export type Who = 'public' | 'shopper' | 'admin';
 

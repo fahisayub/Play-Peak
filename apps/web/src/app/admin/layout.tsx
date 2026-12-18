@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata('Admin');
  * The frame of every admin page: the sidebar for staff, the not-found page for a signed-in person who is not staff.
  * A visitor is passed through so that the page itself can send them to log in and back to its own address, which a
  * layout cannot know. A layout does not protect the pages under it on its own, so every page checks its permission
- * too, and a test fails if one does not (specs/001).
+ * too, and a test fails if one does not (docs/specs/001).
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await getServerSession();

@@ -4,7 +4,7 @@ Status: built on `fix/production-payments` (DECISIONS Q135, 176); the owner step
 
 ## Problem
 
-At checkout on the live site the shopper sees "Simulate success" and "Simulate failure". That is the test payment provider (`fake`), which takes no money. It is on because Render's `ENABLED_PAYMENT_PROVIDERS` was copied from the local `.env`, where it is `fake`. The API only refuses `fake` in production when `razorpay` is also on (`settings.ts`, SECURITY.md "Free goods through the fake provider"); `fake` **alone** is accepted. So today anyone can place an order on the live shop without paying.
+At checkout on the live site the shopper sees "Simulate success" and "Simulate failure". That is the test payment provider (`fake`), which takes no money. It is on because Render's `ENABLED_PAYMENT_PROVIDERS` was copied from the local `.env`, where it is `fake`. The API only refuses `fake` in production when `razorpay` is also on (`settings.ts`, docs/SECURITY.md "Free goods through the fake provider"); `fake` **alone** is accepted. So today anyone can place an order on the live shop without paying.
 
 ## Goal
 
@@ -33,7 +33,7 @@ Shopper, admin (Payments page).
 
 ## Non-functional requirements
 
-- Security and privacy: closes the free-goods hole (SECURITY.md threat table gets the new row). No card, UPI or phone data is stored (unchanged, spec 007).
+- Security and privacy: closes the free-goods hole (docs/SECURITY.md threat table gets the new row). No card, UPI or phone data is stored (unchanged, spec 007).
 - Performance, accessibility, SEO: unchanged.
 - Maintainability and portability: the guard sits in the existing settings check, one place.
 

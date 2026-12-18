@@ -8,7 +8,7 @@ import { ProductImage } from './product-image';
 const FADE_MS = 140;
 
 /**
- * The main picture and its thumbnails. Changing the picture fades it out and back in (280 ms in all, DESIGN.md
+ * The main picture and its thumbnails. Changing the picture fades it out and back in (280 ms in all, docs/DESIGN.md
  * section 7). On a phone the frame is 4:3 so the price and stage stay above the pinned button, and the
  * picture is still shown whole.
  */

@@ -34,7 +34,7 @@ export function chooseStorage(settings: ApiSettings): ChosenStorage {
     return { storage, kind: 's3' };
   }
   if (settings.NODE_ENV === 'production') {
-    throw new Error('Image storage is not set up: fill in the S3_* settings (SETUP.md).');
+    throw new Error('Image storage is not set up: fill in the S3_* settings (docs/SETUP.md).');
   }
   const storage = createLocalStorage({
     directory: localImagesDirectory(),

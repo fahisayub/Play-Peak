@@ -13,7 +13,7 @@ interface ReviewListProps {
   pageCount: number;
 }
 
-/** Published reviews, newest first, 10 at a time with "Show more" (SCREENS.md, Product). */
+/** Published reviews, newest first, 10 at a time with "Show more" (docs/SCREENS.md, Product). */
 export function ReviewList({ slug, initial, pageCount }: ReviewListProps) {
   const [items, setItems] = useState(initial);
   const [page, setPage] = useState(1);

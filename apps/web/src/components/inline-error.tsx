@@ -7,7 +7,7 @@ interface InlineErrorProps {
   onRetry?: () => void;
 }
 
-/** A short message and "Retry" (SCREENS.md section 4, Error). */
+/** A short message and "Retry" (docs/SCREENS.md section 4, Error). */
 export function InlineError({
   message = 'Something went wrong. Please try again.',
   onRetry,

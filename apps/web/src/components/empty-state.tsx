@@ -6,7 +6,7 @@ interface EmptyStateProps {
   action?: { label: string; href: string };
 }
 
-/** One sentence and one action (SCREENS.md section 4, Empty). */
+/** One sentence and one action (docs/SCREENS.md section 4, Empty). */
 export function EmptyState({ message, action }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-start gap-5 py-12">

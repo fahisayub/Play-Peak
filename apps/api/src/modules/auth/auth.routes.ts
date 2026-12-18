@@ -20,7 +20,7 @@ const GETS = ['/get-session'];
 
 /**
  * The sign-in library's routes, mounted at `/api/auth` before the JSON parser. Only the paths in
- * API.md §2 are open: the library offers more (admin tools, social sign-in) that we do not use.
+ * docs/API.md §2 are open: the library offers more (admin tools, social sign-in) that we do not use.
  */
 export function authRoutes({
   identity,

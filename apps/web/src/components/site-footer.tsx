@@ -24,7 +24,7 @@ const link =
   'flex min-h-11 items-center text-paper no-underline hover:underline focus-visible:outline-yellow';
 const heading = 'mb-2 font-heading text-xl font-semibold text-paper';
 
-/** An ink band with a torn-paper top edge (SCREENS.md section 4). Links are at least 44px tall. */
+/** An ink band with a torn-paper top edge (docs/SCREENS.md section 4). Links are at least 44px tall. */
 export function SiteFooter() {
   return (
     <footer className="relative mt-28 bg-ink text-paper">

@@ -1,5 +1,5 @@
 /**
- * Who may do what, in one place (specs/001). The API and the web app both ask `can(role, permission)`;
+ * Who may do what, in one place (docs/specs/001). The API and the web app both ask `can(role, permission)`;
  * nothing else compares a role name, so a new role is a change to this file only.
  */
 export const USER_ROLES = ['shopper', 'manager', 'admin'] as const;

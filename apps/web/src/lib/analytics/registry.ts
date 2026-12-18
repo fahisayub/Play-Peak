@@ -2,7 +2,7 @@ import type { Analytics, AnalyticsSettings } from './analytics.port';
 import { createClarity } from './providers/clarity/clarity';
 import { createGa4 } from './providers/ga4/ga4';
 
-/** Which tools exist. To add one, write its adapter and add one line here; to remove one, delete both (OPERATIONS.md section 7). */
+/** Which tools exist. To add one, write its adapter and add one line here; to remove one, delete both (docs/OPERATIONS.md section 7). */
 const FACTORIES: Record<string, (settings: AnalyticsSettings) => Analytics | null> = {
   ga4: (s) => (s.ga4MeasurementId ? createGa4(s.ga4MeasurementId) : null),
   clarity: (s) => (s.clarityProjectId ? createClarity(s.clarityProjectId) : null),

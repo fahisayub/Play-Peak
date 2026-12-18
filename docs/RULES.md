@@ -1,10 +1,10 @@
 # Play Peak development rules
 
-These apply to **every change**, by a person or an AI tool, from day one. An exception needs a written reason in the code and an entry in `DECISIONS.md`. Reasons behind the rules are in `ENGINEERING-REPORT.md`.
+These apply to **every change**, by a person or an AI tool, from day one. An exception needs a written reason in the code and an entry in `DECISIONS.md`. Reasons behind the rules are in `docs/ENGINEERING-REPORT.md`.
 
 ## 1. Spec first
 
-1. No feature code without an agreed spec. New work copies `specs/_TEMPLATE.md` to `specs/NNN-name.md`. Version 1 features are covered by `PRD.md` and the Phase 0 documents.
+1. No feature code without an agreed spec. New work copies `docs/specs/_TEMPLATE.md` to `docs/specs/NNN-name.md`. Version 1 features are covered by `docs/PRD.md` and the Phase 0 documents.
 2. Order: specify, clarify, plan, tasks, build, verify against the acceptance criteria.
 3. If the build must differ from the spec, change the spec first.
 4. A small bug fix needs no spec, but needs a test that failed before the fix.

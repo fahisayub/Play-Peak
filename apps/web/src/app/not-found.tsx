@@ -3,7 +3,7 @@ import { Container } from '@/components/container';
 import { SearchBox } from '@/components/search-box';
 import { Button } from '@/components/ui/button';
 
-/** Plain message, a search box and a link home (SCREENS.md, Not found and error). */
+/** Plain message, a search box and a link home (docs/SCREENS.md, Not found and error). */
 export default function NotFound() {
   return (
     <Container className="flex max-w-[560px] flex-col gap-6 py-16">

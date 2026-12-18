@@ -1,6 +1,6 @@
 export type LogFields = Record<string, unknown>;
 
-/** Our own logging interface. No vendor type crosses it (RULES.md §5). */
+/** Our own logging interface. No vendor type crosses it (docs/RULES.md §5). */
 export interface Logger {
   debug(message: string, fields?: LogFields): void;
   info(message: string, fields?: LogFields): void;

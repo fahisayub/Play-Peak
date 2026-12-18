@@ -58,7 +58,7 @@ async function waitingAnswer(
   }
 }
 
-/** What a repeated key answers: the first result again (API.md §6). */
+/** What a repeated key answers: the first result again (docs/API.md §6). */
 async function answerFor(
   deps: CheckoutDeps,
   payment: PaymentRecord,

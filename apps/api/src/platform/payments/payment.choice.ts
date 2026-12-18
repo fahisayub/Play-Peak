@@ -6,7 +6,7 @@ import { createRazorpayProvider } from './providers/razorpay/razorpay.provider';
 
 /**
  * The payment providers that are on, by `ENABLED_PAYMENT_PROVIDERS`. A provider is one line here and its own
- * settings; checkout and orders never name one (ARCHITECTURE.md §3).
+ * settings; checkout and orders never name one (docs/ARCHITECTURE.md §3).
  */
 export function choosePaymentRegistry(settings: ApiSettings): PaymentRegistry {
   return createPaymentRegistry(settings.ENABLED_PAYMENT_PROVIDERS, {

@@ -24,7 +24,7 @@ function outsideTokenBlock(path: string): string {
   return text.slice(0, start) + text.slice(end);
 }
 
-/** DESIGN.md section 2: the token block is the only place literal colours, fonts and shadows are written. */
+/** docs/DESIGN.md section 2: the token block is the only place literal colours, fonts and shadows are written. */
 describe('design tokens', () => {
   const files = filesIn(SRC);
 
@@ -64,7 +64,7 @@ describe('design tokens', () => {
 
   it('gives every token the design document lists', () => {
     const css = readFileSync(TOKENS_FILE, 'utf8');
-    const document = readFileSync(join(SRC, '../../../DESIGN.md'), 'utf8');
+    const document = readFileSync(join(SRC, '../../../docs/DESIGN.md'), 'utf8');
     const block = document.slice(
       document.indexOf('```css'),
       document.indexOf('```', document.indexOf('```css') + 6),

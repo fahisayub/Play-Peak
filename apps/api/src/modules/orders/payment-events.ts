@@ -66,7 +66,7 @@ async function applyToPayment(deps: CheckoutDeps, payment: PaymentRecord, event:
 }
 
 /**
- * A provider told us something about a payment (API.md §6). Checks the signature, then does the same work the
+ * A provider told us something about a payment (docs/API.md §6). Checks the signature, then does the same work the
  * shopper's own request would. Repeats are answered with success and change nothing.
  */
 export async function handleWebhook(

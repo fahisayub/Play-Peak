@@ -3,7 +3,7 @@ import { loadRootEnvFile, loadSettings } from '../src/config/load-settings';
 
 const BATCH = 50;
 
-/** The daily job's refund step (OPERATIONS.md §6): asks again for money that could not be returned the first time. */
+/** The daily job's refund step (docs/OPERATIONS.md §6): asks again for money that could not be returned the first time. */
 async function main(): Promise<void> {
   loadRootEnvFile();
   const { checkout, database } = await compose(loadSettings());

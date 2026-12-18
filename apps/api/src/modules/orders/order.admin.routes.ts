@@ -4,7 +4,7 @@ import { validate } from '../../platform/http/validate';
 import type { OrderAdminController } from './order.admin.controller';
 import { requirePermission } from '../../platform/auth/auth-middleware';
 
-/** Relative to `/admin`; the admin router has already checked the role (API.md §9). */
+/** Relative to `/admin`; the admin router has already checked the role (docs/API.md §9). */
 export function orderAdminRoutes(controller: OrderAdminController): Router {
   const router = Router();
   router.get(

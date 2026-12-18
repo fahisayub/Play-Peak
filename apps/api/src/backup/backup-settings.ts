@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** What the backup job reads. These live in GitHub Actions secrets, not in the API's settings (OPERATIONS.md section 5). */
+/** What the backup job reads. These live in GitHub Actions secrets, not in the API's settings (docs/OPERATIONS.md section 5). */
 export const backupSettingsSchema = z.object({
   BACKUP_MONGODB_URI: z.string().min(1),
   BACKUP_S3_ENDPOINT: z.url(),

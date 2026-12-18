@@ -27,7 +27,7 @@ export const needsReview = (line: CartLineData): boolean =>
   line.problems.some((problem) => problem === 'PRICE_CHANGED' || problem === 'NOT_ENOUGH_STOCK');
 
 /**
- * Accepting a changed price asks for the same quantity again, which records the price as seen (ARCHITECTURE.md §6).
+ * Accepting a changed price asks for the same quantity again, which records the price as seen (docs/ARCHITECTURE.md §6).
  * Answers with the first problem, or `null` when every line was saved.
  */
 async function recordSeenPrices(lines: CartLineData[]): Promise<string | null> {

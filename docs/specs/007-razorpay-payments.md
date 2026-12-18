@@ -6,7 +6,7 @@ Status: **confirmed, being built** (`DECISIONS.md` entry 159 confirms Q107 to Q1
 
 Payment is a stand-in today. The checkout offers "Simulate success" and "Simulate failure" (`features/checkout/providers/fake/`), and the API's only provider is `fake` (`platform/payments/providers/fake/`). The shop cannot take money, and the real-money cases (a shopper pays and closes the tab, a payment is confirmed late, a payment arrives for a checkout we gave up on, a cancelled order that must be paid back) have never been exercised by a real gateway.
 
-The good news is that the design already expects a real gateway: a `PaymentProvider` port, a registry, a webhook route, a `requires_action` answer, a "Confirming your payment" screen, idempotent checkout and a `refund_pending` state (`ARCHITECTURE.md` sections 3 and 6). This spec fits Razorpay into that design and closes the gaps the fake provider hid.
+The good news is that the design already expects a real gateway: a `PaymentProvider` port, a registry, a webhook route, a `requires_action` answer, a "Confirming your payment" screen, idempotent checkout and a `refund_pending` state (`docs/ARCHITECTURE.md` sections 3 and 6). This spec fits Razorpay into that design and closes the gaps the fake provider hid.
 
 ## Goal
 
@@ -160,10 +160,10 @@ Nothing moves backwards. A repeated or reordered event changes nothing.
 | RZP-9 | **Refunds.** Out of stock (as today, now real), **cancel** (new: cancelling a Placed order returns the whole amount), and late or replaced payments. The key is the payment id; the Razorpay payment id is used. A failure stays `refund_pending` and the daily and sweeper runs retry. "Already refunded" counts as done. The order and confirming screens say it can take 5 to 7 working days. | Tests: refund succeeds; times out then retries with the same key; already refunded; cancel twice; cancel while refund pending; cancel of an unpaid fake order |
 | RZP-10 | **Data.** New optional payment fields and indexes (below). Existing fake payments need no change. | Old records still read; a unique-index test for the one-open-payment rule |
 | RZP-11 | **Show how it was paid.** Shopper's order: "Paid by UPI" (method label). Admin order detail: provider, method, the Razorpay payment id (to find it in their dashboard) and the refund state. | Presenter tests; screen tests |
-| RZP-12 | **Security and privacy.** Key secret and webhook secret only in settings, never in a response, a log line, an error report or the browser. HMAC compared in constant time. No vendor payload and no card data stored. The privacy page names Razorpay and what it gets. `checkout.js` loads only on the checkout page. The CSP list for the adapter is recorded. | Log-scrub test; response-shape test; privacy page test; `SECURITY.md` rows |
+| RZP-12 | **Security and privacy.** Key secret and webhook secret only in settings, never in a response, a log line, an error report or the browser. HMAC compared in constant time. No vendor payload and no card data stored. The privacy page names Razorpay and what it gets. `checkout.js` loads only on the checkout page. The CSP list for the adapter is recorded. | Log-scrub test; response-shape test; privacy page test; `docs/SECURITY.md` rows |
 | RZP-13 | **Notice for a payment in progress.** `GET /payments/open` returns the shopper's pending payment (or none). Checkout shows the notice with a link to the confirming screen. | API and component tests |
 | RZP-14 | **Tests that never call Razorpay**, and a written manual test with real test keys. | See "Tests" below |
-| RZP-15 | **Set-up and operations written down:** where to get the keys, how to register the webhook and which events, how to replay missed events, what each refund state means, key rotation, and the GitHub schedule for the sweeper. | `SETUP.md`, `OPERATIONS.md`, `.env.example`, `render.yaml` updated |
+| RZP-15 | **Set-up and operations written down:** where to get the keys, how to register the webhook and which events, how to replay missed events, what each refund state means, key rotation, and the GitHub schedule for the sweeper. | `docs/SETUP.md`, `docs/OPERATIONS.md`, `.env.example`, `render.yaml` updated |
 | RZP-16 | **Stock is reserved while paying** (Q119). Pay takes a 15 minute hold on every line, all or none, before the gateway is called. Holds end when the payment completes (turned into the sale), when it is closed, or at their time. The product page, cart and checkout count held units as unavailable to others, and never count a shopper's own hold against them. The final stock check at completion stays. | Tests: two shoppers, one unit, one window opens; the same in parallel, 20 times over; multi-line cart where one line is short takes no holds; expiry without any job; own retry is not blocked by own hold; paid after expiry with stock gone is refunded |
 | RZP-17 | **Admin payments page** (Q120). List, filters, search and detail as in "What staff see". New permission `payments:view` for manager and admin. | API tests per role; screen tests; a shopper gets 403 from the API and not-found on the page; works at 320px by the responsive test |
 | RZP-18 | **Admin refunds** (Q121). "Cancel and refund" on a Placed or Packed order and "Try the refund again" on a due refund, with permission `payments:refund` for admins only. Who did it and why is on the timeline. Stock returns with a cancellation. | Tests: admin succeeds; manager refused; shipped order refused; two admins at once make one refund; shopper cancel and admin cancel at once make one refund; gateway down leaves "Refund due" |
@@ -172,7 +172,7 @@ Nothing moves backwards. A repeated or reordered event changes nothing.
 
 - **Security and privacy:** as RZP-12. The Razorpay window shows card and UPI details inside Razorpay's own frame; they never reach our servers, so our PCI burden is the lightest kind (SAQ A). Order details sent to Razorpay: amount, our payment id, and (Q114) name, phone and email for prefill. Razorpay's own consent and cookie rules apply inside its window; it is a payment processor needed to complete the purchase, so it does not go behind the analytics consent banner, but the privacy page must say it is used.
 - **Performance:** creating an order is one call (10 second limit). The webhook answers in well under 5 seconds (one transaction). Status reads call Razorpay at most once per 10 seconds per payment. The sweeper handles a batch of 50 per run.
-- **Accessibility and responsiveness:** the panel follows `DESIGN.md` section 4 (44px targets, no hover-only, works at 320px, in WebKit and Gecko as well as Chromium). The window is Razorpay's; messages around it are announced (`role="status"`). On a phone, the payment window and UPI app switch are tested on a real iPhone and Android phone.
+- **Accessibility and responsiveness:** the panel follows `docs/DESIGN.md` section 4 (44px targets, no hover-only, works at 320px, in WebKit and Gecko as well as Chromium). The window is Razorpay's; messages around it are announced (`role="status"`). On a phone, the payment window and UPI app switch are tested on a real iPhone and Android phone.
 - **SEO:** none. Checkout is private.
 - **Maintainability and portability:** vendor code in two folders; provider-neutral field names (`providerRef`, `providerPaymentRef`, `method`); no new package; every Razorpay behaviour is reachable by a test through the stub.
 
@@ -246,7 +246,7 @@ Indexes: `(provider, providerPaymentRef)` unique where set; `userId` unique wher
 
 **Orders:** `paymentResult` gains `method`. The shopper's order view gains `paymentMethod` and, after a cancel, `refund: { status: 'pending' | 'refunded' } | null`. The Razorpay payment id appears in the admin view only.
 
-**API** (`API.md` section 6 on confirmation):
+**API** (`docs/API.md` section 6 on confirmation):
 
 | Endpoint | Change |
 | --- | --- |
@@ -268,14 +268,14 @@ Indexes: `(provider, providerPaymentRef)` unique where set; `userId` unique wher
 
 **Web:** `/admin/payments` and `/admin/payments/[id]`, the payment block on the admin order, the reservation message at checkout; `features/checkout/providers/razorpay/` (panel and launcher); `PAYMENT_LAUNCHERS` beside `PAYMENT_PANELS`; the confirming screen's refund wording; the order detail's payment line; the in-progress notice; the privacy page row.
 
-**Words the shopper sees** (to go in `CONTENT.md`): "Pay with UPI, cards or net banking. You pay in a secure window from Razorpay." · test mode: "Test payment. No money is taken." · closed: "You closed the payment window. Nothing was charged. Press Pay when you are ready." · script blocked: "We could not open the payment window. Check your connection or try another browser." · service down: "We could not reach the payment service. Please try again." · in progress: "We are still confirming a payment you started." · last unit taken: "Someone else is paying for the last one. If they don't finish, it will be available again within 15 minutes." · refund: "Your payment is being returned. It can take 5 to 7 working days to reach your account."
+**Words the shopper sees** (to go in `docs/CONTENT.md`): "Pay with UPI, cards or net banking. You pay in a secure window from Razorpay." · test mode: "Test payment. No money is taken." · closed: "You closed the payment window. Nothing was charged. Press Pay when you are ready." · script blocked: "We could not open the payment window. Check your connection or try another browser." · service down: "We could not reach the payment service. Please try again." · in progress: "We are still confirming a payment you started." · last unit taken: "Someone else is paying for the last one. If they don't finish, it will be available again within 15 minutes." · refund: "Your payment is being returned. It can take 5 to 7 working days to reach your account."
 
 ## Third-party dependencies
 
 - **Razorpay** (payment processor) behind `PaymentProvider`. Replace by writing another adapter folder; checkout and orders do not change.
 - **No new npm package.** The adapter uses `fetch` and `node:crypto` (Q109): four Razorpay calls (create order, fetch payment, capture, refund) plus the order-payments and refunds lists.
 - `checkout.js` from Razorpay, loaded in the browser on the checkout page only. It cannot be self-hosted or integrity-pinned; that is Razorpay's documented way and the reason the CSP and privacy page change.
-- **GitHub Actions** calls the sweeper every 15 minutes (best effort; GitHub may delay runs, and switches schedules off in a public repository after 60 days without activity, already noted in `OPERATIONS.md`). It is a backstop; the webhook and status reads do the main work.
+- **GitHub Actions** calls the sweeper every 15 minutes (best effort; GitHub may delay runs, and switches schedules off in a public repository after 60 days without activity, already noted in `docs/OPERATIONS.md`). It is a backstop; the webhook and status reads do the main work.
 
 ## Tests
 
@@ -306,7 +306,7 @@ Each step ends with its tests passing and a local commit on `feature/razorpay`.
 7. **Shopper screens:** launcher, Razorpay panel, reservation message, in-progress notice, order detail, privacy page.
 8. **Admin screens:** payments list and detail, payment block on the order, cancel and refund, permissions.
 9. **End-to-end tests** in all browser projects, then a run against your test keys, including the CSP.
-10. **Documents:** `PRD.md`, `ARCHITECTURE.md`, `API.md`, `DATA-MODEL.md`, `SECURITY.md`, `OPERATIONS.md`, `SETUP.md`, `SCREENS.md`, `CONTENT.md`, `TEST-PLAN.md`, `Build plan.md`, `DECISIONS.md`.
+10. **Documents:** `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATA-MODEL.md`, `docs/SECURITY.md`, `docs/OPERATIONS.md`, `docs/SETUP.md`, `docs/SCREENS.md`, `docs/CONTENT.md`, `docs/TEST-PLAN.md`, `Build plan.md`, `DECISIONS.md`.
 11. Full verification, then you run the manual checklist. Merge to `main` only when you say so.
 
 ## Open questions

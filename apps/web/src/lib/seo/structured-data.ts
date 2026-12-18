@@ -3,7 +3,7 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from './site';
 const LINE_SEPARATOR = String.fromCharCode(0x2028);
 const PARAGRAPH_SEPARATOR = String.fromCharCode(0x2029);
 
-/** `<` is written as `\u003c`, so text from the database cannot close the script tag (SEO.md section 6). */
+/** `<` is written as `\u003c`, so text from the database cannot close the script tag (docs/SEO.md section 6). */
 export const safeJson = (data: unknown): string =>
   JSON.stringify(data)
     .replace(/</g, '\\u003c')

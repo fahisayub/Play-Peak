@@ -25,7 +25,7 @@ function sameSecret(sent: string | undefined, expected: string | undefined): boo
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Limits are held in memory: fine for one server, to be moved to a shared store before a second (DATA-MODEL.md §1). */
+/** Limits are held in memory: fine for one server, to be moved to a shared store before a second (docs/DATA-MODEL.md §1). */
 export function rateLimiter(options: RateLimitOptions): RequestHandler {
   return expressRateLimit({
     windowMs: options.windowMs,

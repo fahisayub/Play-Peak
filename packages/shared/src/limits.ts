@@ -1,4 +1,4 @@
-/** Every size and count that more than one place must agree on (DATA-MODEL.md §4 and §6). */
+/** Every size and count that more than one place must agree on (docs/DATA-MODEL.md §4 and §6). */
 export const PAGE_SIZES = {
   products: { default: 12, max: 48 },
   orders: { default: 12, max: 50 },

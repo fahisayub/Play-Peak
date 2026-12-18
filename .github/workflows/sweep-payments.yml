@@ -2,7 +2,7 @@ name: Sweep payments
 
 # Every 15 minutes: asks the payment provider about payments that nobody told us the result of (a shopper who
 # paid and closed the tab, a webhook that never arrived), gives up on ones unpaid for 24 hours, and tries owed
-# refunds again (spec 007, RZP-7; OPERATIONS.md). It is a backstop: the webhook and the shopper's own status
+# refunds again (spec 007, RZP-7; docs/OPERATIONS.md). It is a backstop: the webhook and the shopper's own status
 # reads do the main work. GitHub may delay a run, and pauses schedules in a public repository after 60 days
 # without activity. Skipped until both values below are added, so this file is safe before setup.
 on:

@@ -2,7 +2,7 @@
 
 import { Toaster as Sonner } from 'sonner';
 
-/** Success feedback: slides up from the bottom and leaves after 2.2 seconds (DESIGN.md section 7). */
+/** Success feedback: slides up from the bottom and leaves after 2.2 seconds (docs/DESIGN.md section 7). */
 export function Toaster() {
   return (
     <Sonner

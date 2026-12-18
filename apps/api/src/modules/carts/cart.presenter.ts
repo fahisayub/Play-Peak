@@ -85,7 +85,7 @@ function toLine(
   };
 }
 
-/** Lines that cannot be bought stay in the list but are not counted in the total (SCREENS.md, Cart). */
+/** Lines that cannot be bought stay in the list but are not counted in the total (docs/SCREENS.md, Cart). */
 export function toCartView(lines: readonly CartLineRecord[], context: CartContext): CartView {
   const { products, imageUrl, bundleCategoryId } = context;
   const items = lines.flatMap((line) => {

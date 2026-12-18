@@ -11,7 +11,7 @@ import { TeamChanges } from './team-changes';
 import { TeamMemberRow } from './team-member-row';
 import { usePagedList } from './use-paged-list';
 
-/** Who is on the team, a form to add someone, and the latest role changes (specs/001). */
+/** Who is on the team, a form to add someone, and the latest role changes (docs/specs/001). */
 export function TeamScreen({ meId }: { meId: string }) {
   const list = usePagedList<TeamMember>('/api/v1/admin/team?limit=50');
   const [version, setVersion] = useState(0);

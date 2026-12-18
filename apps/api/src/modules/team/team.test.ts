@@ -11,7 +11,7 @@ afterAll(() => shop.close());
 
 const NO_ACCOUNT = 'No account with that email. Ask them to sign up first.';
 
-describe('team access (specs/001)', () => {
+describe('team access (docs/specs/001)', () => {
   it('lists only staff, newest first, and never a shopper', async () => {
     const manager = await shop.manager('Mira Manager');
     const shopper = await shop.shopper('Plain Shopper');

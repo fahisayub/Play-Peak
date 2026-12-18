@@ -22,7 +22,7 @@ function useSettled(value: string, ms = 300): string {
   return settled;
 }
 
-/** Name, email, joined and state; search; disable and enable after a confirm (SCREENS.md section 7). */
+/** Name, email, joined and state; search; disable and enable after a confirm (docs/SCREENS.md section 7). */
 export function CustomersScreen() {
   const [search, setSearch] = useState('');
   const q = useSettled(search.trim());

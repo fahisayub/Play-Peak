@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Trimmed, Unicode-normalised text with a length ceiling (DATA-MODEL.md §2). */
+/** Trimmed, Unicode-normalised text with a length ceiling (docs/DATA-MODEL.md §2). */
 export function text(max: number, options: { min?: number; label?: string } = {}) {
   const { min = 1, label = 'This' } = options;
   const tooShort =

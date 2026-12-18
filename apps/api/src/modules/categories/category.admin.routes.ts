@@ -4,7 +4,7 @@ import { validate } from '../../platform/http/validate';
 import type { CategoryAdminController } from './category.admin.controller';
 import { requirePermission } from '../../platform/auth/auth-middleware';
 
-/** Relative to `/admin`; the admin router has already checked the role (API.md §9). */
+/** Relative to `/admin`; the admin router has already checked the role (docs/API.md §9). */
 export function categoryAdminRoutes(controller: CategoryAdminController): Router {
   const router = Router();
   router.get('/categories', requirePermission('catalogue:manage'), controller.list);

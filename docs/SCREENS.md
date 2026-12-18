@@ -1,6 +1,6 @@
 # Play Peak screens, journeys and responsive behaviour
 
-**Status: confirmed, 2026-12-15.** Covers Build plan steps 0.3 and 0.4. `PRD.md` wins on behaviour and `DESIGN.md` on looks.
+**Status: confirmed, 2026-12-15.** Covers Build plan steps 0.3 and 0.4. `docs/PRD.md` wins on behaviour and `docs/DESIGN.md` on looks.
 
 Marks: **(Q…)** and **(A…)** point to decisions and additions in `DECISIONS.md`, confirmed on 2026-12-14 and now in the PRD.
 
@@ -101,7 +101,7 @@ Unless a screen says otherwise:
 
 | State | Behaviour |
 | --- | --- |
-| Loading | Skeleton in the shape of the content, outlined so it shows on paper, fading between full and half opacity (still under reduced motion). Product and category pages confirm the page exists first (`SEO.md`) |
+| Loading | Skeleton in the shape of the content, outlined so it shows on paper, fading between full and half opacity (still under reduced motion). Product and category pages confirm the page exists first (`docs/SEO.md`) |
 | Empty | One sentence and one action |
 | Error | Short message and "Retry" |
 | Success | Toast, or the next screen |
@@ -136,7 +136,7 @@ Unless a screen says otherwise:
 - **Disabled account:** after a correct password, "This account is disabled." (Q21)
 
 ### About and information pages
-Heading and text. Wording lives in `CONTENT.md`.
+Heading and text. Wording lives in `docs/CONTENT.md`.
 
 ### Not found and error
 Plain message, search box and a link home. The error page offers "Try again".
@@ -171,7 +171,7 @@ Progress as beads on one line (Placed, Packed, Shipped, Delivered), ticked as ea
 ### Addresses `/addresses`
 List with edit and delete. Fields: name, phone (10 digits, A4), address line, city, state, PIN (6 digits). Past orders keep their own copy. Empty: "Add your first address".
 
-**Use my location** (ADDR-2, `specs/002-use-my-location.md`; the same form on this page and in checkout): a secondary "Use my location" button with a pin icon sits between Address and City, with one hint line under it ("Fills in the city, state and PIN code from where you are. Your location is not saved. Search by LocationIQ.com; map data from OpenStreetMap contributors.", both credits links). The browser asks the person only after the press. While it works the button shows a spinner and "Finding your location" and is off. Then one polite status line under the hint says what was filled ("Filled in Bengaluru, Karnataka 560001. Please check them before saving.") or names what is missing ("We could not find the PIN code. Please type it."), and City, State and PIN fill and stay editable; name, phone and the address line are never touched. Failures use the same line in red text with a way forward: blocked ("Location is blocked for this site. You can allow it in your browser's site settings and try again. You can type your city and PIN code instead."), cannot be found, too slow, nothing at that spot, outside India, lookup unavailable. The button is not shown where the browser has no location feature or the page is not secure.
+**Use my location** (ADDR-2, `docs/specs/002-use-my-location.md`; the same form on this page and in checkout): a secondary "Use my location" button with a pin icon sits between Address and City, with one hint line under it ("Fills in the city, state and PIN code from where you are. Your location is not saved. Search by LocationIQ.com; map data from OpenStreetMap contributors.", both credits links). The browser asks the person only after the press. While it works the button shows a spinner and "Finding your location" and is off. Then one polite status line under the hint says what was filled ("Filled in Bengaluru, Karnataka 560001. Please check them before saving.") or names what is missing ("We could not find the PIN code. Please type it."), and City, State and PIN fill and stay editable; name, phone and the address line are never touched. Failures use the same line in red text with a way forward: blocked ("Location is blocked for this site. You can allow it in your browser's site settings and try again. You can type your city and PIN code instead."), cannot be found, too slow, nothing at that spot, outside India, lookup unavailable. The button is not shown where the browser has no location feature or the page is not secure.
 
 ### Account `/account`
 Edit name; email shown, not editable; change password (current and new); close account, which needs the password and explains that orders are kept and reviews are removed.
@@ -207,7 +207,7 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 
 ## 8. Responsive behaviour
 
-**Supported:** the rules are in `DESIGN.md` section 4 (the responsive standard): widths from 320 by 256 up to 2560, phone under 768, tablet 768 to 1023, desktop 1024 and up, in Chrome-based browsers, Firefox and Safari (Chrome and Edge 111, Safari and iOS 16.4, Firefox 128 and newer). What each screen does at each range:
+**Supported:** the rules are in `docs/DESIGN.md` section 4 (the responsive standard): widths from 320 by 256 up to 2560, phone under 768, tablet 768 to 1023, desktop 1024 and up, in Chrome-based browsers, Firefox and Safari (Chrome and Edge 111, Safari and iOS 16.4, Firefox 128 and newer). What each screen does at each range:
 
 | Screen | Phone | Tablet | Desktop |
 | --- | --- | --- | --- |
@@ -221,7 +221,7 @@ Table: product, stars, title and text, first name, date, state. Opens on waiting
 | Admin tables | Table scrolls sideways inside its own bordered frame | Same | Full table |
 | Admin forms | One column; save button at the end of the form (not pinned) | One column | Two columns |
 
-**Everywhere** (details and numbers in `DESIGN.md` section 4)
+**Everywhere** (details and numbers in `docs/DESIGN.md` section 4)
 - No sideways scrolling from 320px wide; only data tables scroll sideways, inside their own frame.
 - Zooming the browser moves the layout from desktop to tablet to phone by itself.
 - Touch targets at least 44px on phone and tablet (24px the floor), with space between them.

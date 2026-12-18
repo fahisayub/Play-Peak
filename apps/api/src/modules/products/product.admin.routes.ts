@@ -10,7 +10,7 @@ import { validate } from '../../platform/http/validate';
 import type { ProductAdminController } from './product.admin.controller';
 import { requirePermission } from '../../platform/auth/auth-middleware';
 
-/** Relative to `/admin`; the admin router has already checked the role (API.md §9). */
+/** Relative to `/admin`; the admin router has already checked the role (docs/API.md §9). */
 export function productAdminRoutes(controller: ProductAdminController): Router {
   const router = Router();
   router.get(

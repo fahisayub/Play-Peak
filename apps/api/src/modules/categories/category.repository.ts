@@ -26,7 +26,7 @@ export interface CategoryRepository {
   findById(id: string): Promise<CategoryRecord | null>;
   /** `duplicate` when the name or the address is already used (names compare without regard to case). */
   create(input: CategoryInput): Promise<CategoryChange>;
-  /** Only the name and description change; the address never does (DATA-MODEL.md). */
+  /** Only the name and description change; the address never does (docs/DATA-MODEL.md). */
   update(id: string, changes: { name: string; description: string }): Promise<CategoryChange>;
   /** Removes it. The caller has already checked that no product uses it. Returns whether it existed. */
   remove(id: string): Promise<boolean>;

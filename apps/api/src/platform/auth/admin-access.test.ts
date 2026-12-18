@@ -11,7 +11,7 @@ afterAll(() => shop.close());
 
 const ID = 'a'.repeat(24);
 
-/** Every `/admin` endpoint in API.md §9, as [method, path, the permission it needs]. A new admin route must be added here. */
+/** Every `/admin` endpoint in docs/API.md §9, as [method, path, the permission it needs]. A new admin route must be added here. */
 const ADMIN_ENDPOINTS: [string, string, Permission][] = [
   ['get', '/admin/products', 'catalogue:manage'],
   ['post', '/admin/products', 'catalogue:manage'],

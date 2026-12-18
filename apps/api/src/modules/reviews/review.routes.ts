@@ -17,7 +17,7 @@ import { requirePermission } from '../../platform/auth/auth-middleware';
 
 const REVIEWS_PER_MINUTE = 30;
 
-/** The public list of a product's reviews, and the signed-in shopper's own (API.md §7). */
+/** The public list of a product's reviews, and the signed-in shopper's own (docs/API.md §7). */
 export function reviewRoutes(
   controller: ReviewController,
   identity: IdentityProvider,
