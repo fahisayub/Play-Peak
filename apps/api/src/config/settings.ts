@@ -51,18 +51,20 @@ function checkKeys(settings: PaymentSettings, problem: Problem): void {
   }
 }
 
-/** The rules that depend on more than one setting: what Razorpay needs, and no real money by accident. */
+/**
+ * The rules that depend on more than one setting: no free goods in production, what Razorpay needs, and no real
+ * money by accident. The test payment (`fake`) takes no money, so the live shop never runs it, alone or beside Razorpay.
+ */
 function checkPaymentSettings(settings: PaymentSettings, context: z.RefinementCtx): void {
-  if (!settings.ENABLED_PAYMENT_PROVIDERS.includes('razorpay')) return;
   const problem: Problem = (path, message) =>
     context.addIssue({ code: 'custom', path: [path], message });
-  checkKeys(settings, problem);
   if (settings.NODE_ENV === 'production' && settings.ENABLED_PAYMENT_PROVIDERS.includes('fake')) {
     problem(
       'ENABLED_PAYMENT_PROVIDERS',
-      'Remove fake: it takes no money, so it cannot run beside razorpay in production',
+      'Remove fake: it takes no money, so it may not run in production. Set it to razorpay',
     );
   }
+  if (settings.ENABLED_PAYMENT_PROVIDERS.includes('razorpay')) checkKeys(settings, problem);
 }
 
 /** A keyed map service needs its key; otherwise every lookup would fail at the first press. */
