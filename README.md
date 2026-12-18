@@ -49,6 +49,7 @@ On Render's free plan the shop goes to sleep after 15 minutes without a visitor 
 | `bun run typecheck` | TypeScript, strict |
 | `bun run test` | Vitest in every workspace (the API tests start an in-memory MongoDB replica set) |
 | `bun run build` | Builds the API bundle and the Next.js app |
+| `bun run start` | Starts the API and the web app together from a build (what the live service runs; spec 008) |
 | `bun run seed` | Fills the database; safe to run again. `--force` is needed against production |
 | `bun run e2e` | Browser tests (Playwright, your installed Chrome) against their own database `playpeak_e2e` and their own ports; needs the local MongoDB container and the seed pictures |
 | `bun run --cwd apps/api backup` / `restore -- latest` | Encrypted database backup to the private bucket, and restore into an **empty** database (`OPERATIONS.md` section 5) |

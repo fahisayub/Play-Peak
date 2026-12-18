@@ -1,56 +1,67 @@
-# Render blueprint: the two free services (OPERATIONS.md section 4, SETUP.md step 5).
+# Render blueprint: ONE free service that runs the web app and the API together (spec 008, OPERATIONS.md section 3).
+# `node scripts/start.mjs` starts the API on an internal port (the one in API_URL), waits for its health check, then
+# starts the web app on Render's public PORT. The browser only ever talks to the shop's address; the web app forwards
+# `/api/*` to the API inside the service, so the API is not reachable from outside.
 # Values marked `sync: false` are typed into the Render dashboard once; nothing secret lives in this file.
 # NOT YET TRIED on Render: the first deploy (Build plan task 2.7) is where this is proved, and any fix is recorded in DECISIONS.md.
-# Deploys start only when the GitHub checks pass (OPERATIONS.md section 3). Both services run Bun through `npx`, so no custom image is needed.
-
-envVarGroups:
-  - name: playpeak-shared
-    envVars:
-      - key: TIME_ZONE
-        value: Asia/Kolkata
-      # Made once by Render and given to both services, so the web app can call the API's internal reads.
-      - key: INTERNAL_API_KEY
-        generateValue: true
+# Deploys start only when the GitHub checks pass (OPERATIONS.md section 3). Both programs run on Node; Bun is used only to install and build.
 
 services:
   - type: web
-    name: playpeak-api
+    name: playpeak
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npx --yes bun@1.3.5 install --frozen-lockfile && npx --yes bun@1.3.5 run --cwd apps/api build
-    startCommand: node apps/api/dist/server.js
+    # API_URL is read while building (the web app's forwarding rule), so it is a plain value here.
+    buildCommand: npx --yes bun@1.3.5 install --frozen-lockfile && npx --yes bun@1.3.5 run --cwd apps/api build && npx --yes bun@1.3.5 run --cwd apps/web build
+    startCommand: node scripts/start.mjs
+    # Goes through the web app to the API, so it is healthy only when both are up and the database answers.
     healthCheckPath: /api/health
     autoDeployTrigger: checksPass
     envVars:
-      - fromGroup: playpeak-shared
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: 22
-      # One proxy (Render's) sits in front. Checked with a real request at the first deploy.
+      - key: TIME_ZONE
+        value: Asia/Kolkata
+      # Where the API listens inside this service. Never a public address.
+      - key: API_URL
+        value: http://127.0.0.1:4000
+      # Two proxies sit in front of the API: Render's, then the web app's forwarding. Checked with a request at
+      # the first deploy (the local run showed one visitor limited without affecting another).
       - key: TRUST_PROXY_HOPS
-        value: 1
+        value: 2
+      # Shared by the web app and the API for the internal reads. Made once by Render.
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      # The shop's public https address, the same for all three.
+      - key: SITE_URL
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: SITE_INDEXABLE
+        value: 'false'
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      # Payments: razorpay only (the settings refuse `fake` beside it in production). Test keys until you go live.
       - key: ENABLED_PAYMENT_PROVIDERS
-        value: fake
-      # Razorpay: set these in Render's dashboard (SETUP.md), then add razorpay to the list above.
+        value: razorpay
+      - key: ALLOW_LIVE_PAYMENTS
+        value: false
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
+      # The API will not start without it. Use any random string at first and replace it with the real one
+      # after the webhook is registered (OPERATIONS.md section 3a, step 8).
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
-      - key: ALLOW_LIVE_PAYMENTS
-        value: false
+      # Pictures. `S3_PUBLIC_URL` is also the one address the web app may resize pictures from.
       - key: S3_REGION
         value: auto
-      - key: MONGODB_URI
-        sync: false
-      - key: BETTER_AUTH_SECRET
-        sync: false
-      # The shop's web address, because the web app forwards /api/* to the API.
-      - key: BETTER_AUTH_URL
-        sync: false
       - key: S3_ENDPOINT
         sync: false
       - key: S3_BUCKET
@@ -61,30 +72,12 @@ services:
         sync: false
       - key: S3_PUBLIC_URL
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_FALLBACK_MODEL
+        sync: false
+      # Errors. The API's address is read at run time; the web app's is read while building.
       - key: SENTRY_DSN
-        sync: false
-
-  - type: web
-    name: playpeak-web
-    runtime: node
-    region: singapore
-    plan: free
-    # NEXT_PUBLIC_* and API_URL are read while building, so changing one needs a new deploy.
-    buildCommand: npx --yes bun@1.3.5 install --frozen-lockfile && npx --yes bun@1.3.5 run --cwd apps/web build
-    startCommand: cd apps/web && npx next start --port $PORT
-    healthCheckPath: /
-    autoDeployTrigger: checksPass
-    envVars:
-      - fromGroup: playpeak-shared
-      - key: NODE_ENV
-        value: production
-      - key: NODE_VERSION
-        value: 22
-      - key: SITE_INDEXABLE
-        value: 'false'
-      - key: API_URL
-        sync: false
-      - key: SITE_URL
         sync: false
       - key: NEXT_PUBLIC_SENTRY_DSN
         sync: false

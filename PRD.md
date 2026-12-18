@@ -196,7 +196,7 @@ The browser calls Next.js, which forwards `/api` to Express. Express alone reads
 | Data and sign-in | MongoDB Atlas, Mongoose, Better Auth with the admin plugin |
 | Images | Cloudflare R2 (suggested) |
 | Tests | Vitest, Supertest, Playwright |
-| Hosting | Render, two web services, free plan |
+| Hosting | Render, one web service running the web app and the API together, free plan (spec 008) |
 
 The folder layout, environment settings and Render settings are in `Build plan.md`. Development standards are in `RULES.md`, and the code structure is in `ARCHITECTURE.md`.
 
