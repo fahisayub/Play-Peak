@@ -14,7 +14,7 @@ Play Peak is an online toy and board game store where parents shop by a child's 
 - An admin can run the whole catalogue without a developer.
 - Age, players, play time and small-parts safety are visible before buying.
 
-**Not in version 1:** real payments, password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations.
+**Not in version 1:** live (real-money) payments until the go-live checklist in `SETUP.md` is done (Razorpay test mode is built, spec 007), password reset by email, email notifications, wishlists, coupons, returns, courier tracking and recommendations.
 
 ## 2. Users and journeys
 
@@ -49,7 +49,7 @@ Every requirement is needed for version 1. All changes are saved in the database
 | ADDR-2 | "Use my location" fills city, state and PIN code in the address form | After the person agrees in the browser, the three fields are filled from where the device is, in India only; they stay editable; the location is never saved or logged (`specs/002-use-my-location.md`) |
 | GIFT-1 | Gift wrap and message: at checkout the shopper can add gift wrap for ₹49 (once per order, unticked by default) in one of three styles chosen from example photos, and a message of up to 150 characters | The server prices the wrap; the total shown includes it and is checked like any total; the style and message are copied onto the payment and the order and shown on the confirmation, the order page and, boxed, on the admin order; every photo is labelled "Example photo"; nothing is pre-ticked (`specs/004-gift-wrap-and-message.md`) |
 | DEAL-1 | Bundle deal: any 2 board games in the cart get 10% off, applied automatically and shown in the cart | The server prices it; the cart, checkout and every order show Subtotal, Bundle deal and Total; the total charged equals the total shown, or the payment is refused and the shopper reviews the cart; unit prices are never struck through; no timers, scarcity or pre-added items (`specs/003-bundle-deal.md`) |
-| CHK-1 | Fake checkout with success or failure | Failure creates no order and keeps the cart |
+| CHK-1 | Pay with the test payment (success or failure) or with Razorpay (spec 007: UPI, cards and net banking in Razorpay's window, test mode only until go-live) | Failure creates no order and keeps the cart; a payment is finished by the browser, the webhook, a status read or the 15-minute sweep, whichever comes first, and makes one order; money that arrives for a closed payment is refunded |
 | CHK-2 | Place order | Stock drops, cart empties, one order even on a repeated click or repeated payment confirmation; if stock ran out while paying, the payment is refunded and no order is made |
 | ORD-1 | Order history and detail | Shows own orders only, with prices paid |
 | ORD-2 | Cancel an order | Only while Placed; stock is restored once |
@@ -130,7 +130,7 @@ Every data screen has loading, empty and error states, and works at phone width.
 | carts | userId, items (productId, quantity, priceSeenMinor) | One cart per user; quantity 1 or more |
 | addresses | userId, name, phone, line, city, state, pin, country | 6-digit PIN |
 | orders | orderNumber, userId, items (productId, sku, name, priceMinor, quantity), totalMinor, currency, address, status, statusHistory, paymentId, paymentResult, idempotencyKey, timestamps | Unique order number; unique idempotency key per user; one order per payment |
-| payments | userId, provider, providerRef, amountMinor, currency, status (pending, completed, failed, refund_pending, refunded), items, address, idempotencyKey, timestamps | Unique idempotency key per user |
+| payments | userId, provider, providerRef, providerPaymentRef, method, amountMinor, currency, status (pending, completed, failed, refund_pending, refunded), refund fields, history, items, address, idempotencyKey, timestamps | Unique idempotency key per user |
 | reviews | productId, userId, orderId, rating, title, body, authorName, status, version, moderatedBy, moderatedAt | One per user per product; only for a delivered order |
 | webhookEvents | provider, eventId, paymentId, processedAt | Unique provider and eventId |
 
@@ -155,6 +155,8 @@ REST under `/api/v1`. `POST /orders` returns either the completed order or the n
 | Shopper | `POST /orders/:id/cancel` | Cancel |
 | Shopper | `GET /payments/:id` | Check a payment that is still confirming |
 | Payment provider | `POST /payments/webhooks/:provider` | Signed payment confirmation; no sign-in, verified by signature |
+| Shopper | `POST /payments/:id/confirm`, `GET /payments/open` | Hand over the provider's proof; find a payment still being confirmed |
+| Team (`payments:view`; money moves need `payments:refund`, admins) | `GET /admin/payments`, `GET /admin/payments/:id`, `POST /admin/payments/:id/check`, `POST /admin/payments/:id/refund-retry`, `POST /admin/orders/:id/cancel` | See every payment; ask the provider now; try a refund again; cancel a Placed or Packed order and refund it in full |
 | Admin | `GET`, `POST /admin/products`; `GET`, `PATCH`, `DELETE /admin/products/:id` | Manage products |
 | Admin | `POST /admin/products/:id/restore` | Unarchive |
 | Admin | `GET`, `POST /admin/categories`; `PATCH`, `DELETE /admin/categories/:id` | Manage categories |

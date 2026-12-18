@@ -4,6 +4,16 @@ export const WEB_PORT = 3195;
 export const API_PORT = 4195;
 export const WEB_URL = `http://localhost:${WEB_PORT}`;
 export const API_URL = `http://localhost:${API_PORT}`;
+// The stand-in for Razorpay's servers.
+export const STUB_PORT = 4196;
+export const STUB_URL = `http://127.0.0.1:${STUB_PORT}`;
+
+/** Test-only Razorpay keys: they work only against the stand-in. */
+export const RAZORPAY_KEYS = {
+  keyId: 'rzp_test_e2e0000000',
+  keySecret: 'e2e-razorpay-key-secret',
+  webhookSecret: 'e2e-razorpay-webhook-secret',
+};
 
 const base = process.env.E2E_MONGODB_BASE ?? 'mongodb://127.0.0.1:27017';
 export const MONGODB_URI = `${base}/playpeak_e2e?replicaSet=rs0&directConnection=true`;
@@ -18,7 +28,12 @@ export const SERVER_ENV = {
   INTERNAL_API_KEY: 'e2e-internal-key-0123456789',
   BETTER_AUTH_SECRET: 'e2e-secret-e2e-secret-e2e-secret-0123456789',
   BETTER_AUTH_URL: WEB_URL,
-  ENABLED_PAYMENT_PROVIDERS: 'fake',
+  // The test payment comes first, so it stays the default; Razorpay tests pick the other one.
+  ENABLED_PAYMENT_PROVIDERS: 'fake,razorpay',
+  RAZORPAY_KEY_ID: RAZORPAY_KEYS.keyId,
+  RAZORPAY_KEY_SECRET: RAZORPAY_KEYS.keySecret,
+  RAZORPAY_WEBHOOK_SECRET: RAZORPAY_KEYS.webhookSecret,
+  RAZORPAY_API_URL: STUB_URL,
   // The end-to-end run never reaches the real map service.
   GEOCODING_PROVIDER: 'fake',
   // Invented "Customers say" summaries: the run never reaches Google.

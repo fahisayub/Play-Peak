@@ -43,7 +43,10 @@ apps/api/src/
     payments/
       payment.port.ts        our interface and types
       payment.registry.ts    which providers are enabled
-      providers/fake/        later: providers/razorpay/, providers/stripe/
+      providers/fake/        the test payment (demo mode)
+      providers/razorpay/    Razorpay over plain `fetch`: client, mapping, webhook, operations, provider (spec 007)
+      payment.choice.ts      picks the enabled providers and refuses live money unless `ALLOW_LIVE_PAYMENTS=true`
+                             later: providers/stripe/
     storage/  auth/  logging/  error-reporting/  database/
   composition.ts             chooses adapters and wires everything
   composition-*.ts           the feature groups it hands to: shop (catalogue and the groups below), buying, reviews (with account), admin
@@ -69,7 +72,7 @@ Request path: `middleware → route → controller → service → repository �
 
 ### Ports
 
-- `PaymentProvider`: `id`, `supports({ country, currency })`, `createPayment`, `parseWebhook(rawBody, headers)`, `refund`. `createPayment` answers `completed`, `requires_action` or `failed`.
+- `PaymentProvider`: `id`, `mode` (`demo`, `test`, `live`), `supports({ country, currency })`, `createPayment`, `resume` (reopen a waiting payment), `check(payment, { capture })` (ask the provider what happened), `verifyReturn(payment, proof, { capture })` (check the browser's proof, never believe it), `parseWebhook(rawBody, headers)` (answers `paid`, `failed`, `recheck` or `refund`) and `refund` (keyed by our payment id, so a repeat never pays twice). `createPayment` answers `completed`, `requires_action` or `failed`. Every way of learning a payment's result (browser confirm, webhook, status read, sweep, staff check) ends in the one `completeCheckout`. The admin payments service lives in `modules/orders/` because orders may import payments and not the reverse.
 - `ImageStorage`: `createUploadUrl({ contentType, size })`, `publicUrl(key)`, `stat(key)`, `readStart(key, bytes)`, `delete(key)`.
 - `IdentityProvider`: current session, `setRole`, revoke sessions, disable user, `getUser`, `getUsersByIds` (one call for lists, no query per row), `listUsers({ q, roles, cursor, limit })`, `verifyPassword`, `anonymise`, `countAdmins`. Everything account, admin, order and review code needs about people goes through it, so only the adapter knows Better Auth's tables (Q47). Better Auth's route mounting stays inside its adapter.
 - `BlobStore` (backup job only): `put`, `get`, `list(prefix)`, `delete`; S3 (R2) and memory adapters share one contract suite. The backup export, encryption, retention and restore live in `src/backup/` and know nothing about R2.

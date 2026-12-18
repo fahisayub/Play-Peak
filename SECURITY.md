@@ -21,6 +21,9 @@ The API enforces this on every request. "Own" means filtered by the signed-in us
 | `PATCH /admin/customers/:id` (disable) | 401 | 403 | 403 | Yes | 401 |
 | `/admin/team` | 401 | 403 | 403 | Yes | 401 |
 | Payment webhooks | Valid signature only, whoever calls | | | | |
+| Payments list and detail | 401 | 403 | 403 | View | View |
+| Refund again, cancel and refund | 401 | 403 | 403 | 403 | Yes |
+| Sweep (`/internal/payments/sweep`) | Internal key only, whoever calls | | | | |
 
 Which role may use which `/admin` endpoint is one permission map in `packages/shared`; the table above follows it, and an automated test walks every endpoint as each role. On web pages a person without the permission sees the not-found page, and a visitor is sent to log in.
 
@@ -42,7 +45,11 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Framing the site | `frame-ancestors 'none'` |
 | Hostile upload | See §3 |
 | Fake payment confirmation | Signature over the raw body; duplicate events ignored |
-| Free goods through the fake provider | The fake provider and `delayed` are switched off once a real provider is live |
+| Free goods through the fake provider | The API refuses to start with `fake` enabled in production alongside a real provider; `delayed` is accepted outside production only |
+| Real money by mistake | Razorpay live keys (`rzp_live_`) are refused unless `ALLOW_LIVE_PAYMENTS=true`; the go-live steps are in `SETUP.md` |
+| A forged "I paid" from the browser | The browser's proof is checked with Razorpay's signature and then Razorpay is asked directly; only its answer makes an order. Amount and currency are checked before capture |
+| Webhook secret or key leaked | The webhook needs its own secret; rotate it in Razorpay and Render (`OPERATIONS.md`) |
+| Staff abuse of refunds | Only admins move money; each refund, retry and cancel is on the payment's timeline with who and why; refunds are keyed by payment id so a repeat pays once |
 | Overselling, double orders | Conditional stock update, unique keys, transaction |
 | Fake or paid reviews | Delivered purchases only, one per product, checked by an admin |
 | Publishing words the admin never saw | Version check when publishing |
@@ -145,3 +152,4 @@ Version 1 takes no real money. These come from secondary sources or general know
 - [ ] Logs inspected for personal data
 - [ ] One Clarity recording, one analytics report and one Sentry error inspected for personal data
 - [ ] One backup restored
+- [ ] Payments (spec 007): test-mode run done with the manual checklist; webhook registered and one event delivered; a payment made then refunded by an admin; **a Content Security Policy is added that allows `https://checkout.razorpay.com` for scripts and `https://*.razorpay.com` for frames, connections and images** (the shop sets none today, DECISIONS 164); live keys only after the go-live list in `SETUP.md`

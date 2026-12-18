@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 
 /**
@@ -160,7 +161,37 @@ class StubState {
   }
 }
 
-function serve(state: StubState): Server {
+/**
+ * A few extra doors for the end-to-end run, where a browser stands in for Razorpay's payment window and needs to
+ * make a payment appear and get the signature Razorpay would have given it. They are not part of Razorpay's API.
+ */
+function control(
+  state: StubState,
+  secret: string,
+  request: { path: string; body: Record<string, unknown> },
+): Reply {
+  const { path, body } = request;
+  if (path === '/__control/health') return { status: 200, body: { ok: true } };
+  if (path !== '/__control/pay') return fail(404, 'BAD_REQUEST_ERROR', 'Not found.');
+  const made = state.pay(
+    String(body.orderId),
+    body.status === 'authorized' ? 'authorized' : 'captured',
+    'upi',
+  );
+  const signature = createHmac('sha256', secret)
+    .update(`${made.order_id}|${made.id}`)
+    .digest('hex');
+  return {
+    status: 200,
+    body: {
+      razorpay_payment_id: made.id,
+      razorpay_order_id: made.order_id,
+      razorpay_signature: signature,
+    },
+  };
+}
+
+function serve(state: StubState, secret: string): Server {
   return createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -168,21 +199,33 @@ function serve(state: StubState): Server {
       const text = Buffer.concat(chunks).toString('utf8');
       const body = text ? (JSON.parse(text) as Record<string, unknown>) : {};
       const method = req.method ?? 'GET';
-      const reply = state.answer({ method, path: req.url ?? '/', headers: req.headers, body });
-      res.writeHead(reply.status, { 'content-type': 'application/json' });
+      const path = req.url ?? '/';
+      const cors = {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': 'content-type',
+      };
+      if (method === 'OPTIONS') return void res.writeHead(204, cors).end();
+      const reply = path.startsWith('/__control/')
+        ? control(state, secret, { path, body })
+        : state.answer({ method, path, headers: req.headers, body });
+      res.writeHead(reply.status, { 'content-type': 'application/json', ...cors });
       res.end(JSON.stringify(reply.body));
     });
   });
 }
 
-export function startRazorpayStub(keyId: string, keySecret: string): Promise<RazorpayStub> {
+export function startRazorpayStub(
+  keyId: string,
+  keySecret: string,
+  port = 0,
+): Promise<RazorpayStub> {
   const state = new StubState(keyId, keySecret);
-  const server = serve(state);
+  const server = serve(state, keySecret);
   return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address() as { port: number };
+    server.listen(port, '127.0.0.1', () => {
+      const { port: bound } = server.address() as { port: number };
       resolve({
-        url: `http://127.0.0.1:${port}`,
+        url: `http://127.0.0.1:${bound}`,
         orders: state.orders,
         payments: state.payments,
         requests: state.requests,

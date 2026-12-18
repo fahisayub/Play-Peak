@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | Database | Local replica set | In memory | Atlas |
 | Images | Development bucket | Fake adapter | Public bucket |
-| Payment | Fake | Fake | Fake (version 1) |
+| Payment | Fake | Fake, or Razorpay test mode | Razorpay test mode until go-live, then live |
 | Search engines | Off | Off | Off until real sales |
 | Analytics and error monitoring | Off | Off | On |
 
@@ -26,7 +26,9 @@ There is no staging server in version 1.
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed only | Yes |
 | `INTERNAL_API_KEY` | Both, server only | Yes |
 | `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE`, `S3_PUBLIC_URL` (the same value as the API's; the one address Next.js may resize product pictures from, spec 006) | Web | No |
-| `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE` | API (`TIME_ZONE` both) | No |
+| `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE`, `ALLOW_LIVE_PAYMENTS`, `RAZORPAY_API_URL` (empty for the real Razorpay; the test run points it at a stand-in) | API (`TIME_ZONE` both) | No |
+| `RAZORPAY_KEY_ID` | API | No (it is public in the page) |
+| `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | API | Yes |
 | `GEOCODING_PROVIDER` | API | No |
 | `AI_PROVIDERS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | API | No |
 | `GEMINI_API_KEY` | API | Yes |
@@ -75,7 +77,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - Watch: errors, failed payments, `refund_pending` payments, rate limit hits, database size and failed backups.
 - Name the person who receives alerts.
 - Name the person who checks reviews, and aim to decide each within 2 days.
-- A payment stuck in `refund_pending` is retried by a script in the daily job.
+- A payment stuck in `refund_pending` is retried by the payment sweep (below), and by an admin from Admin, Payments, **Try the refund again**.
 
 ## 7. Analytics (Q35)
 
@@ -118,6 +120,13 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - `GEOCODING_PROVIDER=fake` invents addresses for development and tests. The API refuses to start with it in production.
 - A person's position is never stored or logged. Do not add it to a log line while debugging.
 
+## 7d. Payments (Razorpay, spec 007)
+- **Sweep.** `.github/workflows/sweep-payments.yml` runs every 15 minutes and calls `POST /api/v1/internal/payments/sweep` with the internal key. It asks Razorpay about payments nobody told us the result of, closes ones unpaid for 24 hours and retries owed refunds. It does nothing until the repository variable `SWEEP_URL` (the full address of that endpoint) and the secret `INTERNAL_API_KEY` (the same value as the API's) are set in GitHub, Settings, Secrets and variables, Actions. GitHub pauses schedules in a public repository after 60 days without activity: push or run it by hand to wake it. It is a backstop; the webhook and the shopper's own status reads do the main work.
+- **Webhook.** In Razorpay, Account and settings, Webhooks: add `https://<api address>/api/v1/payments/webhooks/razorpay`, the events `payment.captured`, `payment.authorized`, `order.paid`, `refund.processed` and `refund.failed` (`payment.failed` is not needed: one failed attempt does not end a Razorpay order, so the shopper may try again in the same window), and a secret you make (`openssl rand -base64 32`) which is also `RAZORPAY_WEBHOOK_SECRET`. Test and live have separate webhooks and secrets. To replay an event, use Razorpay's dashboard (Webhooks, the event, Retry).
+- **Watching.** Admin, Payments shows every payment and a count of refunds due. Anything `Waiting` for over 30 minutes, or any `Refund due`, needs a look: open it, use **Check with the provider now**, and for a refund **Try the refund again** (admins).
+- **Refund states.** `refund_pending` = money owed and being retried; `refunded` = Razorpay paid it out (5 to 7 working days to reach the shopper). A refund made outside the shop in Razorpay's dashboard is noted on the timeline and reported, never doubled.
+- **Rotating keys.** Make new keys in Razorpay, set them in Render, redeploy, then delete the old ones. Payments waiting during the swap are finished by the sweep.
+
 ## 8. When something breaks
 
 | Symptom | First step |
@@ -125,6 +134,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 | Site slow on first visit | Expected while asleep |
 | Site suspended | Check free hours used |
 | Health reports database down | Atlas status, connection limit, paused cluster |
-| Orders missing after payment | Pending payments and webhook delivery in the provider's dashboard; replay |
+| Orders missing after payment | Admin, Payments: find the payment, **Check with the provider now**; then webhook delivery in Razorpay's dashboard and the sweep's last run in GitHub Actions; replay |
+| Shopper says they were charged and have no order | Search Admin, Payments by their email: a payment `Waiting` or `Refund due` explains it; check it and the sweep or refund finishes it |
 | Bad release | Roll back (§3) |
 | Leaked secret | Rotate, end sessions, follow `SECURITY.md` §5 |

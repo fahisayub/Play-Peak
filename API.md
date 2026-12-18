@@ -189,6 +189,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | Endpoint | Returns | Errors |
 | --- | --- | --- |
 | `GET /orders?page&pageSize` (12, max 50) | id, orderNumber, createdAt, totalMinor, currency, status | |
+| (order views) | Every order view also carries `paymentMethod` (`upi`, `card`, `netbanking`, `wallet`, `emi` or null, shown as "Paid by UPI"; never the provider's id) and, after a cancel, `refund: { status: "pending" \| "refunded" }` | |
 | `GET /orders/:id` | items (each with `lineTotalMinor` before any deal and `discountMinor`), `subtotalMinor`, `discountMinor`, `deals` `{ id, label, percentOff, amountMinor }` (a copy, so later changes to the deal never alter it), `totalMinor` (what was paid), address, status, statusHistory `{ status, at }`. Orders made before the bundle deal read as no discount | `NOT_FOUND` |
 | `POST /orders/:id/cancel` | Order. The stock goes back and the whole amount is refunded (a failed refund stays owed and is retried) | `INVALID_STATE` unless Placed |
 
@@ -211,7 +212,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 
 | Endpoint | Input | Returns and errors |
 | --- | --- | --- |
-| `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `version` |
+| `GET /admin/products` | `q` (name or SKU), `category` (the slug), `archived` (`true`, `false`, or left out for both), `page`, `pageSize` (20, max 100) | Product plus `archived`, `hasOrders`, `heldUnits` (units shoppers are paying for right now), `version` |
 | `POST /admin/products` | All product fields, with `images` as a list of uploaded keys; `minAge` is set from `boxAge` | 201; `DUPLICATE` |
 | `GET /admin/products/:id` | | Full product |
 | `PATCH /admin/products/:id` | Changed fields and `version`; with `stock`, also `stockWas` (the stock that was read). An unchanged stock is not written | `STALE_VERSION`, `STALE_STOCK` (the stock moved since it was read), `DUPLICATE` |
@@ -221,8 +222,13 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | `POST /admin/categories`, `PATCH /admin/categories/:id` | name, description | `DUPLICATE` |
 | `DELETE /admin/categories/:id` | | `CATEGORY_IN_USE` |
 | `GET /admin/orders` | `status`, `cursor`, `limit` (20, max 100) | Rows with customer name; `meta.nextCursor` |
-| `GET /admin/orders/:id` | | Order with payment result and history |
+| `GET /admin/orders/:id` | | Order with `payment` (provider, `method`, outcome, `paymentId`, `providerPaymentRef`, `status`, `refundedAt`) and history |
 | `PATCH /admin/orders/:id/status` | `{ "status": "packed" }` | `INVALID_STATE` unless it is the next status |
+| `POST /admin/orders/:id/cancel` | `{ "reason" }` (3 to 200 characters) | Admin order. Cancels a **Placed or Packed** order: the stock goes back and the whole amount is refunded; who and why go on the payment's timeline. `INVALID_STATE` for any other status. `payments:refund` (admins) |
+| `GET /admin/payments` | `status`, `q` (order number, shopper email, or a payment or provider id), `cursor`, `limit` (20, max 100) | Rows: `id`, `createdAt`, `customerName`, `amountMinor`, `currency`, `method`, `status`, `order`; `meta: { nextCursor, refundsDue }`. `payments:view` |
+| `GET /admin/payments/:id` | | Payment with `provider`, `providerRef`, `providerPaymentRef`, `refundRef`, `refundedAt`, `failureReason`, `customer`, `items`, `order`, `timeline` (`event`, `at`, `by`, `note`), `canCheck`, `canRetryRefund`. `payments:view` |
+| `POST /admin/payments/:id/check` | | The payment after the provider was asked and the answer acted on, as a webhook would; a `checked` line with the staff name is added. Only while waiting. `payments:view` |
+| `POST /admin/payments/:id/refund-retry` | | The payment after the refund was tried again (same key, so never twice). `INVALID_STATE` unless a refund is due. `payments:refund` (admins) |
 | `GET /admin/customers` | `q`, `cursor`, `limit` | id, name, email, createdAt, disabled |
 | `PATCH /admin/customers/:id` | `{ "disabled": true }` | `INVALID_STATE` for your own account. `customers:disable` (admins only) |
 | `GET /admin/reviews` | `status` (`pending` by default), `cursor`, `limit` (20, max 100) | Review with product name and `version`; `meta.nextCursor`. Waiting reviews come oldest first |

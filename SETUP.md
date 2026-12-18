@@ -20,6 +20,7 @@
 | 5 | Render | Phase 5 | Free | Hosting, connected to GitHub |
 | 6 | Google Analytics and Clarity | Phase 5 | Free | Two measurement ids |
 | 7 | Sentry | Phase 5 | Free | Two `DSN` values |
+| 7a | Razorpay (test mode) | Payments (spec 007) | Free in test mode | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` |
 | 8 | Secrets you make yourself | Phase 2 | Free | Auth secret, internal key, admin login |
 | 9 | Domain, brand, permissions | Before real sales | Varies | Decisions |
 
@@ -146,6 +147,25 @@ On your own machine leave `NEXT_PUBLIC_ANALYTICS_PROVIDERS` empty. In production
 5. Alerts: send new-issue emails to the person named in `OPERATIONS.md` §6. Decide who that is.
 
 Leave both DSNs empty on your machine.
+
+## 7a. Razorpay (test mode first)
+
+**Goal: shoppers can pay in Razorpay's window with test money. No real money moves.**
+
+1. Sign up at razorpay.com. Test mode needs no business papers.
+2. Switch the dashboard to **Test mode** (top of the page). Account and settings, **API keys**, **Generate test key**. You get a key id (`rzp_test_…`) and a secret shown once.
+3. Paste them into `.env` yourself, never into chat: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Make a webhook secret with `openssl rand -base64 32` and put it in `RAZORPAY_WEBHOOK_SECRET`. Set `ENABLED_PAYMENT_PROVIDERS=fake,razorpay` (the order is the order shoppers see; keep `fake` for your own testing). Leave `RAZORPAY_API_URL` empty and `ALLOW_LIVE_PAYMENTS=false`.
+4. The webhook needs a public address, so register it after the API is deployed (`OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
+5. For the 15-minute sweep, add the repository variable `SWEEP_URL` and the secret `INTERNAL_API_KEY` in GitHub (`OPERATIONS.md` §7d).
+6. Test with Razorpay's test cards and UPI ids (listed in their docs, Payments, Test mode). The app refuses `rzp_live_` keys while `ALLOW_LIVE_PAYMENTS` is not `true`.
+
+**Go-live checklist (do not skip any):**
+- [ ] Razorpay account activated (business details and bank account verified) and the payment methods you want switched on in the dashboard
+- [ ] Live keys in Render's settings (never in `.env` on your machine), a live webhook with its own secret, then `ALLOW_LIVE_PAYMENTS=true`
+- [ ] `fake` removed from `ENABLED_PAYMENT_PROVIDERS` in production
+- [ ] A Content Security Policy is in place that allows `https://checkout.razorpay.com` and `https://*.razorpay.com` (`SECURITY.md` §9)
+- [ ] One real, small UPI payment from an Android phone and one from an iPhone, then refunded from Admin, Payments: UPI app opening (Intent) does not exist in test mode, so this is the only way to check it
+- [ ] The privacy page and `CONTENT.md` §5 have been read by a professional (they now name Razorpay)
 
 ## 8. Secrets you make yourself
 

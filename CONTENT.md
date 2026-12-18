@@ -66,6 +66,9 @@ This is a demo shop. Nothing is charged or shipped.
 
 We never ask for your child's name or birthday, and we never receive card details.
 
+**Paying**
+Payments are taken by Razorpay, in a window of theirs. To save you typing, we pass Razorpay the name and phone number from your address, your email, and the amount. Your card, UPI and bank details go to Razorpay and never reach us. We keep only whether the payment worked, how you paid (for example UPI or card), the amount and Razorpay's reference for it, so we can show your order and return your money if an order is cancelled.
+
 **Analytics, only if you accept**
 Google Analytics counts visits and shopping steps. Microsoft Clarity records clicks and scrolling on shopping pages, including the filters chosen. Neither gets your name, email, phone or address from us. Clarity is off on sign-in, checkout, account and order pages. To change your choice, use "Cookie settings" at the bottom of any page.
 

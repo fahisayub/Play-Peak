@@ -180,3 +180,29 @@ describe('a payment still being confirmed', () => {
     expect(screen.queryByText(/still confirming/)).toBeNull();
   });
 });
+
+describe('choosing a way to pay', () => {
+  const both: ProviderData[] = [{ id: 'fake', label: 'Test payment', mode: 'demo' }, ...test];
+
+  it('offers a choice only when more than one way is on, and shows the chosen way’s panel', async () => {
+    show(both);
+    expect(screen.getByRole('radio', { name: 'Test payment' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Simulate success/ })).toBeTruthy();
+    await userEvent.click(screen.getByRole('radio', { name: 'UPI, cards and net banking' }));
+    expect(screen.getByText('Test payment. No money is taken.')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /Simulate success/ })).toBeNull();
+  });
+
+  it('sends the way that was chosen', async () => {
+    placeOrder.mockResolvedValue({ ok: true, data: { status: 'completed', order: { id: 'o1' } } });
+    show(both);
+    await userEvent.click(screen.getByRole('radio', { name: 'UPI, cards and net banking' }));
+    await pay();
+    expect(placeOrder.mock.calls[0]?.[0].payment).toEqual({ provider: 'razorpay' });
+  });
+
+  it('shows no picker for a single way', () => {
+    show(test);
+    expect(screen.queryByText('How would you like to pay?')).toBeNull();
+  });
+});

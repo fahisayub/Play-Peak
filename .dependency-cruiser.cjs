@@ -112,7 +112,13 @@ module.exports = {
       name: 'production-code-does-not-import-tests',
       severity: 'error',
       from: {
-        pathNot: ['\\.test\\.ts$', '\\.contract\\.ts$', '^apps/api/test/', 'vitest\\.config'],
+        pathNot: [
+          '\\.test\\.ts$',
+          '\\.contract\\.ts$',
+          '^apps/api/test/',
+          '^apps/e2e/',
+          'vitest\\.config',
+        ],
       },
       to: { path: ['\\.test\\.ts$', '^apps/api/test/'] },
     },

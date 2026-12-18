@@ -67,6 +67,12 @@ export const ROUTES: Route[] = [
   { pattern: '/admin/categories', who: 'admin', path: fixed('/admin/categories') },
   { pattern: '/admin/orders', who: 'admin', path: fixed('/admin/orders') },
   { pattern: '/admin/orders/[id]', who: 'admin', path: (ids) => `/admin/orders/${ids.orderId}` },
+  { pattern: '/admin/payments', who: 'admin', path: fixed('/admin/payments') },
+  {
+    pattern: '/admin/payments/[id]',
+    who: 'admin',
+    path: (ids) => `/admin/payments/${ids.paymentId}`,
+  },
   { pattern: '/admin/customers', who: 'admin', path: fixed('/admin/customers') },
   { pattern: '/admin/reviews', who: 'admin', path: fixed('/admin/reviews') },
   { pattern: '/admin/team', who: 'admin', path: fixed('/admin/team') },
