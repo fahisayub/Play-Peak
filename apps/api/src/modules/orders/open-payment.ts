@@ -50,7 +50,22 @@ export async function openPayment(
   } catch (error) {
     const existing = await deps.payments.findByKey(payment.userId, payment.idempotencyKey);
     if (existing) return { payment: existing, created: false };
+    if (!(error instanceof NotFree) && (await deps.payments.findPending(payment.userId))) {
+      throw new AppError(
+        'INVALID_STATE',
+        'A payment is already in progress. Please try again in a moment.',
+      );
+    }
     if (error instanceof NotFree) throw await whyNotFree(deps, payment, error.productId);
     throw error;
   }
+}
+
+/** The shopper reopened their payment window: their hold is renewed, or the refusal says why it cannot be. */
+export async function renewHold(deps: CheckoutDeps, payment: PaymentRecord): Promise<void> {
+  const owner = { paymentId: payment.id, userId: payment.userId };
+  const short = await deps.database.runInTransaction((tx) =>
+    deps.products.holdStock(payment.items, owner, tx),
+  );
+  if (short) throw await whyNotFree(deps, payment, short);
 }

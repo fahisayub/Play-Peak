@@ -1,5 +1,6 @@
 import express, { Router } from 'express';
 import {
+  confirmPaymentBody,
   createOrderBody,
   idParams,
   providerParams,
@@ -33,6 +34,13 @@ export function checkoutRoutes(
     rateLimiter({ ...perMinute(ORDERS_PER_MINUTE), internalKey, userId: user }),
     validate({ body: createOrderBody }),
     controller.place,
+  );
+  router.get('/payments/open', ...signedIn, controller.openPayment);
+  router.post(
+    '/payments/:id/confirm',
+    ...signedIn,
+    validate({ params: idParams, body: confirmPaymentBody }),
+    controller.confirm,
   );
   router.get(
     '/payments/:id',

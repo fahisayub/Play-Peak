@@ -7,11 +7,25 @@ import {
 } from './order.presenter';
 import type { OrderRecord } from './order.repository';
 import type { Database } from '../../platform/database';
+import type { TransactionHandle } from '../../platform/database/database.port';
 import type { OrderRepository } from './order.repository';
 import type { ProductRepository } from '../products';
 import { canCancelOrder } from '@playpeak/shared';
 
+/** What happens to the money when an order is cancelled (spec 007, RZP-9). */
+export interface OrderRefunds {
+  /** Inside the cancelling transaction: marks the payment as owed back. */
+  owe(
+    paymentId: string,
+    tx: TransactionHandle,
+    who?: { by?: string; note?: string },
+  ): Promise<boolean>;
+  /** After it: asks the provider to pay back. Never throws; a failure leaves the money owed. */
+  send(paymentId: string): Promise<boolean>;
+}
+
 export interface OrderServiceDeps {
+  refunds: OrderRefunds;
   orders: OrderRepository;
   products: Pick<ProductRepository, 'findStockByIds' | 'returnStock'>;
   database: Database;
@@ -32,6 +46,7 @@ export interface OrderService {
 const notFound = () => new AppError('NOT_FOUND', "We couldn't find that order.");
 
 export function createOrderService({
+  refunds,
   orders,
   products,
   database,
@@ -72,10 +87,14 @@ export function createOrderService({
       // Both changes or neither, and only the call that really changed the status puts the stock back (ORD-2).
       const cancelled = await database.runInTransaction(async (tx) => {
         const changed = await orders.cancelIfPlaced({ userId, id, at: now() }, tx);
-        if (changed) await products.returnStock(changed.items, tx);
+        if (changed) {
+          await products.returnStock(changed.items, tx);
+          await refunds.owe(changed.paymentId, tx);
+        }
         return changed;
       });
       if (!cancelled) throw cannotCancel();
+      await refunds.send(cancelled.paymentId);
       return toOrderView(cancelled, await slugsFor(cancelled));
     },
   };

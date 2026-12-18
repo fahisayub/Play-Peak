@@ -48,7 +48,16 @@ describe('a payment that needs a further step', () => {
     const { paymentId } = first.body.data;
 
     const again = await payDelayed(buyer, addressId, key);
-    expect([again.status, again.body.data]).toEqual([202, { status: 'processing', paymentId }]);
+    // The fake provider can reopen its waiting step, so the same key gets the same window again.
+    expect([again.status, again.body.data]).toEqual([
+      202,
+      {
+        status: 'requires_action',
+        paymentId,
+        provider: 'fake',
+        clientData: { simulate: 'delayed' },
+      },
+    ]);
     expect((await buyer.get(`/payments/${paymentId}`)).body.data).toEqual({ status: 'pending' });
     expect(await stockOf('dig-up')).toBe(before);
     expect((await buyer.get('/cart')).body.data.items).toHaveLength(1);

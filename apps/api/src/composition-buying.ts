@@ -29,6 +29,8 @@ import {
 } from './modules/orders';
 import type { CategoryRepository } from './modules/categories';
 import { createMongoPaymentRepository } from './modules/payments';
+import type { CheckoutDeps } from './modules/orders/checkout.deps';
+import { orderRefunds } from './modules/orders/refunds';
 import type { ProductRepository } from './modules/products';
 import type { IdentityProvider } from './platform/auth/identity.port';
 import type { ErrorReporter } from './platform/error-reporting/error-reporter.port';
@@ -83,13 +85,12 @@ function paymentRegistry(settings: ApiSettings) {
   });
 }
 
-function checkoutServices(deps: BuyingDeps, carts: CartRepository, addresses: AddressRepository) {
-  const { settings, database, products, categories } = deps;
+function checkoutServices(shop: BuyingDeps, carts: CartRepository, addresses: AddressRepository) {
+  const { settings, database, products, categories, logger, reporter } = shop;
   const { connection } = database;
   const orders = createMongoOrderRepository(connection);
   const now = () => new Date();
-  const orderService = createOrderService({ orders, products, database, now });
-  const checkout = createCheckoutService({
+  const deps: CheckoutDeps = {
     database,
     orders,
     payments: createMongoPaymentRepository(connection),
@@ -100,9 +101,17 @@ function checkoutServices(deps: BuyingDeps, carts: CartRepository, addresses: Ad
     bundleCategoryId: createBundleCategoryId(categories),
     nextOrderNumber: () => nextOrderNumber(connection),
     now,
-    report: paymentReport(deps.logger, deps.reporter),
+    report: paymentReport(logger, reporter),
     presentOrder: (order) => orderService.present(order),
+  };
+  const orderService = createOrderService({
+    orders,
+    products,
+    database,
+    now,
+    refunds: orderRefunds(deps),
   });
+  const checkout = createCheckoutService(deps);
   return { orderService, checkout };
 }
 

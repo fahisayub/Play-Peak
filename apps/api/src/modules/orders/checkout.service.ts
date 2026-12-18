@@ -1,16 +1,17 @@
-import type { CreateOrderBody } from '@playpeak/shared';
+import type { ConfirmPaymentBody, CreateOrderBody } from '@playpeak/shared';
+import type { IncomingHttpHeaders } from 'node:http';
 import type { CheckoutDeps } from './checkout.deps';
+import { availableProviders, handleWebhook } from './payment-events';
 import {
-  availableProviders,
-  handleWebhook,
+  confirmPayment,
+  openPaymentOf,
   paymentStatus,
   type PaymentStatusView,
-} from './payment-events';
-import { retryRefunds } from './refunds';
+} from './payment-status';
 import type { OrderView } from './order.presenter';
 import { placeOrder, type PlaceResult } from './place-order';
+import { retryRefunds } from './refunds';
 import type { Payer } from './started-payment';
-import type { IncomingHttpHeaders } from 'node:http';
 
 /** What `POST /orders` answers: the order is shown as the shopper sees it. */
 export type PlacedAnswer =
@@ -18,9 +19,17 @@ export type PlacedAnswer =
   | Exclude<PlaceResult, { status: 'completed' }>;
 
 export interface CheckoutService {
-  providers(): { id: string; label: string }[];
+  providers(): { id: string; label: string; mode: string }[];
   place(payer: Payer, body: CreateOrderBody): Promise<PlacedAnswer>;
   paymentStatus(userId: string, paymentId: string): Promise<PaymentStatusView>;
+  /** The shopper's browser says it paid: the provider is asked, and only its answer counts. */
+  confirm(
+    userId: string,
+    paymentId: string,
+    proof: ConfirmPaymentBody['proof'],
+  ): Promise<PaymentStatusView>;
+  /** The payment the shopper started and has not finished, or null. */
+  openPayment(userId: string): Promise<{ paymentId: string; createdAt: string } | null>;
   webhook(providerId: string, rawBody: Buffer, headers: IncomingHttpHeaders): Promise<void>;
   retryRefunds(limit: number): Promise<{ tried: number; refunded: number }>;
 }
@@ -35,6 +44,8 @@ export function createCheckoutService(deps: CheckoutDeps): CheckoutService {
       return { ...result, order: await deps.presentOrder(result.order) };
     },
     paymentStatus: (userId, paymentId) => paymentStatus(deps, userId, paymentId),
+    confirm: (userId, paymentId, proof) => confirmPayment(deps, { userId, paymentId }, proof),
+    openPayment: (userId) => openPaymentOf(deps, userId),
     webhook: (providerId, rawBody, headers) =>
       handleWebhook(deps, providerId, { rawBody, headers }),
     retryRefunds: (limit) => retryRefunds(deps, limit),

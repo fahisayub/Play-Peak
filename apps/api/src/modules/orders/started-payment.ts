@@ -1,4 +1,4 @@
-import type { PaymentRequest } from '../../platform/payments/payment.port';
+import type { PaymentRequest, StartedPayment } from '../../platform/payments/payment.port';
 import type { PaymentRecord } from '../payments';
 
 /** Who is paying. The email comes from their session; the name and phone from the address they chose. */
@@ -20,4 +20,10 @@ export function paymentRequest(
     customer: { name: payment.address.name, phone: payment.address.phone, email },
     description: units === 1 ? '1 game' : `${units} games`,
   };
+}
+
+/** The payment as a provider knows it, or null when it never got as far as the provider. */
+export function startedPayment(payment: PaymentRecord, email = ''): StartedPayment | null {
+  if (!payment.providerRef) return null;
+  return { ...paymentRequest(payment, email), providerRef: payment.providerRef };
 }

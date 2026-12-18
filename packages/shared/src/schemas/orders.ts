@@ -23,6 +23,14 @@ export const createOrderBody = z.object({
 });
 
 export const ordersQuery = pageQuery(PAGE_SIZES.orders.default, PAGE_SIZES.orders.max);
+/** What the shopper's browser brings back from a payment window: a few short values the provider checks itself. */
+export const confirmPaymentBody = z.object({
+  proof: z
+    .record(z.string().min(1).max(64), z.string().max(512))
+    .refine((proof) => Object.keys(proof).length <= 5, 'Too many values.'),
+});
+export type ConfirmPaymentBody = z.infer<typeof confirmPaymentBody>;
+
 export const providerParams = z.object({ provider: z.string().min(1).max(40) });
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 

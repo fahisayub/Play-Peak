@@ -12,8 +12,9 @@ import type { PaymentRecord } from '../payments';
 import type { ProductStockRecord } from '../products';
 import type { CheckoutDeps } from './checkout.deps';
 import { completeCheckout } from './complete-checkout';
-import { openPayment } from './open-payment';
-import { paymentRequest, type Payer } from './started-payment';
+import { openPayment, renewHold } from './open-payment';
+import { settleOpenPayment, closePayment, SERVICE_DOWN } from './settle-open';
+import { paymentRequest, startedPayment, type Payer } from './started-payment';
 import type { OrderRecord } from './order.repository';
 
 export type PlaceResult =
@@ -29,9 +30,41 @@ export type PlaceResult =
 const OUT_OF_STOCK_MESSAGE =
   'A game sold out while you were paying. Your payment will be refunded.';
 
+/** A payment still waiting: its window is opened again if the provider can, after asking if it was paid. */
+async function waitingAnswer(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  email: string,
+): Promise<PlaceResult> {
+  const processing = { status: 'processing', paymentId: payment.id } as const;
+  const provider = deps.registry.get(payment.provider);
+  const started = startedPayment(payment, email);
+  if (!provider || !started) return processing;
+  try {
+    const checked = await provider.check(started, { capture: true });
+    if (checked.state === 'paid') {
+      const done = await completeCheckout(deps, payment.id, { charge: checked.charge });
+      if (done.kind === 'order') return { status: 'completed', order: done.order, created: false };
+      if (done.kind === 'out_of_stock') throw new AppError('OUT_OF_STOCK', OUT_OF_STOCK_MESSAGE);
+      return processing;
+    }
+    const clientData = await provider.resume(started);
+    if (!clientData) return processing;
+    await renewHold(deps, payment);
+    return { status: 'requires_action', paymentId: payment.id, provider: provider.id, clientData };
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    return processing;
+  }
+}
+
 /** What a repeated key answers: the first result again (API.md §6). */
-async function answerFor(deps: CheckoutDeps, payment: PaymentRecord): Promise<PlaceResult> {
-  if (payment.status === 'pending') return { status: 'processing', paymentId: payment.id };
+async function answerFor(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  email: string,
+): Promise<PlaceResult> {
+  if (payment.status === 'pending') return waitingAnswer(deps, payment, email);
   if (payment.status === 'completed') {
     const order = await deps.orders.findByPaymentId(payment.id);
     if (order) return { status: 'completed', order, created: false };
@@ -123,14 +156,16 @@ async function takePayment(
   how: { email: string; simulate: CreateOrderBody['payment']['simulate'] },
 ): Promise<PlaceResult> {
   const provider = checkedProvider(deps, payment.provider);
-  const outcome = await provider.createPayment({
-    ...paymentRequest(payment, how.email),
-    simulate: how.simulate,
-  });
+  const outcome = await provider
+    .createPayment({ ...paymentRequest(payment, how.email), simulate: how.simulate })
+    .catch(async (error: unknown) => {
+      deps.report('The provider could not start a payment.', { paymentId: payment.id, error });
+      await closePayment(deps, payment, 'The payment service could not be reached.');
+      throw new AppError('PAYMENT_FAILED', SERVICE_DOWN);
+    });
   if (outcome.providerRef) await deps.payments.setProviderRef(payment.id, outcome.providerRef);
   if (outcome.status === 'failed') {
-    await deps.payments.markFailed(payment.id, outcome.reason);
-    await deps.products.releaseStock(payment.items, payment.id);
+    await closePayment(deps, payment, outcome.reason);
     throw new AppError('PAYMENT_FAILED', outcome.reason);
   }
   if (outcome.status === 'requires_action') {
@@ -152,7 +187,9 @@ export async function placeOrder(
 ): Promise<PlaceResult> {
   const userId = payer.id;
   const seen = await deps.payments.findByKey(userId, body.idempotencyKey);
-  if (seen) return answerFor(deps, seen);
+  if (seen) return answerFor(deps, seen, payer.email);
+  const earlier = await settleOpenPayment(deps, userId);
+  if (earlier) return { status: 'completed', order: earlier, created: false };
 
   const priced = await pricedLines(deps, userId);
   const price = priceCart(priced, await deps.bundleCategoryId());
@@ -182,6 +219,6 @@ export async function placeOrder(
     idempotencyKey: body.idempotencyKey,
   });
   // A second click that got past the first check lands here: it gets the first click's answer.
-  if (!created) return answerFor(deps, payment);
+  if (!created) return answerFor(deps, payment, payer.email);
   return takePayment(deps, payment, { email: payer.email, simulate: body.payment.simulate });
 }

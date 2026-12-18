@@ -107,6 +107,13 @@ class MongoPaymentRepository implements PaymentRepository {
     await this.Payment.updateOne({ _id: oid(id) }, { $set: { providerRef } }).exec();
   }
 
+  async findPending(userId: string) {
+    const doc = await this.Payment.findOne({ userId: oid(userId), status: 'pending' })
+      .lean()
+      .exec();
+    return doc ? toRecord(doc) : null;
+  }
+
   async findByProviderPaymentRef(provider: string, ref: string) {
     const doc = await this.Payment.findOne({ provider, providerPaymentRef: ref }).lean().exec();
     return doc ? toRecord(doc) : null;
@@ -152,10 +159,11 @@ class MongoPaymentRepository implements PaymentRepository {
     );
   }
 
-  async addHistory(id: string, entry: Entry) {
+  async addHistory(id: string, entry: Entry, tx?: TransactionHandle) {
     await this.Payment.updateOne(
       { _id: oid(id) },
       { $push: { history: historyLine(entry) } },
+      { session: sessionOf(tx) },
     ).exec();
   }
 

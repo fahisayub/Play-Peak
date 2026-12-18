@@ -68,7 +68,7 @@ export function paymentProviderContract(
     it('refuses proof that was made up', async () => {
       const provider = create();
       await expect(
-        provider.verifyReturn(await started(provider), { signature: 'made-up' }),
+        provider.verifyReturn(await started(provider), { signature: 'made-up' }, { capture: true }),
       ).rejects.toThrow(PaymentProofError);
     });
 

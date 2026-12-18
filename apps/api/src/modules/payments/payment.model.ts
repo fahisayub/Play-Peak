@@ -167,6 +167,8 @@ schema.index(
   { unique: true, partialFilterExpression: { providerPaymentRef: { $type: 'string' } } },
 );
 schema.index({ status: 1, createdAt: 1 });
+// One open payment per shopper, enforced by the database (spec 007, RZP-8).
+schema.index({ userId: 1 }, { unique: true, partialFilterExpression: { status: 'pending' } });
 
 export const definePaymentModel = (connection: Connection) =>
   registerModel<PaymentDoc>(connection, { name: 'Payment', schema, collection: 'payments' });

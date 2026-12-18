@@ -16,6 +16,29 @@ async function existingOrder(deps: CheckoutDeps, paymentId: string): Promise<Com
   return order ? { kind: 'order', order, created: false } : { kind: 'ignored' };
 }
 
+/** Money arrived for a payment we had closed: it is owed back, whatever the shopper's screen says. */
+async function refundLate(
+  deps: CheckoutDeps,
+  payment: PaymentRecord,
+  news: PaidNews,
+): Promise<CompletionResult> {
+  if (!matches(payment, news.charge)) {
+    deps.report('A provider reported a different amount or currency. Nothing was refunded.', {
+      paymentId: payment.id,
+    });
+    return { kind: 'ignored' };
+  }
+  const { event, charge } = news;
+  const owed = await deps.database.runInTransaction(async (tx) => {
+    if (event && !(await deps.payments.recordEvent({ ...event, paymentId: payment.id }, tx))) {
+      return false;
+    }
+    return deps.payments.markRefundDue(payment.id, { reason: 'late_payment', charge }, tx);
+  });
+  if (owed) await sendRefund(deps, payment.id);
+  return { kind: 'late_refund' };
+}
+
 /** Returns the money for a payment whose games are gone. A refund that fails now is tried again later. */
 async function refundForStock(deps: CheckoutDeps, payment: PaymentRecord, news: PaidNews) {
   await deps.products.releaseStock(payment.items, payment.id);
@@ -72,6 +95,16 @@ async function placeInTransaction(
   });
 }
 
+async function afterClaimLost(
+  deps: CheckoutDeps,
+  paymentId: string,
+  news: PaidNews,
+): Promise<CompletionResult> {
+  const now = await deps.payments.findById(paymentId);
+  if (now?.status === 'failed') return refundLate(deps, now, news);
+  return existingOrder(deps, paymentId);
+}
+
 /**
  * Turns a paid payment into an order. Safe to call twice, and from the shopper's request and the provider's
  * webhook at the same moment: only the call that moves the payment from pending makes the order (CHK-2).
@@ -84,6 +117,7 @@ export async function completeCheckout(
   const payment = await deps.payments.findById(paymentId);
   if (!payment) return { kind: 'ignored' };
   if (payment.status === 'completed') return existingOrder(deps, paymentId);
+  if (payment.status === 'failed') return refundLate(deps, payment, news);
   if (payment.status !== 'pending') return { kind: 'ignored' };
   if (!matches(payment, news.charge)) {
     deps.report('A provider reported a different amount or currency. No order was made.', {
@@ -95,8 +129,8 @@ export async function completeCheckout(
   const orderNumber = await deps.nextOrderNumber();
   try {
     const result = await placeInTransaction(deps, { payment, orderNumber, news });
-    // Another call claimed it first: its order is the answer.
-    return result.kind === 'ignored' ? existingOrder(deps, paymentId) : result;
+    // Another call claimed it first: its order is the answer. Or it was closed while we worked.
+    return result.kind === 'ignored' ? await afterClaimLost(deps, paymentId, news) : result;
   } catch (error) {
     if (!(error instanceof StockShort)) throw error;
     await refundForStock(deps, payment, news);

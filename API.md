@@ -139,7 +139,7 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 ## 6. Checkout, payments and orders
 
 ### `GET /payment-providers` (S)
-`[ { "id": "fake", "label": "Test payment" } ]`, the providers that support this country and currency. The web app shows the matching panel.
+`[ { "id": "fake", "label": "Test payment", "mode": "demo" } ]`, the providers that support this country and currency. `mode` is `demo` (moves no money), `test` or `live`. The web app shows the matching panel.
 
 ### `POST /orders` (S)
 
@@ -157,15 +157,26 @@ The home page's newest products use `GET /products?pageSize=4`. The sitemap read
 | --- | --- | --- |
 | Paid at once | 201 | `{ "status": "completed", "order": … }` |
 | Needs another step | 202 | `{ "status": "requires_action", "paymentId", "provider", "clientData" }` |
-| Same key, first payment still pending | 202 | `{ "status": "processing", "paymentId" }`; the web app shows the confirming screen |
+| Same key, first payment still waiting | 202 | `requires_action` again with the same window data when the provider can reopen it (and the hold is renewed); the order itself (200) if it turns out to have been paid; otherwise `{ "status": "processing", "paymentId" }`, and the web app shows the confirming screen |
 | Payment failed | 409 | `PAYMENT_FAILED`; cart kept |
 | Blocked | 409 | `CART_CHANGED`, `OUT_OF_STOCK`, `STOCK_RESERVED`, `PRODUCT_UNAVAILABLE` |
 | Empty cart | 400 | `VALIDATION_ERROR` |
 
 Sending the same key again returns the first result (200 for a completed order). A new attempt after a failure needs a new key.
 
+**One open payment per shopper (spec 007, RZP-8).** Starting a new checkout first asks the provider about the shopper's older waiting payment: if it was paid, that order is returned (200) and nothing new starts; otherwise it is closed ("Replaced by a newer checkout."). If the provider cannot be asked, `PAYMENT_FAILED` and nothing new starts.
+
 ### `GET /payments/:id` (S, owner)
-`{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`
+`{ "status": "pending | completed | failed | refund_pending | refunded", "orderId"? }`. While the payment is waiting, the provider is asked directly at most once every 10 seconds, so a payment finishes even if the browser and the webhook both failed to tell us.
+
+### `POST /payments/:id/confirm` (S, owner)
+`{ "proof": { "razorpay_payment_id": "…", … } }`: up to 5 short text values the provider's window handed to the browser. The browser is never believed: the provider checks the proof and is asked directly, and only its answer makes an order. Answers like `GET /payments/:id`. A proof that does not belong to the payment is a 400 `VALIDATION_ERROR` and is reported. If the provider cannot be reached the payment stays `pending` and finishes later. For a payment we had already closed, paid money is refunded (`refunded`).
+
+### `GET /payments/open` (S)
+`{ "paymentId", "createdAt" }` for the shopper's payment that is still waiting, or `null`. Checkout uses it for "We are still confirming a payment you started."
+
+### Webhook events
+A provider's events are put into four kinds: **paid** (makes the order, or refunds money for a closed payment), **failed** (closes the payment; a provider whose failures are per attempt never sends it), **recheck** (something changed: ask the provider, then act as for paid) and **refund** (a refund we asked for finished, or one made outside the shop is noted on the payment's timeline and reported). An event for an unknown payment answers 500 while it is under 15 minutes old and 200 after, so unrelated traffic can never get a webhook switched off. A charge for a different amount or currency never becomes an order.
 
 ### `POST /payments/webhooks/:provider` (W)
 Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for an unknown or disabled provider; 500 so the provider retries (also when the payment is not known yet, because the event may arrive before our own record is written).
@@ -176,7 +187,7 @@ Raw body. 200 when handled or already handled; 400 for a bad signature; 404 for 
 | --- | --- | --- |
 | `GET /orders?page&pageSize` (12, max 50) | id, orderNumber, createdAt, totalMinor, currency, status | |
 | `GET /orders/:id` | items (each with `lineTotalMinor` before any deal and `discountMinor`), `subtotalMinor`, `discountMinor`, `deals` `{ id, label, percentOff, amountMinor }` (a copy, so later changes to the deal never alter it), `totalMinor` (what was paid), address, status, statusHistory `{ status, at }`. Orders made before the bundle deal read as no discount | `NOT_FOUND` |
-| `POST /orders/:id/cancel` | Order | `INVALID_STATE` unless Placed |
+| `POST /orders/:id/cancel` | Order. The stock goes back and the whole amount is refunded (a failed refund stays owed and is retried) | `INVALID_STATE` unless Placed |
 
 ## 7. Reviews (S, own)
 

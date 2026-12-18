@@ -94,6 +94,8 @@ export interface PaymentRepository {
   findByKey(userId: string, idempotencyKey: string): Promise<PaymentRecord | null>;
   findOwned(userId: string, id: string): Promise<PaymentRecord | null>;
   findById(id: string): Promise<PaymentRecord | null>;
+  /** The shopper's one payment that is still waiting, if they have one. */
+  findPending(userId: string): Promise<PaymentRecord | null>;
   findByProviderRef(provider: string, providerRef: string): Promise<PaymentRecord | null>;
   findByProviderPaymentRef(provider: string, ref: string): Promise<PaymentRecord | null>;
   setProviderRef(id: string, providerRef: string): Promise<void>;
@@ -118,7 +120,11 @@ export interface PaymentRepository {
   /** From refund_pending to refunded. Returns whether this call changed it. */
   markRefunded(id: string, refundRef?: string): Promise<boolean>;
   /** Adds a line to the timeline without changing the status. */
-  addHistory(id: string, entry: Omit<PaymentHistoryEntry, 'at'>): Promise<void>;
+  addHistory(
+    id: string,
+    entry: Omit<PaymentHistoryEntry, 'at'>,
+    tx?: TransactionHandle,
+  ): Promise<void>;
   /** True for the one caller that may ask the provider about this pending payment now. */
   claimCheck(id: string, now: Date, minGapMs: number): Promise<boolean>;
   listRefundPending(limit: number): Promise<PaymentRecord[]>;

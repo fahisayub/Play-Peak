@@ -32,6 +32,8 @@ export interface CheckoutDeps {
 export type CompletionResult =
   | { kind: 'order'; order: OrderRecord; created: boolean }
   | { kind: 'out_of_stock' }
+  /** Money arrived for a payment we had already closed, and is being returned. */
+  | { kind: 'late_refund' }
   | { kind: 'duplicate' }
   | { kind: 'ignored' };
 

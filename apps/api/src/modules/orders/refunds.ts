@@ -1,4 +1,6 @@
+import type { TransactionHandle } from '../../platform/database/database.port';
 import type { CheckoutDeps } from './checkout.deps';
+import type { OrderRefunds } from './order.service';
 
 type RefundDeps = Pick<CheckoutDeps, 'payments' | 'registry' | 'report'>;
 
@@ -38,4 +40,13 @@ export async function retryRefunds(
     if (await sendRefund(deps, payment.id)) refunded++;
   }
   return { tried: waiting.length, refunded };
+}
+
+/** What cancelling an order does about the money: record that it is owed, then send it back. */
+export function orderRefunds(deps: RefundDeps): OrderRefunds {
+  return {
+    owe: (paymentId: string, tx: TransactionHandle, who = {}) =>
+      deps.payments.markRefundDue(paymentId, { reason: 'cancelled', ...who }, tx),
+    send: (paymentId: string) => sendRefund(deps, paymentId),
+  };
 }

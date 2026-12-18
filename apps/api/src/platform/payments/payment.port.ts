@@ -97,7 +97,11 @@ export interface PaymentProvider {
    * Checks what the shopper's browser brought back, then asks the provider. Throws `PaymentProofError` when the
    * proof is not for this payment. The browser is never believed on its own.
    */
-  verifyReturn(payment: StartedPayment, proof: Record<string, string>): Promise<CheckResult>;
+  verifyReturn(
+    payment: StartedPayment,
+    proof: Record<string, string>,
+    options: { capture: boolean },
+  ): Promise<CheckResult>;
   /** Checks the signature on the raw body. Throws when it is wrong; returns null for events we ignore. */
   parseWebhook(rawBody: Buffer, headers: Record<string, string | undefined>): WebhookEvent | null;
   refund(request: RefundRequest): Promise<RefundResult>;

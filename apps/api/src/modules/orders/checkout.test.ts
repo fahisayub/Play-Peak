@@ -162,7 +162,7 @@ describe('checkout refusals', () => {
   it('lists the payment providers that fit the country and money', async () => {
     const buyer = await shop.shopper();
     expect((await buyer.get('/payment-providers')).body.data).toEqual([
-      { id: 'fake', label: 'Test payment' },
+      { id: 'fake', label: 'Test payment', mode: 'demo' },
     ]);
   });
 });
