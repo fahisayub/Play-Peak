@@ -35,7 +35,7 @@ The repository is `https://github.com/fahisayub/Play-Peak`. It is empty and publ
 3. The local project already points at the repository as `origin`. Nothing has been pushed. I push `main` only when you say so.
 4. Settings, Code security: turn on **secret scanning** and **push protection** (free on public repositories). Add Dependabot alerts.
 5. After the first push (Phase 2, when checks exist): Settings, Branches, add a rule for `main` that requires a pull request and passing checks.
-6. For the daily job (`.github/workflows/daily.yml`): Settings, Secrets and variables, Actions. Add the repository **variable** `HEALTH_URL` (the API's address plus `/api/health`) and the **secrets** listed at the end of `.env.example` (`BACKUP_*`). Each step starts working as soon as its value exists; until then it is skipped. Then run the workflow once by hand (Actions, Daily, Run workflow) and try one restore (`OPERATIONS.md` section 5).
+6. For the daily job (`.github/workflows/daily.yml`): Settings, Secrets and variables, Actions. Add the repository **variable** `HEALTH_URL` (the shop's address plus `/api/health`; the API is reached through the web app) and the **secrets** listed at the end of `.env.example` (`BACKUP_*`). Each step starts working as soon as its value exists; until then it is skipped. Then run the workflow once by hand (Actions, Daily, Run workflow) and try one restore (`OPERATIONS.md` section 5).
 7. No `LICENSE` file for now (Q46). Without one, others can read the code but not reuse it. If you later want it open to reuse, MIT is the usual simple choice.
 
 Public repositories get unlimited Actions minutes for standard runners, so the checks and the daily backup job cost nothing.
@@ -115,7 +115,7 @@ R2 has a free allowance of 10 GB of storage a month, 1 million writes and 10 mil
 1. Sign up at render.com with your GitHub account.
 2. Install the Render GitHub app and give it access to **only** the Play-Peak repository.
 3. Note the region you will use: **Singapore**, matching Atlas. Check that it is offered on the free plan on the day.
-4. Stop there. `render.yaml` in the repository creates the two services (API first, then web) and lists the settings to fill in the dashboard (every line marked `sync: false`). It has not been tried yet, so expect to adjust it at the first deploy.
+4. Stop there. `render.yaml` in the repository creates **one** service that runs the web app and the API together (`node scripts/start.mjs`, spec 008) and lists the settings to fill in the dashboard (every line marked `sync: false`). It has not been tried yet, so expect to adjust it at the first deploy.
 
 Remember the limits in `OPERATIONS.md` §4: sleeping after 15 minutes, a shared 750-hour monthly pool, and no pings to keep it awake.
 
@@ -155,7 +155,7 @@ Leave both DSNs empty on your machine.
 1. Sign up at razorpay.com. Test mode needs no business papers.
 2. Switch the dashboard to **Test mode** (top of the page). Account and settings, **API keys**, **Generate test key**. You get a key id (`rzp_test_…`) and a secret shown once.
 3. Paste them into `.env` yourself, never into chat: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Make a webhook secret with `openssl rand -base64 32` and put it in `RAZORPAY_WEBHOOK_SECRET`. Set `ENABLED_PAYMENT_PROVIDERS=fake,razorpay` (the order is the order shoppers see; keep `fake` for your own testing). Leave `RAZORPAY_API_URL` empty and `ALLOW_LIVE_PAYMENTS=false`.
-4. The webhook needs a public address, so register it after the API is deployed (`OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
+4. The webhook needs a public address, so register it after the first deploy, on the shop's address (`OPERATIONS.md` §7d). On your own machine the browser and the status checks finish every payment without it.
 5. For the 15-minute sweep, add the repository variable `SWEEP_URL` and the secret `INTERNAL_API_KEY` in GitHub (`OPERATIONS.md` §7d).
 6. Test with Razorpay's test cards and UPI ids (listed in their docs, Payments, Test mode). The app refuses `rzp_live_` keys while `ALLOW_LIVE_PAYMENTS` is not `true`.
 

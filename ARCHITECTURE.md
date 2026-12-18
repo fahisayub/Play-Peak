@@ -156,7 +156,7 @@ Stock is reserved while a shopper pays (spec 007, RZP-16). The pending payment a
 - **Styling:** tokens from `DESIGN.md` only. Text sizes in `rem`, text boxes with `min-height`, standalone links with `TAP_LINK` (`lib/tap-target.ts`), and the responsive rules of `DESIGN.md` section 4.
 - **Pictures:** `ProductImage` is the one place a product picture is drawn. It uses Next.js `<Image>`, which makes copies sized for the screen (WebP, kept for a year, since a picture's file name never changes), so every caller passes `sizes`. Next.js may fetch only from the API's own folder in development and from `S3_PUBLIC_URL`; if its service cannot serve a picture, the original is shown. Pictures stay in storage behind the `ImageStorage` port; the resizing is Next.js's, not a storage feature.
 
-Server-side calls reach the API from the web server's address, not the visitor's. Sign-in and checkout are called from the browser, so their rate limits can see the visitor; confirm this on Render with `trust proxy`.
+Server-side calls reach the API from the web server's address, not the visitor's. Sign-in and checkout are called from the browser, so their rate limits can see the visitor; confirm this on Render with `trust proxy` (two hops in the one-service setup: Render's proxy, then the web app's forwarding; checked locally in spec 008).
 
 ## 8. Naming
 

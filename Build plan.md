@@ -33,7 +33,7 @@ A monorepo with two apps: a Next.js frontend and an Express API. The browser tal
 | API contract | Shared Zod schemas, REST under `/api/v1` |
 | Images | S3-compatible storage (Cloudflare R2 suggested) |
 | Tests | Vitest and Supertest for the API, Playwright for the buying flow |
-| Hosting | Render, two web services, free plan to start |
+| Hosting | Render, one web service running the web app and the API together (spec 008), free plan to start |
 
 Use the current Node.js LTS release. Next.js has a [security release](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) due on 15 December 2026, so upgrade once it is out.
 
@@ -67,14 +67,17 @@ play-peak/
 
 ## Deployment on Render
 
-| Setting | Web | API |
-| --- | --- | --- |
-| Root directory | Repository root | Repository root |
-| Redeploy when these change | `apps/web`, `packages`, lockfile | `apps/api`, `packages`, lockfile |
-| Environment | The full list is in `OPERATIONS.md` section 2. Web: `API_URL` (needed at build time), `INTERNAL_API_KEY` (server only), `SITE_URL`, `SITE_INDEXABLE`, `S3_PUBLIC_URL` (the picture allow-list) | API: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web address), `S3_*`, `INTERNAL_API_KEY` |
+| Setting | One service (web app and API together) |
+| --- | --- |
+| Root directory | Repository root (both builds reach `packages/shared`) |
+| Build | Install, then build the API and the web app |
+| Start | `node scripts/start.mjs`: the API on the internal port in `API_URL`, then the web app on Render's `PORT` |
+| Health check | `/api/health`, through the web app to the API |
+| Redeploy when these change | `apps/web`, `apps/api`, `packages`, `scripts`, lockfile |
+| Environment | The full list is in `OPERATIONS.md` section 2 and `render.yaml`. `API_URL` is a fixed internal address read at build time; `BETTER_AUTH_URL` and `SITE_URL` are the shop's public address |
 
 - Keep the root directory empty so both builds can reach `packages/shared`.
-- On the [free plan](https://render.com/docs/free), the web app must call the API's public address, so the API has to protect itself.
+- One service runs both programs (`node scripts/start.mjs`, spec 008). The browser reaches the API only through the web app's `/api/*` forwarding, so the API is not public, but it still protects itself (rate limits, origin check, signatures).
 - Free services sleep after 15 minutes and share 750 hours a month. Expect a slow first visit while both wake.
 - Set Express `trust proxy` and check that rate limits see each visitor's address, not the Next.js server's.
 - Upload images straight from the browser with a short-lived signed URL, and add a CORS rule on the bucket.
@@ -345,12 +348,12 @@ Requirements: AUTH-1, AUTH-2, plus the base for everything else.
 
 **2.7 First deploy** (not started: it needs your Render and Atlas accounts, SETUP.md step 0.12. Everything above is built so that deploying is configuration only.) **Plan written 2026-12-18:** the step-by-step first release (seed production instead of copying the local database, R2, Sentry, webhook and sweep) is `OPERATIONS.md` section 3a, with the choices as Q122 to Q130 in `DECISIONS.md` (entry 168); waiting for your answers.
 
-- [ ] `render.yaml` with the web and API services and the settings from the deployment section above
+- [x] `render.yaml` with one service for the web app and the API and the settings from the deployment section above (spec 008, entry 170; not yet tried on Render)
 - [ ] Set environment variables on Render; keep secrets out of Git
 - [ ] Deploy both apps early, even if nearly empty
 - [ ] Confirm `/api/health` works through the web address
 - [ ] Check that sign-in rate limits see the real visitor address, through the web address and directly to the API; set `trust proxy` to the exact number of proxies (eng review A5)
-- [ ] Measure the first request through the `/api` rewrite when both services are asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `OPERATIONS.md` §4 (eng review A7)
+- [ ] Measure the first request through the `/api` rewrite when the service is asleep; Next.js reports a 30-second limit on external rewrites and Render takes about a minute to wake. Set the proxy timeout and the web server's API call timeout from the result, and record the numbers in `OPERATIONS.md` §4 (eng review A7)
 
 **2.8 Web foundation (design tokens and shared layout)**
 
@@ -591,6 +594,7 @@ Written from `specs/_TEMPLATE.md`, built only after the spec is agreed.
 - [x] `specs/005-ai-review-summary.md` (reviews, ratings and an AI "Customers say" summary): reviews, ratings, average and count already exist, so this adds a summary for products with 3 or more reviews with words: 2 to 3 sentences and up to 4 tags from a closed list ("Fun: high", "Rules: confusing"), labelled "AI-generated from customer reviews". Gemini behind a new `ReviewSummarizer` port (adapter, fake, contract suite), written in the background and stored, so a page view never calls Google; shown only while every review it used is still published; Hide and Regenerate for the team. The AI service is swappable: `AI_PROVIDERS` lists writers in order (today `gemini`, with an optional `GEMINI_FALLBACK_MODEL`), a failed one hands over to the next, and a new service is one folder and one registry line. Status: **built and verified** (every check, 425 API, 213 web and 83 shared tests, 35 browser tests). **Still open: the live check.** Put `GEMINI_API_KEY` in `.env` yourself, then I make one real call to confirm the request and answer shape, which the Gemini adapter has only been built to the documents for.
 - [x] `specs/006-responsive-standard-and-audit.md` (responsive standard and a full audit): one written standard (layout by width only, phone under 768, tablet 768 to 1023, desktop 1024 and up, smallest 320 x 256, page capped at 1200 and centred, text in `rem`, 44px targets with a 24px floor, pinned things at most 25% of the screen, pictures sized for the screen), a test of every route at 7 sizes on every run and 16 sizes plus zoom widths on demand, a screen-by-screen audit read by eye, and fixes for what it finds (first: the cookie banner at 400% zoom, pictures about 3.6 MB on the first phone list page, `px` text sizes, a few small checkboxes and links). Status: **built and committed locally (DECISIONS 154).** Chrome, WebKit (3 tests need a retry), Pixel and iPhone profiles pass; Firefox could not start on this Mac and was not tested. Still to do by you: the real-phone checklist (iPhone and Android, in the spec), your Firefox check. To measure on the first deploy: free Render memory for the picture service.
 - [ ] `specs/007-razorpay-payments.md` (Razorpay payments, test mode first, branch `feature/razorpay`): Razorpay as one adapter behind the payment port; pop-up window, with the order made only from a signed webhook or our own check of Razorpay (never the browser alone), through the existing `completeCheckout`; the port gains `resume`, `check` and `verifyReturn`; refunds by Razorpay payment id for sold-out, cancelled and late payments; one open payment per shopper; stock reserved for 15 minutes while someone is paying; an admin Payments page with refunds and cancel-and-refund; a sweeper (also the item under Phase 6 payments) and a throttled check on status reads; new payment fields `providerPaymentRef`, `method` and refund fields; no new package; live keys refused until you switch them on. Status: **draft, confirmed (DECISIONS 159), being built on `feature/razorpay`.** Steps are in the spec. **Status 2026-12-18:** steps 1 to 10 built and committed on `feature/razorpay` (not pushed, not merged); unit, API, component and browser tests pass (Firefox not run here). Still open and the user's: the manual run with their test keys, the Content Security Policy decision, webhook and sweep set-up after the first deploy, then the merge.
+- [ ] `specs/008-one-service-deploy.md` (one Render service for the web app and the API, branch `feature/one-server`): `scripts/start.mjs` starts the API on an internal port, waits for its health, then starts the web app on Render's port, and stops both if either stops; `render.yaml` becomes one service; the Razorpay webhook and the sweep use the shop's address; `TRUST_PROXY_HOPS=2`. Status: **built and tested locally (DECISIONS 170, 171)**; the first deploy proves it on Render. Open: memory of both programs on the free 512 MB (Q133).
 
 ## Things to take care of
 

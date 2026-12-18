@@ -25,7 +25,7 @@ There is no staging server in version 1.
 | `NODE_ENV`, `PORT` | API | No |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed only | Yes |
 | `INTERNAL_API_KEY` | Both, server only | Yes |
-| `API_URL` (needed at build), `SITE_URL`, `SITE_INDEXABLE`, `S3_PUBLIC_URL` (the same value as the API's; the one address Next.js may resize product pictures from, spec 006) | Web | No |
+| `API_URL` (needed at build; `http://127.0.0.1:4000` in the one service, never a public address), `SITE_URL`, `SITE_INDEXABLE`, `S3_PUBLIC_URL` (the same value as the API's; the one address Next.js may resize product pictures from, spec 006) | Web | No |
 | `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE`, `ALLOW_LIVE_PAYMENTS`, `RAZORPAY_API_URL` (empty for the real Razorpay; the test run points it at a stand-in) | API (`TIME_ZONE` both) | No |
 | `RAZORPAY_KEY_ID` | API | No (it is public in the page) |
 | `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | API | Yes |
@@ -43,7 +43,7 @@ Each app validates its settings at start and stops with the missing name. `.env.
 1. Changes reach `main` through a pull request with green checks.
 2. Render deploys only after checks pass.
 3. Run any migration from a trusted machine **before** code that needs it. Migrations only add; removal comes a release later.
-4. Deploy the API, then the web app.
+4. One service runs both programs (`node scripts/start.mjs`): it starts the API, waits for its health check, then starts the web app, so a release is always both together. The health check path `/api/health` goes through the web app to the API.
 5. Smoke test: health, home, a product, log in, and a test order.
 
 The free plan has no shell, so the seed and migrations run from a trusted machine with an explicit production flag.
@@ -60,7 +60,7 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 | --- | --- | --- |
 | `.env` | This computer only: local database (`playpeak-mongo`), no `S3_*`, no Sentry, localhost addresses | `bun run dev`, tests |
 | `.env.production` (git-ignored by `.env.*`) | The live Atlas address **with `/playpeak` at the end**, R2, Sentry, Razorpay test keys, `NODE_ENV=production` | Only the one-off seed in step 4 |
-| Render dashboard | The same live values, typed in by the owner | The two services |
+| Render dashboard | The same live values, typed in by the owner | The one service (spec 008) |
 
 **Steps.** "You" means the owner; Claude never reads `.env` or `.env.production`.
 
@@ -70,10 +70,10 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 | 2 | You | Atlas address: add the database name, `...mongodb.net/playpeak?...`. Create `.env.production`. Cloudflare: bucket public read, and a CORS rule that allows the shop's web address to `PUT` (signed uploads). | Claude checks only names and reachability |
 | 3 | Claude | Dry check: load the live settings and list any missing or refused names (names only, nothing printed from values); connect to Atlas read-only and list collection counts; confirm the bucket answers. | No writes |
 | 4 | Claude, on your word | Seed production: `NODE_ENV=production npx tsx --env-file=../../.env.production scripts/seed.ts --force --no-reviews` from `apps/api`. | Counts 4 and 33; one picture opens from `S3_PUBLIC_URL`; admin can log in |
-| 5 | You | Render: set the live values on both services (API and web lists are in `render.yaml`). Differences from the local file: `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, the https addresses for `BETTER_AUTH_URL`, `API_URL` and `SITE_URL`, `ENABLED_PAYMENT_PROVIDERS=razorpay` (not `fake`), `ALLOW_LIVE_PAYMENTS=false`, `SITE_INDEXABLE=false`, `S3_PUBLIC_URL` on **both** services, `SENTRY_DSN` on the API, `NEXT_PUBLIC_SENTRY_DSN` on the web app (read at build). The API will not start until `RAZORPAY_WEBHOOK_SECRET` has a value: use a temporary random string, replaced in step 8. | Render shows both services live |
+| 5 | You | Render: create the one service from `render.yaml` and set the live values (the list is in that file; the values marked `sync: false` are yours). Differences from the local file: `NODE_ENV=production`, `TRUST_PROXY_HOPS=2`, the https addresses for `BETTER_AUTH_URL`, `API_URL` and `SITE_URL`, `ENABLED_PAYMENT_PROVIDERS=razorpay` (not `fake`), `ALLOW_LIVE_PAYMENTS=false`, `SITE_INDEXABLE=false`, `S3_PUBLIC_URL`, `SENTRY_DSN` (the API) and `NEXT_PUBLIC_SENTRY_DSN` (the web app, read at build), all on the one service. The API will not start until `RAZORPAY_WEBHOOK_SECRET` has a value: use a temporary random string, replaced in step 8. | Render shows both services live |
 | 6 | Claude, on your word | Push `feature/razorpay` so the checks run (no deploy comes from a branch). | CI green |
-| 7 | Claude, when you say merge | Merge to `main`; Render deploys the API, then the web app. Smoke test (§3): health through the web address, home, a product with its picture, log in, a test-card order, the admin Payments page. | Sentry gets one deliberate test error |
-| 8 | You | Razorpay dashboard: register the webhook at `https://<api address>/api/v1/payments/webhooks/razorpay` with the events in §7d, using a secret you make (§7d), and put that same secret in Render (replaces the temporary one). GitHub: variable `SWEEP_URL` and secret `INTERNAL_API_KEY` (copy it from Render's `playpeak-shared` group). Sentry: an e-mail alert for new issues. Change the admin password. | A test payment completes by webhook |
+| 7 | Claude, when you say merge | Merge to `main`; Render builds and starts the one service. Smoke test (§3): health through the web address, home, a product with its picture, log in, a test-card order, the admin Payments page. | Sentry gets one deliberate test error |
+| 8 | You | Razorpay dashboard: register the webhook at `https://<shop address>/api/v1/payments/webhooks/razorpay` with the events in §7d, using a secret you make (§7d), and put that same secret in Render (replaces the temporary one). GitHub: variable `SWEEP_URL` and secret `INTERNAL_API_KEY` (copy the generated value from Render's environment page). Sentry: an e-mail alert for new issues. Change the admin password. | A test payment completes by webhook |
 
 **Later, as separate tasks:** the Content Security Policy (SECURITY launch check), the encrypted backup (`BACKUP_*` secrets and one restore tried), analytics ids, readable Sentry stack traces (source maps), the live Razorpay switch (SETUP §7a), and removing the `fake` payment and geocoding choices from production.
 
@@ -82,7 +82,8 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 ## 4. Free plan limits
 
 - Services sleep after 15 minutes without traffic and take about a minute to wake.
-- All free services share 750 hours a month, then are suspended. Two services cannot both stay awake.
+- All free services share 750 hours a month, then are suspended. One service for both programs (spec 008) stays awake all month; two would not.
+- Both programs share the free plan's 512 MB of memory. Measure it after the first deploy (Render's Metrics); if it runs out, move to the smallest paid instance (one line in `render.yaml`, DECISIONS Q133).
 - **Do not add a monitor that pings every few minutes.** It would use up the hours.
 - No persistent disk.
 - Version 1 runs on the free plans; upgrade if needed (Q37). Render says not to use free instances for production ([Render free plan docs](https://render.com/docs/free)), so look at this again before real sales.
@@ -150,8 +151,8 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 - A person's position is never stored or logged. Do not add it to a log line while debugging.
 
 ## 7d. Payments (Razorpay, spec 007)
-- **Sweep.** `.github/workflows/sweep-payments.yml` runs every 15 minutes and calls `POST /api/v1/internal/payments/sweep` with the internal key. It asks Razorpay about payments nobody told us the result of, closes ones unpaid for 24 hours and retries owed refunds. It does nothing until the repository variable `SWEEP_URL` (the full address of that endpoint) and the secret `INTERNAL_API_KEY` (the same value as the API's) are set in GitHub, Settings, Secrets and variables, Actions. GitHub pauses schedules in a public repository after 60 days without activity: push or run it by hand to wake it. It is a backstop; the webhook and the shopper's own status reads do the main work.
-- **Webhook.** In Razorpay, Account and settings, Webhooks: add `https://<api address>/api/v1/payments/webhooks/razorpay`, the events `payment.captured`, `payment.authorized`, `order.paid`, `refund.processed` and `refund.failed` (`payment.failed` is not needed: one failed attempt does not end a Razorpay order, so the shopper may try again in the same window), and a secret you make (`openssl rand -base64 32`) which is also `RAZORPAY_WEBHOOK_SECRET`. Test and live have separate webhooks and secrets. To replay an event, use Razorpay's dashboard (Webhooks, the event, Retry).
+- **Sweep.** `.github/workflows/sweep-payments.yml` runs every 15 minutes and calls `POST /api/v1/internal/payments/sweep` with the internal key. It asks Razorpay about payments nobody told us the result of, closes ones unpaid for 24 hours and retries owed refunds. It does nothing until the repository variable `SWEEP_URL` (the full address of that endpoint on the shop's address, `https://<shop address>/api/v1/internal/payments/sweep`) and the secret `INTERNAL_API_KEY` (the same value as the one in Render) are set in GitHub, Settings, Secrets and variables, Actions. GitHub pauses schedules in a public repository after 60 days without activity: push or run it by hand to wake it. It is a backstop; the webhook and the shopper's own status reads do the main work.
+- **Webhook.** In Razorpay, Account and settings, Webhooks: add `https://<shop address>/api/v1/payments/webhooks/razorpay` (the API is not public; the web app forwards `/api/*` to it and passes the signed body on unchanged, checked in spec 008), the events `payment.captured`, `payment.authorized`, `order.paid`, `refund.processed` and `refund.failed` (`payment.failed` is not needed: one failed attempt does not end a Razorpay order, so the shopper may try again in the same window), and a secret you make (`openssl rand -base64 32`) which is also `RAZORPAY_WEBHOOK_SECRET`. Test and live have separate webhooks and secrets. To replay an event, use Razorpay's dashboard (Webhooks, the event, Retry).
 - **Watching.** Admin, Payments shows every payment and a count of refunds due. Anything `Waiting` for over 30 minutes, or any `Refund due`, needs a look: open it, use **Check with the provider now**, and for a refund **Try the refund again** (admins).
 - **Refund states.** `refund_pending` = money owed and being retried; `refunded` = Razorpay paid it out (5 to 7 working days to reach the shopper). A refund made outside the shop in Razorpay's dashboard is noted on the timeline and reported, never doubled.
 - **Rotating keys.** Make new keys in Razorpay, set them in Render, redeploy, then delete the old ones. Payments waiting during the swap are finished by the sweep.
