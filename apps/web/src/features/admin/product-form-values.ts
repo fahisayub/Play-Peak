@@ -113,3 +113,6 @@ export function toBody(values: ProductValues, pictures: AdminPicture[]): BodyRes
   if (errors.priceMinor) errors.priceRupees = errors.priceMinor;
   return { body: null, errors };
 }
+
+/** Units shoppers are paying for right now, shown under Stock. A product not yet saved has none. */
+export const heldOf = (product?: AdminProduct): number => product?.heldUnits ?? 0;

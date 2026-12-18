@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 afterEach(cleanup);
 
-const order = (paymentMethod?: string | null) =>
+const order = (paymentMethod?: string | null, refund?: { status: 'pending' | 'refunded' } | null) =>
   ({
     id: 'o1',
     orderNumber: 'PP-1',
@@ -26,6 +26,7 @@ const order = (paymentMethod?: string | null) =>
     address: { name: 'A', phone: '1', line: 'l', city: 'c', state: 's', pin: '1', country: 'IN' },
     statusHistory: [{ status: 'placed', at: '2026-12-16T05:00:00Z' }],
     paymentMethod,
+    refund,
   }) as unknown as OrderData;
 
 describe('order detail: how it was paid', () => {
@@ -38,5 +39,20 @@ describe('order detail: how it was paid', () => {
     render(<OrderDetail order={order(null)} />);
     expect(screen.queryByText(/Paid by/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/pay_|rzp_/);
+  });
+});
+
+describe('order detail: the refund', () => {
+  it('says the money is on its way, or has been sent, after a cancel', () => {
+    render(<OrderDetail order={order('upi', { status: 'pending' })} />);
+    expect(screen.getByText(/refund is on its way/)).toBeTruthy();
+    cleanup();
+    render(<OrderDetail order={order('upi', { status: 'refunded' })} />);
+    expect(screen.getByText(/refund has been sent/)).toBeTruthy();
+  });
+
+  it('says nothing about a refund when there is none', () => {
+    render(<OrderDetail order={order('upi', null)} />);
+    expect(screen.queryByText(/refund/i)).toBeNull();
   });
 });

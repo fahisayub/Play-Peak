@@ -14,7 +14,9 @@ export interface PaymentHistoryEntry {
     | 'refund_due'
     | 'refunded'
     | 'refund_failed'
-    | 'refunded_outside';
+    | 'refunded_outside'
+    | 'checked'
+    | 'refund_retried';
   at: Date;
   /** The member of staff who did it. Missing when it was the shopper or the system. */
   by?: string;

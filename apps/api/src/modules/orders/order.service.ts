@@ -22,6 +22,8 @@ export interface OrderRefunds {
   ): Promise<boolean>;
   /** After it: asks the provider to pay back. Never throws; a failure leaves the money owed. */
   send(paymentId: string): Promise<boolean>;
+  /** Where the money stands, for the order page: on its way back, returned, or neither. */
+  stateOf(paymentId: string): Promise<OrderView['refund']>;
 }
 
 export interface OrderServiceDeps {
@@ -68,7 +70,7 @@ export function createOrderService({
 
   return {
     async present(order) {
-      return toOrderView(order, await slugsFor(order));
+      return withRefund(refunds, toOrderView(order, await slugsFor(order)), order);
     },
 
     async list(userId, paging) {
@@ -78,7 +80,7 @@ export function createOrderService({
 
     async get(userId, id) {
       const order = await ownOrder(userId, id);
-      return toOrderView(order, await slugsFor(order));
+      return withRefund(refunds, toOrderView(order, await slugsFor(order)), order);
     },
 
     async cancel(userId, id) {
@@ -95,9 +97,19 @@ export function createOrderService({
       });
       if (!cancelled) throw cannotCancel();
       await refunds.send(cancelled.paymentId);
-      return toOrderView(cancelled, await slugsFor(cancelled));
+      return withRefund(refunds, toOrderView(cancelled, await slugsFor(cancelled)), cancelled);
     },
   };
+}
+
+/** Only a cancelled order can have a refund to talk about. */
+async function withRefund(
+  refunds: OrderRefunds,
+  view: OrderView,
+  order: OrderRecord,
+): Promise<OrderView> {
+  if (order.status !== 'cancelled') return view;
+  return { ...view, refund: await refunds.stateOf(order.paymentId) };
 }
 
 function cannotCancel(): AppError {

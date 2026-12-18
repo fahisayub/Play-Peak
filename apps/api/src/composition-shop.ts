@@ -66,6 +66,8 @@ export function composeShop(deps: ShopDeps): Shop {
     storage,
     categories,
     products,
+    checkout: buying.checkout,
+    refunds: buying.refunds,
     extraRoutes: [reviews.adminRoutes],
   });
   return {

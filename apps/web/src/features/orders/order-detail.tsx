@@ -23,6 +23,13 @@ export function OrderDetail({ order }: { order: OrderData }) {
         Placed {formatDate(order.createdAt)}
         {paidByLine(order.paymentMethod) ? `. ${paidByLine(order.paymentMethod)}.` : ''}
       </p>
+      {order.refund ? (
+        <p role="status" className="font-semibold">
+          {order.refund.status === 'pending'
+            ? 'Your refund is on its way. It can take a few days to reach your account.'
+            : 'Your refund has been sent. It can take a few days to reach your account.'}
+        </p>
+      ) : null}
       <Section title="Progress">
         <OrderTimeline order={order} />
       </Section>

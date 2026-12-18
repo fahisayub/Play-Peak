@@ -10,6 +10,8 @@ export interface ResponseMeta {
   page?: number;
   pageCount?: number;
   nextCursor?: string | null;
+  /** Payments list only: payments waiting for money to be returned. */
+  refundsDue?: number;
 }
 
 export const NETWORK_MESSAGE = 'We could not reach the shop. Check your connection and try again.';

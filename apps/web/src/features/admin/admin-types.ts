@@ -1,4 +1,10 @@
-import type { OrderStatus, ReviewStatus, ReviewSummaryView, UserRole } from '@playpeak/shared';
+import type {
+  OrderStatus,
+  PaymentStatus,
+  ReviewStatus,
+  ReviewSummaryView,
+  UserRole,
+} from '@playpeak/shared';
 import type { OrderData, OrderSummaryData } from '@/features/orders/order-types';
 
 export interface AdminCategory {
@@ -15,7 +21,16 @@ export interface AdminOrderRow extends OrderSummaryData {
 
 export interface AdminOrder extends OrderData {
   customer: { id: string; name: string; email: string } | null;
-  payment: { provider: string; providerRef?: string; outcome: string };
+  payment: {
+    provider: string;
+    providerRef?: string;
+    method?: string;
+    outcome: string;
+    paymentId: string;
+    providerPaymentRef: string | null;
+    status: PaymentStatus | null;
+    refundedAt: string | null;
+  };
   /** The one status the order may move to, or null when it is final. */
   nextStatus: OrderStatus | null;
 }
@@ -72,4 +87,30 @@ export interface RoleChange {
   from: UserRole;
   to: UserRole;
   at: string;
+}
+
+export interface AdminPaymentRow {
+  id: string;
+  createdAt: string;
+  customerName: string;
+  amountMinor: number;
+  currency: string;
+  method: string | null;
+  status: PaymentStatus;
+  order: { id: string; orderNumber: string } | null;
+}
+
+export interface AdminPayment extends AdminPaymentRow {
+  provider: string;
+  providerRef: string | null;
+  providerPaymentRef: string | null;
+  refundRef: string | null;
+  refundedAt: string | null;
+  failureReason: string | null;
+  customer: { id: string; name: string; email: string } | null;
+  items: { name: string; quantity: number; priceMinor: number }[];
+  order: { id: string; orderNumber: string; status: OrderStatus } | null;
+  timeline: { event: string; at: string; by: string | null; note: string | null }[];
+  canCheck: boolean;
+  canRetryRefund: boolean;
 }

@@ -4,6 +4,8 @@ import type { ProductImageInput, ProductInput, ProductRecord } from './product.r
 export interface AdminProductRecord extends ProductRecord {
   archived: boolean;
   version: number;
+  /** Units other shoppers are paying for right now. */
+  heldUnits: number;
 }
 
 export interface AdminProductFilter {

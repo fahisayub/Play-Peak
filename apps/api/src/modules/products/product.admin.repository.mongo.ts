@@ -12,6 +12,7 @@ import type {
   ProductSaved,
 } from './product.admin.repository';
 import type { ProductInput } from './product.repository';
+import { heldUnits } from './product.stock.repository.mongo';
 
 type Row = ProductDoc & { _id: Types.ObjectId; updatedAt: Date };
 const asRow = (doc: unknown): Row => doc as Row;
@@ -33,6 +34,7 @@ function toRecord(doc: Row): AdminProductRecord {
     playTimeMax: doc.playTimeMax,
     hasSmallParts: doc.hasSmallParts,
     stock: doc.stock,
+    heldUnits: heldUnits(doc.holds, new Date()),
     ratingCount: doc.ratingCount,
     ratingSum: doc.ratingSum,
     updatedAt: doc.updatedAt,

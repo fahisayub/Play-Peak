@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { can, canCancelAndRefund } from '@playpeak/shared';
+import { useSession } from '@/features/auth/use-session';
 import { InlineError } from '@/components/inline-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiRequest } from '@/lib/api/browser-request';
@@ -12,13 +14,17 @@ import { OrderAddress } from '@/features/orders/order-address';
 import { OrderItems } from '@/features/orders/order-items';
 import { OrderTimeline } from '@/features/orders/order-timeline';
 import type { AdminOrder } from './admin-types';
+import { CancelRefundButton } from './cancel-refund-button';
 import { MoveOrderButton } from './move-order-button';
+import { OrderPaymentBlock } from './order-payment-block';
 import { TAP_LINK } from '@/lib/tap-target';
 
 /** One order for the admin: items, address, customer, payment result, and one button for the next step. */
 export function OrderDetailScreen({ id }: { id: string }) {
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const session = useSession();
+  const mayRefund = session.status === 'signed-in' && can(session.user.role, 'payments:refund');
 
   const load = useCallback(async () => {
     const result = await apiRequest<AdminOrder>('GET', `/api/v1/admin/orders/${id}`);
@@ -50,6 +56,15 @@ export function OrderDetailScreen({ id }: { id: string }) {
           <OrderTimeline order={order} />
         </div>
         <aside className="flex flex-col gap-6">
+          {mayRefund && canCancelAndRefund(order.status) ? (
+            <CancelRefundButton
+              order={order}
+              onDone={(next) => {
+                setOrder(next);
+                toast('Order cancelled and refund sent.');
+              }}
+            />
+          ) : null}
           <MoveOrderButton
             order={order}
             onMoved={(next) => {
@@ -70,14 +85,7 @@ export function OrderDetailScreen({ id }: { id: string }) {
             </h2>
             <OrderAddress address={order.address} />
           </section>
-          <section aria-labelledby="payment-heading">
-            <h2 id="payment-heading" className="mb-2 text-xl">
-              Payment
-            </h2>
-            <p>
-              {order.payment.provider}: {order.payment.outcome}
-            </p>
-          </section>
+          <OrderPaymentBlock order={order} />
         </aside>
       </div>
     </article>

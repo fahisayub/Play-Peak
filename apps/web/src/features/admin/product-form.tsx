@@ -10,7 +10,13 @@ import { apiRequest } from '@/lib/api/browser-request';
 import type { AdminCategory } from './admin-types';
 import { PicturePicker } from './picture-picker';
 import { DetailFields, IdentityFields } from './product-fields';
-import { EMPTY_VALUES, toBody, valuesFrom, type ProductValues } from './product-form-values';
+import {
+  EMPTY_VALUES,
+  heldOf,
+  toBody,
+  valuesFrom,
+  type ProductValues,
+} from './product-form-values';
 import type { AdminProduct } from './product-types';
 import { usePictureUploads } from './use-picture-uploads';
 import { useUnsavedWarning } from './use-unsaved-warning';
@@ -79,7 +85,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-8">
       <IdentityFields values={values} errors={errors} set={set} categories={categories} />
-      <DetailFields values={values} errors={errors} set={set} />
+      <DetailFields values={values} errors={errors} set={set} heldUnits={heldOf(product)} />
       <PicturePicker uploads={uploads} name={values.name} error={errors.images} />
       {message ? <InlineError message={message} /> : null}
       <div className="flex flex-wrap items-center gap-4">

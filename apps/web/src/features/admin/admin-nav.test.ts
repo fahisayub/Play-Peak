@@ -10,6 +10,7 @@ describe('the admin menu', () => {
       'Products',
       'Categories',
       'Orders',
+      'Payments',
       'Reviews',
       'Customers',
     ]);

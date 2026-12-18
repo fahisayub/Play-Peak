@@ -48,5 +48,10 @@ export function orderRefunds(deps: RefundDeps): OrderRefunds {
     owe: (paymentId: string, tx: TransactionHandle, who = {}) =>
       deps.payments.markRefundDue(paymentId, { reason: 'cancelled', ...who }, tx),
     send: (paymentId: string) => sendRefund(deps, paymentId),
+    async stateOf(paymentId: string) {
+      const status = (await deps.payments.findById(paymentId))?.status;
+      if (status === 'refund_pending') return { status: 'pending' };
+      return status === 'refunded' ? { status: 'refunded' } : null;
+    },
   };
 }

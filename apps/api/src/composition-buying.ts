@@ -25,6 +25,7 @@ import {
   orderRoutes,
   paymentWebhookRoutes,
   type CheckoutService,
+  type OrderRefunds,
 } from './modules/orders';
 import type { CategoryRepository } from './modules/categories';
 import { createMongoPaymentRepository } from './modules/payments';
@@ -55,6 +56,8 @@ export interface Buying {
   /** Provider webhooks, which read the raw body and so go before the JSON parser. */
   mountWebhooks: (server: Express) => void;
   checkout: CheckoutService;
+  /** What cancelling an order does about the money, shared with the admin area. */
+  refunds: OrderRefunds;
   /** Shared with the account composition, which empties them when an account is closed. */
   carts: CartRepository;
   addresses: AddressRepository;
@@ -97,7 +100,7 @@ function checkoutServices(shop: BuyingDeps, carts: CartRepository, addresses: Ad
     refunds: orderRefunds(deps),
   });
   const checkout = createCheckoutService(deps);
-  return { orderService, checkout };
+  return { orderService, checkout, refunds: orderRefunds(deps) };
 }
 
 /** Wires everything a shopper needs to buy: the cart, addresses, payment providers, checkout and orders. */
@@ -106,7 +109,7 @@ export function composeBuying(deps: BuyingDeps): Buying {
   const key = settings.INTERNAL_API_KEY;
   const carts = createMongoCartRepository(database.connection);
   const addresses = createMongoAddressRepository(database.connection);
-  const { orderService, checkout } = checkoutServices(deps, carts, addresses);
+  const { orderService, checkout, refunds } = checkoutServices(deps, carts, addresses);
   const bundleCategoryId = createBundleCategoryId(categories);
   const controllers = {
     cart: createCartController(createCartService({ carts, products, imageUrl, bundleCategoryId })),
@@ -116,6 +119,7 @@ export function composeBuying(deps: BuyingDeps): Buying {
   };
   return {
     checkout,
+    refunds,
     carts,
     addresses,
     mountApi: (api) => {

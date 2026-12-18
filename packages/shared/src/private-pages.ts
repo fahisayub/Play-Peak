@@ -42,6 +42,8 @@ export const PRIVATE_PAGES: readonly PrivatePage[] = [
   { route: '/admin/categories', sample: '/admin/categories', access: 'catalogue:manage' },
   { route: '/admin/orders', sample: '/admin/orders', access: 'orders:manage' },
   { route: '/admin/orders/[id]', sample: `/admin/orders/${ID}`, access: 'orders:manage' },
+  { route: '/admin/payments', sample: '/admin/payments', access: 'payments:view' },
+  { route: '/admin/payments/[id]', sample: `/admin/payments/${ID}`, access: 'payments:view' },
   { route: '/admin/reviews', sample: '/admin/reviews', access: 'reviews:moderate' },
   { route: '/admin/customers', sample: '/admin/customers', access: 'customers:view' },
   { route: '/admin/team', sample: '/admin/team', access: 'team:manage' },

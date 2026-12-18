@@ -7,6 +7,8 @@ import type {
   AdminOrderRow,
 } from './order.admin.repository';
 import { toLineRecords, toPricingRecord } from './order.mapping';
+import { sessionOf } from '../../platform/database/mongo-database';
+import type { TransactionHandle } from '../../platform/database/database.port';
 
 type Row = OrderDoc & { _id: Types.ObjectId; createdAt: Date };
 const asRow = (doc: unknown): Row => doc as Row;
@@ -23,6 +25,13 @@ const toRow = (row: Row): AdminOrderRow => ({
   userId: String(row.userId),
 });
 
+const toOfPayment = (row: Row) => ({
+  id: String(row._id),
+  paymentId: String(row.paymentId),
+  orderNumber: row.orderNumber,
+  status: row.status,
+});
+
 function toRecord(doc: Row): AdminOrderRecord {
   return {
     ...toRow(doc),
@@ -34,6 +43,7 @@ function toRecord(doc: Row): AdminOrderRecord {
     paymentResult: {
       provider: doc.paymentResult.provider,
       ...(doc.paymentResult.providerRef ? { providerRef: doc.paymentResult.providerRef } : {}),
+      ...(doc.paymentResult.method ? { method: doc.paymentResult.method } : {}),
       outcome: doc.paymentResult.outcome,
     },
   };
@@ -82,6 +92,35 @@ class MongoAdminOrderRepository implements AdminOrderRepository {
       { _id: id, status: from },
       { $set: { status: to }, $push: { statusHistory: { status: to, at } } },
       { returnDocument: 'after', lean: true },
+    ).exec();
+    return doc ? toRecord(asRow(doc)) : null;
+  }
+
+  async findByPaymentIds(paymentIds: readonly string[]) {
+    const valid = paymentIds.filter((id) => Types.ObjectId.isValid(id));
+    if (!valid.length) return [];
+    const docs = await this.Order.find(
+      { paymentId: { $in: valid.map((id) => new Types.ObjectId(id)) } },
+      'orderNumber status paymentId',
+    )
+      .lean()
+      .exec();
+    return docs.map((doc) => toOfPayment(asRow(doc)));
+  }
+
+  async findByOrderNumber(orderNumber: string) {
+    const doc = await this.Order.findOne({ orderNumber }, 'orderNumber status paymentId')
+      .lean()
+      .exec();
+    return doc ? toOfPayment(asRow(doc)) : null;
+  }
+
+  async cancelOpen({ id, at }: { id: string; at: Date }, tx: TransactionHandle) {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await this.Order.findOneAndUpdate(
+      { _id: id, status: { $in: ['placed', 'packed'] } },
+      { $set: { status: 'cancelled' }, $push: { statusHistory: { status: 'cancelled', at } } },
+      { returnDocument: 'after', lean: true, session: sessionOf(tx) },
     ).exec();
     return doc ? toRecord(asRow(doc)) : null;
   }

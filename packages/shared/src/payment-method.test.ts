@@ -9,7 +9,7 @@ describe('paidByLine', () => {
   });
 
   it('stays general for a way it has no word for, and says nothing when unknown', () => {
-    expect(paidByLine('other')).toBe('Paid by an online payment');
+    expect(paidByLine('other')).toBe('Paid online');
     expect(paidByLine(undefined)).toBeNull();
     expect(paidByLine(null)).toBeNull();
   });

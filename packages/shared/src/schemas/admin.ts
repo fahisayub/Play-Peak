@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { BOX_AGE_MAX, BOX_AGE_MIN } from '../age-stages';
 import { isValidGtin } from '../gtin';
 import { PAGE_SIZES, PRODUCT_IMAGES, TEXT_LIMITS, UPLOAD } from '../limits';
-import { ORDER_STATUSES, REVIEW_STATUSES } from '../order-status';
+import { ORDER_STATUSES, PAYMENT_STATUSES, REVIEW_STATUSES } from '../order-status';
 import { STAFF_ROLES } from '../permissions';
 import { PLAYERS_MAX, PLAYERS_MIN, PLAY_TIME_MAX, PLAY_TIME_MIN } from '../players';
 import { cursorQuery, optionalText, pageQuery, queryBool, text } from './common';
@@ -123,6 +123,19 @@ export const adminOrdersQuery = cursorQuery(
   PAGE_SIZES.adminCursor.max,
 ).extend({
   status: z.enum(ORDER_STATUSES).optional(),
+});
+export const adminPaymentsQuery = cursorQuery(
+  PAGE_SIZES.adminCursor.default,
+  PAGE_SIZES.adminCursor.max,
+).extend({
+  status: z.enum(PAYMENT_STATUSES).optional(),
+  /** An order number, a shopper's email, or a provider's payment, order or refund id. */
+  q: z.string().trim().max(100).optional(),
+});
+
+/** Why staff are cancelling, kept on the payment's timeline. */
+export const cancelAndRefundBody = z.object({
+  reason: z.string().trim().min(3, 'Say why, in a few words.').max(200),
 });
 export const orderStatusBody = z.object({ status: z.enum(ORDER_STATUSES) });
 
