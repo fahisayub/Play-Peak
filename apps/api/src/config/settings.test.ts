@@ -131,3 +131,52 @@ describe('payment settings', () => {
     expect(problems({ ...both, NODE_ENV: 'production' }).join()).toContain('Remove fake');
   });
 });
+
+describe('map service settings (spec 009)', () => {
+  const base = {
+    INTERNAL_API_KEY: 'x'.repeat(16),
+    MONGODB_URI: 'mongodb://localhost:27017/playpeak',
+    BETTER_AUTH_SECRET: 'y'.repeat(32),
+    BETTER_AUTH_URL: 'http://localhost:3000',
+    ENABLED_PAYMENT_PROVIDERS: 'fake',
+  };
+  const parse = (extra: Record<string, string>) =>
+    parseSettings(apiSettingsSchema, { ...base, ...extra });
+  const problems = (extra: Record<string, string>) => {
+    try {
+      parse(extra);
+      return [];
+    } catch (error) {
+      return (error as SettingsError).problems;
+    }
+  };
+
+  it('uses the public service alone when nothing is set, so nothing changes until a key is added', () => {
+    expect(parse({}).GEOCODING_PROVIDERS).toEqual(['nominatim']);
+  });
+
+  it('splits the list in order and reads the key', () => {
+    const settings = parse({
+      GEOCODING_PROVIDERS: 'locationiq, nominatim',
+      LOCATIONIQ_API_KEY: 'pk.abc',
+    });
+    expect(settings.GEOCODING_PROVIDERS).toEqual(['locationiq', 'nominatim']);
+    expect(settings.LOCATIONIQ_API_KEY).toBe('pk.abc');
+  });
+
+  it('names the key when locationiq is listed without one', () => {
+    const list = problems({ GEOCODING_PROVIDERS: 'locationiq,nominatim' });
+    expect(list.join('\n')).toContain('LOCATIONIQ_API_KEY');
+    expect(
+      problems({ GEOCODING_PROVIDERS: 'locationiq', LOCATIONIQ_API_KEY: '' }).join(),
+    ).toContain('LOCATIONIQ_API_KEY');
+  });
+
+  it('does not need the key when locationiq is not listed, and refuses names it does not know', () => {
+    expect(problems({ GEOCODING_PROVIDERS: 'nominatim' })).toEqual([]);
+    expect(problems({ GEOCODING_PROVIDERS: 'nominatim,google' }).join()).toContain(
+      'GEOCODING_PROVIDERS',
+    );
+    expect(problems({ GEOCODING_PROVIDERS: '' }).join()).toContain('GEOCODING_PROVIDERS');
+  });
+});

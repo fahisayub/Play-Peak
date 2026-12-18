@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GeocoderUnavailableError, type PlaceLookup } from '../../geocoder.port';
+import { GeocoderUnavailableError, type PlaceLookup } from './geocoder.port';
 
 /** Nominatim answers `{ "error": … }` with status 200 when a spot has nothing there. */
 const nothingThere = z.object({ error: z.string() });
@@ -18,7 +18,10 @@ const pinFrom = (value: unknown): string | null => {
   return PIN.test(compact) ? compact : null;
 };
 
-/** Turns Nominatim's answer into ours. A shape we do not recognise counts as the service being unavailable. */
+/**
+ * Turns an answer in the OpenStreetMap address format into ours. Nominatim and LocationIQ both speak it, which is why
+ * this sits beside the providers and not inside one. A shape we do not recognise counts as the service being unavailable.
+ */
 export function placeFromAnswer(body: unknown): PlaceLookup | null {
   if (nothingThere.safeParse(body).success) return null;
   const parsed = answer.safeParse(body);

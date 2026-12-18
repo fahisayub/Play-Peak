@@ -4,6 +4,7 @@ import { withCache } from './geocoder.cache';
 import { chooseGeocoder } from './geocoder.choice';
 import { geocoderContract } from './geocoder.contract';
 import { GeocoderUnavailableError, type Geocoder } from './geocoder.port';
+import { createMemoryLogger } from '../logging/providers/memory/memory.logger';
 import { createFakeGeocoder } from './providers/fake/fake.geocoder';
 import { createNominatimGeocoder } from './providers/nominatim/nominatim.geocoder';
 import { createSpacer } from './providers/nominatim/request-spacer';
@@ -211,15 +212,18 @@ describe('cache', () => {
 });
 
 describe('choice by setting', () => {
+  const logger = createMemoryLogger();
+
   it('refuses the fake in production, because it invents addresses', () => {
-    const settings = testSettings({ GEOCODING_PROVIDER: 'fake', NODE_ENV: 'production' });
-    expect(() => chooseGeocoder(settings)).toThrow(/not allowed in production/);
+    const settings = testSettings({ GEOCODING_PROVIDERS: 'fake', NODE_ENV: 'production' });
+    expect(() => chooseGeocoder(settings, logger)).toThrow(/may not include fake in production/);
   });
 
   it('gives the fake outside production and the real service otherwise', () => {
-    expect(chooseGeocoder(testSettings({ GEOCODING_PROVIDER: 'fake' }))).toHaveProperty('asked');
-    expect(chooseGeocoder(testSettings({ GEOCODING_PROVIDER: 'nominatim' }))).not.toHaveProperty(
+    expect(chooseGeocoder(testSettings({ GEOCODING_PROVIDERS: 'fake' }), logger)).toHaveProperty(
       'asked',
     );
+    const real = testSettings({ GEOCODING_PROVIDERS: 'nominatim' });
+    expect(chooseGeocoder(real, logger)).not.toHaveProperty('asked');
   });
 });

@@ -81,7 +81,7 @@ Disabling ends all sessions, so the next request is 401. An automated test walks
 | Name, email | Account | Owner, admins | Removed |
 | Password hash, sessions | Sign-in | Nobody reads them | Removed |
 | Addresses (name, phone, address) | Delivery | Owner | Removed |
-| Device position, only when "Use my location" is pressed | Fill in city, state and PIN code | Our server for that one request, then OpenStreetMap's Nominatim service (the position rounded to about 11 metres, from our server, with no name or account) | Never stored, so nothing to remove |
+| Device position, only when "Use my location" is pressed | Fill in city, state and PIN code | Our server for that one request, then LocationIQ and, if it cannot answer, OpenStreetMap's Nominatim service (the position rounded to about 11 metres, from our server, with no name or account; the LocationIQ key is a server secret and never reaches the browser) | Never stored, so nothing to remove |
 | Cart | Shopping | Owner | Removed |
 | Gift message (up to 150 characters, only when gift wrap is chosen) | Written on the card in the parcel | Owner, admins on the order | **Kept** with the order |
 | Orders and payments, with a copy of the address | Record of sale | Owner, admins | **Kept** |

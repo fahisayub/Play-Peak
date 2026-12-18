@@ -1,6 +1,6 @@
 # 009. Use my location: make it work on the live site
 
-Status: draft (DECISIONS Q134, waiting for your answer on the provider and the key)
+Status: built (Q134 confirmed 2026-12-18: LocationIQ; waiting for the owner's key and a live try)
 
 ## Problem
 
@@ -66,7 +66,7 @@ Key missing or wrong: that provider answers 401, the log says so, the next provi
 
 ## Data and API changes
 
-None to the API shape. Two new settings: `GEOCODING_PROVIDERS`, `LOCATIONIQ_API_KEY`. `GEOCODING_PROVIDER` (singular) stays working for one release, then is removed with a note in DECISIONS.
+None to the API shape. Two new settings: `GEOCODING_PROVIDERS`, `LOCATIONIQ_API_KEY`. `GEOCODING_PROVIDER` (singular) is replaced, not kept: it was never set on the live site, and an old line left in someone's file is simply ignored.
 
 ## Third-party dependencies
 
@@ -81,5 +81,5 @@ LocationIQ (service, keyed, free plan). No package. To replace it: add a folder 
 
 ## Open questions
 
-- LocationIQ or Geoapify (Q134)? Recommended: LocationIQ.
+- ~~LocationIQ or Geoapify (Q134)?~~ LocationIQ, confirmed.
 - Should the city be the nearest town rather than the nearest locality (LOC-16)? Decide after you try it.

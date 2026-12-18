@@ -54,8 +54,12 @@ export function UseMyLocation({ onFound }: { onFound: (found: LocatedAddress) =>
         {busy ? 'Finding your location' : 'Use my location'}
       </Button>
       <p className="text-[0.9375rem] text-ink-soft">
-        Fills in the city, state and PIN code from where you are. Your location is not saved. Map
-        data from{' '}
+        Fills in the city, state and PIN code from where you are. Your location is not saved. Search
+        by{' '}
+        <a href="https://locationiq.com" target="_blank" rel="noreferrer">
+          LocationIQ.com
+        </a>
+        ; map data from{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
           OpenStreetMap contributors
         </a>

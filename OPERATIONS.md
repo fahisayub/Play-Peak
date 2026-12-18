@@ -29,7 +29,8 @@ There is no staging server in version 1.
 | `ENABLED_PAYMENT_PROVIDERS`, `TIME_ZONE`, `ALLOW_LIVE_PAYMENTS`, `RAZORPAY_API_URL` (empty for the real Razorpay; the test run points it at a stand-in) | API (`TIME_ZONE` both) | No |
 | `RAZORPAY_KEY_ID` | API | No (it is public in the page) |
 | `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | API | Yes |
-| `GEOCODING_PROVIDER` | API | No |
+| `GEOCODING_PROVIDERS` | API | No |
+| `LOCATIONIQ_API_KEY` | API | Yes |
 | `AI_PROVIDERS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | API | No |
 | `GEMINI_API_KEY` | API | Yes |
 | `SENTRY_DSN` | API | No |
@@ -144,10 +145,11 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 
 ## 7b. The location lookup ("Use my location")
 
-- It asks OpenStreetMap's public Nominatim server through the `Geocoder` port. The server is free and needs no account, but its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one call a second for the whole shop, requires a User-Agent that names the app (ours is `PlayPeak/1.0 (+<site address>)`), asks for caching and credit, and may block heavy use. Our adapter keeps to that, and answers are remembered for a day per spot.
-- A busy moment shows shoppers "Location lookup isn't available right now" and they type their city and PIN code. Nothing else is affected. If the 503 rate climbs, check the Sentry reports (they carry no position) and the Nominatim status.
-- **Before real sales** switch to a keyed service (for example LocationIQ, whose answers are close to Nominatim's) or a Nominatim you host: add `providers/<name>/` that passes `geocoder.contract.ts`, add its name to `GEOCODING_PROVIDER` and `geocoder.choice.ts`, and set its key as a host secret.
-- `GEOCODING_PROVIDER=fake` invents addresses for development and tests. The API refuses to start with it in production.
+- It asks the services listed in `GEOCODING_PROVIDERS`, in that order, through the `Geocoder` port. On the live site that is `locationiq,nominatim`: LocationIQ first (free key, 5,000 lookups a day, 2 a second, credit shown under the button), then OpenStreetMap's public Nominatim server if LocationIQ cannot answer. Nominatim's [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one call a second for the whole shop, requires a User-Agent that names the app (ours is `PlayPeak/1.0 (+<site address>)`), asks for caching and credit, and may block heavy use; our adapter keeps to that. Answers are remembered for a day per spot.
+- **When a lookup fails, the log says why.** Each failure is one line, `Location lookup failed`, with `provider` (`locationiq` or `nominatim`) and `reason` (for example `LocationIQ said 429.`, `LocationIQ said 401.` for a wrong key, `The map service timed out.`). It never holds the position, the key or the address. If the shopper's lookup reached no service at all, both providers appear. Search the Render logs for `Location lookup failed`.
+- A busy moment or both services failing shows shoppers "Location lookup isn't available right now" and they type their city and PIN code. Nothing else is affected. A daily-limit stop (`said 429`) clears at midnight UTC or by moving to a paid LocationIQ plan.
+- **Adding another service** (for example a Nominatim you host): add `providers/<name>/` that passes `geocoder.contract.ts`, add its name to the list in `config/settings.ts` and a line in `geocoder.choice.ts`, and set its key as a host secret. The credit under the button names LocationIQ, so change it if LocationIQ is removed.
+- `GEOCODING_PROVIDERS` containing `fake` invents addresses for development and tests. The API refuses to start with it in production.
 - A person's position is never stored or logged. Do not add it to a log line while debugging.
 
 ## 7d. Payments (Razorpay, spec 007)

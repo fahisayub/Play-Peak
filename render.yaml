@@ -72,6 +72,11 @@ services:
         sync: false
       - key: S3_PUBLIC_URL
         sync: false
+      # "Use my location": LocationIQ first, the public OpenStreetMap server if it cannot answer (spec 009).
+      - key: GEOCODING_PROVIDERS
+        value: locationiq,nominatim
+      - key: LOCATIONIQ_API_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_FALLBACK_MODEL

@@ -45,6 +45,14 @@ const valueOf = (element: HTMLElement) => (element as HTMLInputElement).value;
 const press = () => userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
 
 describe('Use my location', () => {
+  it('credits the lookup service and the map data, as their terms ask (LOC-14)', () => {
+    render(<UseMyLocation onFound={vi.fn()} />);
+    const service = screen.getByRole('link', { name: 'LocationIQ.com' });
+    const data = screen.getByRole('link', { name: 'OpenStreetMap contributors' });
+    expect(service.getAttribute('href')).toBe('https://locationiq.com');
+    expect(data.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright');
+  });
+
   it('asks the browser for nothing until the button is pressed', () => {
     render(<UseMyLocation onFound={vi.fn()} />);
     expect(isOff(screen.getByRole('button', { name: 'Use my location' }))).toBe(false);
