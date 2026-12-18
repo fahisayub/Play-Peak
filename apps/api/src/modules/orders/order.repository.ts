@@ -54,6 +54,8 @@ export interface OrderRecord extends OrderPricing {
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: Date }[];
   paymentId: string;
+  /** How it was paid (`upi`, `card`, …), when the provider told us. */
+  paymentMethod?: string;
   createdAt: Date;
 }
 

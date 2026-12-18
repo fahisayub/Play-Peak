@@ -51,7 +51,7 @@ const address = {
   pin: '682001',
   country: 'IN',
 };
-const providers = [{ id: 'fake', label: 'Test payment' }];
+const providers = [{ id: 'fake', label: 'Test payment', mode: 'demo' as const }];
 
 beforeEach(() => {
   push.mockReset();

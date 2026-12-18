@@ -5,20 +5,27 @@ import type { AddressData } from '@/features/addresses/address-types';
 import { requireUser } from '@/features/auth/server-session';
 import type { CartData } from '@/features/cart/cart-types';
 import { CheckoutScreen } from '@/features/checkout/checkout-screen';
-import type { ProviderData } from '@/features/checkout/checkout-types';
+import type { OpenPaymentData, ProviderData } from '@/features/checkout/checkout-types';
 import { AccountDataUnavailableError, readSignedIn } from '@/lib/api/signed-in-read';
 import { privatePageMetadata } from '@/lib/seo/page-metadata';
 
 export const metadata = privatePageMetadata('Check out');
 
 async function load() {
-  const [cart, addresses, providers] = await Promise.all([
+  const [cart, addresses, providers, open] = await Promise.all([
     readSignedIn<CartData>('/api/v1/cart', '/checkout'),
     readSignedIn<AddressData[]>('/api/v1/addresses', '/checkout'),
     readSignedIn<ProviderData[]>('/api/v1/payment-providers', '/checkout'),
+    // Only a notice: if it cannot be read, checkout still works, and the shop refuses a second open payment anyway.
+    readSignedIn<OpenPaymentData | null>('/api/v1/payments/open', '/checkout').catch(() => null),
   ]);
   if (!cart || !addresses || !providers) throw new AccountDataUnavailableError('/checkout');
-  return { cart: cart.data, addresses: addresses.data, providers: providers.data };
+  return {
+    cart: cart.data,
+    addresses: addresses.data,
+    providers: providers.data,
+    openPayment: open?.data ?? null,
+  };
 }
 
 export default async function CheckoutPage() {

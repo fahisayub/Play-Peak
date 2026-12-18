@@ -40,4 +40,6 @@ export interface OrderData extends OrderSummaryData {
     country: string;
   };
   statusHistory: { status: OrderStatus; at: string }[];
+  /** How it was paid, when known. */
+  paymentMethod?: string | null;
 }

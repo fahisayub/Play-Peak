@@ -1,4 +1,4 @@
-import { formatDate, canCancelOrder } from '@playpeak/shared';
+import { formatDate, canCancelOrder, paidByLine } from '@playpeak/shared';
 import { OrderGiftNote } from '@/features/gift/order-gift-note';
 import { CancelOrderButton } from './cancel-order-button';
 import { OrderAddress } from './order-address';
@@ -19,7 +19,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function OrderDetail({ order }: { order: OrderData }) {
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-ink-soft">Placed {formatDate(order.createdAt)}</p>
+      <p className="text-ink-soft">
+        Placed {formatDate(order.createdAt)}
+        {paidByLine(order.paymentMethod) ? `. ${paidByLine(order.paymentMethod)}.` : ''}
+      </p>
       <Section title="Progress">
         <OrderTimeline order={order} />
       </Section>

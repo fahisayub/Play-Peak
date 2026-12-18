@@ -68,6 +68,14 @@ export default function PrivacyPage() {
         </table>
       </div>
       <p>We never ask for your child&apos;s name or birthday, and we never receive card details.</p>
+      <h2>Paying</h2>
+      <p>
+        Payments are taken by Razorpay, in a window of theirs. To save you typing, we pass Razorpay
+        the name and phone number from your address, your email, and the amount. Your card, UPI and
+        bank details go to Razorpay and never reach us. We keep only whether the payment worked, how
+        you paid (for example UPI or card), the amount and Razorpay&rsquo;s reference for it, so we
+        can show your order and return your money if an order is cancelled.
+      </p>
       <h2>Use my location</h2>
       <p>
         On the address form, &ldquo;Use my location&rdquo; fills in your city, state and PIN code.
