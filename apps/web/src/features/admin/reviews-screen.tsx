@@ -18,7 +18,7 @@ const FILTER_LABEL: Record<ReviewStatus, string> = {
   rejected: 'Not published',
 };
 
-/** Opens on waiting reviews, oldest first. The words cannot be edited; only publish or reject (SCREENS.md). */
+/** Opens on waiting reviews, oldest first. The words cannot be edited; only publish or reject (docs/SCREENS.md). */
 export function ReviewsScreen() {
   const [status, setStatus] = useState<ReviewStatus>('pending');
   const list = usePagedList<AdminReview>(`/api/v1/admin/reviews?limit=20&status=${status}`);

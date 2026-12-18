@@ -2,7 +2,7 @@
 
 **Status: confirmed, 2026-12-15.** Direction "Cut-paper peak", approved from the preview page. Any later change is made here first, then in code, and recorded in `DECISIONS.md`.
 
-`PRD.md` wins over this file on what the product does. This file wins on how it looks.
+`docs/PRD.md` wins over this file on what the product does. This file wins on how it looks.
 
 ## 1. Principles
 
@@ -120,7 +120,7 @@ Rules: sentence case everywhere. No tracked capitals. No italic word inside a he
 
 ## 4. Spacing and layout
 
-The **responsive standard** (spec 006). Every screen follows it, in Chrome-based browsers, Firefox and Safari alike. `SCREENS.md` section 8 says what each screen does; this section says the rules.
+The **responsive standard** (spec 006). Every screen follows it, in Chrome-based browsers, Firefox and Safari alike. `docs/SCREENS.md` section 8 says what each screen does; this section says the rules.
 
 **Spacing**
 

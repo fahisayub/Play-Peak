@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PaymentProofError, type PaymentProvider, type StartedPayment } from './payment.port';
 
-/** Every PaymentProvider adapter must pass this suite (RULES.md §5). */
+/** Every PaymentProvider adapter must pass this suite (docs/RULES.md §5). */
 export function paymentProviderContract(
   name: string,
   create: () => PaymentProvider,

@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<RawParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const filters = parseFilters(await searchParams);
-  // A filtered address points at the plain list; only the page number is part of the canonical (SEO.md section 4).
+  // A filtered address points at the plain list; only the page number is part of the canonical (docs/SEO.md section 4).
   const path = hasAnyFilter(filters) ? '/products' : listHref('/products', { page: filters.page });
   return pageMetadata({
     title: titleWithPage(TITLE, filters.page),

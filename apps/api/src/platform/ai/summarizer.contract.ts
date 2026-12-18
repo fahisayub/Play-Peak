@@ -13,7 +13,7 @@ const REVIEWS: SummarizeInput['reviews'] = [
   { rating: 4, body: 'A little loud, but the children asked to play again.' },
 ];
 
-/** Every ReviewSummarizer adapter must pass this suite (RULES.md §5). */
+/** Every ReviewSummarizer adapter must pass this suite (docs/RULES.md §5). */
 export function summarizerContract(name: string, create: () => ReviewSummarizer): void {
   describe(`ReviewSummarizer contract: ${name}`, () => {
     it('answers in the shape the shop checks, and the answer passes the checks', async () => {

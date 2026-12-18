@@ -130,7 +130,7 @@ class MongoProductRepository implements ProductRepository {
 
   async addIfMissing(input: ProductInput): Promise<boolean> {
     const document = toDocument(input);
-    // Check the same rules as an admin save before writing (DATA-MODEL.md: Mongoose mirrors Zod).
+    // Check the same rules as an admin save before writing (docs/DATA-MODEL.md: Mongoose mirrors Zod).
     await new this.Product(document).validate();
     const result = await this.Product.updateOne(
       { sku: input.sku },
@@ -215,6 +215,6 @@ class MongoProductRepository implements ProductRepository {
   }
 }
 
-/** A class, so each method is its own function under the 50-line limit (RULES.md §2). */
+/** A class, so each method is its own function under the 50-line limit (docs/RULES.md §2). */
 export const createMongoProductRepository = (connection: Connection): ProductRepository =>
   new MongoProductRepository(connection);

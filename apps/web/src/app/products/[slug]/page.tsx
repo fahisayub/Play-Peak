@@ -14,7 +14,7 @@ import { breadcrumbJsonLd, type Crumb } from '@/lib/seo/structured-data';
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Description: the facts, then the start of the written description (SEO.md section 3). */
+/** Description: the facts, then the start of the written description (docs/SEO.md section 3). */
 function describe(product: NonNullable<Awaited<ReturnType<typeof fetchProduct>>>): string {
   const facts = factsLine(product);
   return `${facts}. ${product.description}`.slice(0, 155).trimEnd();
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * Unknown and archived products are a real 404, decided before anything streams: no `loading.tsx` sits above
- * this page and the product is read first (SEO.md section 7).
+ * this page and the product is read first (docs/SEO.md section 7).
  */
 export default async function ProductPage({ params }: Props) {
   const product = await fetchProduct((await params).slug);

@@ -5,7 +5,7 @@ const RECORD_ID = /\/[a-f\d]{24}(?=\/|$)/gi;
 
 /**
  * The page address as an analytics tool may see it: the search words and the child's age are removed, and so
- * are record ids (OPERATIONS.md section 7). The other filters stay, because they say what shoppers look for.
+ * are record ids (docs/OPERATIONS.md section 7). The other filters stay, because they say what shoppers look for.
  */
 export function cleanPath(path: string): string {
   const url = new URL(path, 'https://shop.invalid');
@@ -25,6 +25,6 @@ const RECORDABLE = [
   /^\/(about|contact|privacy|terms|shipping-returns)$/,
 ];
 
-/** Clarity records screens only where no account or payment detail can show (OPERATIONS.md section 7). */
+/** Clarity records screens only where no account or payment detail can show (docs/OPERATIONS.md section 7). */
 export const mayRecord = (path: string): boolean =>
   RECORDABLE.some((pattern) => pattern.test(new URL(path, 'https://shop.invalid').pathname));

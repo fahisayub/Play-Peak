@@ -37,7 +37,7 @@ There is no staging server in version 1.
 | `NEXT_PUBLIC_SENTRY_DSN` (needed at build) | Web | No |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDERS`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` (needed at build) | Web | No |
 
-Each app validates its settings at start and stops with the missing name. `.env.example` lists all: secrets are empty and safe local defaults are filled in. In development the settings live in one `.env` at the repository root (Q44); in production they are set in Render. The backup job's settings (`BACKUP_*`) are GitHub Actions secrets. `SETUP.md` says where each value comes from. Leaving an analytics or Sentry setting empty switches that tool off; web settings take effect at the next build.
+Each app validates its settings at start and stops with the missing name. `.env.example` lists all: secrets are empty and safe local defaults are filled in. In development the settings live in one `.env` at the repository root (Q44); in production they are set in Render. The backup job's settings (`BACKUP_*`) are GitHub Actions secrets. `docs/SETUP.md` says where each value comes from. Leaving an analytics or Sentry setting empty switches that tool off; web settings take effect at the next build.
 
 ## 3. Deploy
 
@@ -169,4 +169,4 @@ The free plan has no shell, so the seed and migrations run from a trusted machin
 | Orders missing after payment | Admin, Payments: find the payment, **Check with the provider now**; then webhook delivery in Razorpay's dashboard and the sweep's last run in GitHub Actions; replay |
 | Shopper says they were charged and have no order | Search Admin, Payments by their email: a payment `Waiting` or `Refund due` explains it; check it and the sweep or refund finishes it |
 | Bad release | Roll back (§3) |
-| Leaked secret | Rotate, end sessions, follow `SECURITY.md` §5 |
+| Leaked secret | Rotate, end sessions, follow `docs/SECURITY.md` §5 |

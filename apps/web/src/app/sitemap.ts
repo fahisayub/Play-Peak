@@ -17,7 +17,7 @@ const STATIC_PAGES = [
   '/contact',
 ];
 
-/** Reads the list page by page until the last one (API.md section 3). */
+/** Reads the list page by page until the last one (docs/API.md section 3). */
 async function allProducts(): Promise<ProductCardData[]> {
   const first = await fetchProducts({ page: 1 }, PAGE_SIZE);
   const rest = await Promise.all(
@@ -30,7 +30,7 @@ async function allProducts(): Promise<ProductCardData[]> {
 
 /**
  * Home, the list, categories, products that are not archived (with their last change), About and the
- * information pages. Empty while the demo is not meant to be found (SEO.md section 1). No filtered or private addresses.
+ * information pages. Empty while the demo is not meant to be found (docs/SEO.md section 1). No filtered or private addresses.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!SITE_INDEXABLE) return [];

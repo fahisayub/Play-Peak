@@ -2,7 +2,7 @@ import { absoluteUrl } from '@/lib/seo/site';
 import type { ProductDetailData } from './catalogue-types';
 
 /**
- * The Product description for search engines (SEO.md section 6). Every value matches what the page shows.
+ * The Product description for search engines (docs/SEO.md section 6). Every value matches what the page shows.
  * `aggregateRating` appears only when there is a published review, and shipping or return details are
  * left out until real policies exist.
  */

@@ -109,7 +109,7 @@ async function describeChanges(
 }
 
 /**
- * Who is on the team and what role each person has (specs/001). Every change runs in one transaction that holds the
+ * Who is on the team and what role each person has (docs/specs/001). Every change runs in one transaction that holds the
  * team lock, so the shop can never be left without an admin and every change leaves a record.
  */
 export function createTeamService(deps: TeamServiceDeps): TeamService {

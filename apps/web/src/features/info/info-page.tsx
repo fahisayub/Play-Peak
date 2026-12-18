@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Container } from '@/components/container';
 import { isPlaceholder } from './business-details';
 
-/** Plain heading and text for the About and information pages (SCREENS.md section 5). */
+/** Plain heading and text for the About and information pages (docs/SCREENS.md section 5). */
 export function InfoPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Container className="max-w-[760px] py-10 md:py-14">

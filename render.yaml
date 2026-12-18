@@ -1,10 +1,10 @@
-# Render blueprint: ONE free service that runs the web app and the API together (spec 008, OPERATIONS.md section 3).
+# Render blueprint: ONE free service that runs the web app and the API together (spec 008, docs/OPERATIONS.md section 3).
 # `node scripts/start.mjs` starts the API on an internal port (the one in API_URL), waits for its health check, then
 # starts the web app on Render's public PORT. The browser only ever talks to the shop's address; the web app forwards
 # `/api/*` to the API inside the service, so the API is not reachable from outside.
 # Values marked `sync: false` are typed into the Render dashboard once; nothing secret lives in this file.
 # NOT YET TRIED on Render: the first deploy (Build plan task 2.7) is where this is proved, and any fix is recorded in DECISIONS.md.
-# Deploys start only when the GitHub checks pass (OPERATIONS.md section 3). Both programs run on Node; Bun is used only to install and build.
+# Deploys start only when the GitHub checks pass (docs/OPERATIONS.md section 3). Both programs run on Node; Bun is used only to install and build.
 
 services:
   - type: web
@@ -56,7 +56,7 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
       # The API will not start without it. Use any random string at first and replace it with the real one
-      # after the webhook is registered (OPERATIONS.md section 3a, step 8).
+      # after the webhook is registered (docs/OPERATIONS.md section 3a, step 8).
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
       # Pictures. `S3_PUBLIC_URL` is also the one address the web app may resize pictures from.

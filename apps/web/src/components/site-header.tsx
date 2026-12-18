@@ -10,7 +10,7 @@ const navLink =
   'hidden min-h-11 items-center px-3 font-semibold text-ink no-underline hover:underline lg:flex';
 
 /**
- * Wordmark, search, "Shop", "About", cart and the account menu (SCREENS.md section 4). The header is static,
+ * Wordmark, search, "Shop", "About", cart and the account menu (docs/SCREENS.md section 4). The header is static,
  * so pages can still be cached; the account part asks who is signed in once the page has loaded.
  */
 export function SiteHeader() {

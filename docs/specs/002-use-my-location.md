@@ -68,7 +68,7 @@ A "Use my location" button on the address form fills **City, State and PIN code*
 
 ## Non-functional requirements
 
-- **Security and privacy:** see LOC-11 to LOC-14. The server calls one fixed host with numbers only, so a caller cannot steer it elsewhere. The answer from the map service is checked with a schema before use (`RULES.md` §6) and only three small text fields leave the adapter. The fake provider is refused in production, like the fake payment.
+- **Security and privacy:** see LOC-11 to LOC-14. The server calls one fixed host with numbers only, so a caller cannot steer it elsewhere. The answer from the map service is checked with a schema before use (`docs/RULES.md` §6) and only three small text fields leave the adapter. The fake provider is refused in production, like the fake payment.
 - **Performance:** one extra request only on a press. The map service gets 5 seconds, then we give up. Repeated spots within the same 11 metres are answered from a small in-memory cache for 24 hours (the Nominatim policy asks for caching); it holds no person, only rounded spot to city, state and PIN.
 - **Accessibility and responsiveness:** LOC-16. The message sits under the button inside the form column, wraps on a phone.
 - **SEO:** none; private pages.
@@ -92,7 +92,7 @@ A "Use my location" button on the address form fills **City, State and PIN code*
 No stored data changes. Nothing is added to `addresses`, and no collection is added.
 
 - `POST /api/v1/addresses/locate`, signed in (S), body `{ lat, lng }` numbers. 200 `{ data: { city, state, pin } }` where each is text or `null` (at least one is text). Errors: 400 `VALIDATION_ERROR` (not numbers, out of range, outside India); 401; 404 `NOT_FOUND` (no address there); 429 `RATE_LIMITED`; 503 `LOOKUP_UNAVAILABLE`.
-- A new error code `LOOKUP_UNAVAILABLE` (503) in `packages/shared` and `API.md` §1.
+- A new error code `LOOKUP_UNAVAILABLE` (503) in `packages/shared` and `docs/API.md` §1.
 - A new setting `GEOCODING_PROVIDER` (`nominatim`, or `fake` outside production), default `nominatim`, in `.env.example`.
 - `packages/shared`: `locateAddressBody`, `LocatedAddress`, `INDIA_BOUNDS`, and `matchIndianState(name)`.
 
@@ -116,7 +116,7 @@ No stored data changes. Nothing is added to `addresses`, and no collection is ad
 
 | ID | Question | Taken |
 | --- | --- | --- |
-| Q61 | Who turns the spot into an address: our API behind a port, or the browser calling a map service directly | Our API behind a port. It keeps the browser talking only to its own address, lets us limit, cache and validate, and makes the service replaceable (`RULES.md` §5) |
+| Q61 | Who turns the spot into an address: our API behind a port, or the browser calling a map service directly | Our API behind a port. It keeps the browser talking only to its own address, lets us limit, cache and validate, and makes the service replaceable (`docs/RULES.md` §5) |
 | Q62 | Which service for version 1 | OpenStreetMap Nominatim public server: free, no account, fine for a demo shop. Move to a keyed or self-hosted service before real sales |
 | Q63 | Fill State as well as City and PIN, and refuse places outside India | Yes to both. A city with a blank State would not save, and the shop delivers in India only |
 | Q64 | How the location is treated | Sent only after the press, in a POST body, rounded to about 11 metres, never stored or logged, stated on the privacy page |

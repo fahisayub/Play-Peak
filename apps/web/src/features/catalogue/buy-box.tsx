@@ -18,7 +18,7 @@ interface BuyBoxProps {
 
 /**
  * Quantity and "Add to cart". A game already in the cart shows how many, with a link to the cart
- * (SCREENS.md, Product page); the quantity chosen is added on top, up to the stock and the limit per game.
+ * (docs/SCREENS.md, Product page); the quantity chosen is added on top, up to the stock and the limit per game.
  */
 export function BuyBox({ productId, slug, inStock, stock }: BuyBoxProps) {
   const [quantity, setQuantity] = useState(1);

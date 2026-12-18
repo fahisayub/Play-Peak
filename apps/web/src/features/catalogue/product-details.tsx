@@ -17,7 +17,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/** Everything beside the picture, in the order SCREENS.md gives: name, price, stage, facts, warning, buy, description. */
+/** Everything beside the picture, in the order docs/SCREENS.md gives: name, price, stage, facts, warning, buy, description. */
 export function ProductDetails({ product }: { product: ProductDetailData }) {
   return (
     <div className="flex flex-col gap-3 md:gap-4">

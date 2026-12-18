@@ -12,7 +12,7 @@ import type { AdminCategory } from './admin-types';
 
 const PATH = '/api/v1/admin/categories';
 
-/** Categories with their product counts: add, rename in place, delete (SCREENS.md section 7). */
+/** Categories with their product counts: add, rename in place, delete (docs/SCREENS.md section 7). */
 export function CategoriesScreen() {
   const [rows, setRows] = useState<AdminCategory[] | null>(null);
   const [error, setError] = useState<string | null>(null);

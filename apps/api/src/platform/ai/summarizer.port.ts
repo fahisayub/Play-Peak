@@ -39,7 +39,7 @@ export interface SummarizerAnswer {
 }
 
 /**
- * Our interface for writing a review summary. Only an adapter knows which service does it (ARCHITECTURE.md §3).
+ * Our interface for writing a review summary. Only an adapter knows which service does it (docs/ARCHITECTURE.md §3).
  * An adapter must not put review text or a key in an error, a log or a report.
  */
 export interface ReviewSummarizer {

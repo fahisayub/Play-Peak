@@ -1,4 +1,4 @@
-// The one start command for the live service: `node scripts/start.mjs` (spec 008, OPERATIONS.md section 3).
+// The one start command for the live service: `node scripts/start.mjs` (spec 008, docs/OPERATIONS.md section 3).
 // The host gives one public port in `PORT`; the web app uses it, and the API stays inside on the port in `API_URL`.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';

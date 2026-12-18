@@ -10,7 +10,7 @@ import { confirmPayment, placeOrder } from './checkout-requests';
 import type { PaymentChoice, PlacedData } from './checkout-types';
 import { PAYMENT_LAUNCHERS } from './payment-launchers';
 
-/** The cart changed or something sold out: the shopper must go back to the cart (SCREENS.md, Checkout). */
+/** The cart changed or something sold out: the shopper must go back to the cart (docs/SCREENS.md, Checkout). */
 const CART_CODES = new Set([
   'CART_CHANGED',
   'OUT_OF_STOCK',

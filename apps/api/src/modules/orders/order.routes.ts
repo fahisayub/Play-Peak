@@ -8,7 +8,7 @@ import type { OrderController } from './order.controller';
 
 const SIGNED_IN_PER_MINUTE = 120;
 
-/** Order history, detail and cancel: the signed-in person's own orders only (API.md §6). */
+/** Order history, detail and cancel: the signed-in person's own orders only (docs/API.md §6). */
 export function orderRoutes(
   controller: OrderController,
   identity: IdentityProvider,

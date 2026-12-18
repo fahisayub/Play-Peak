@@ -33,12 +33,12 @@ export function createBetterAuth(connection: Connection, settings: BetterAuthSet
     session: {
       expiresIn: SESSION_DAYS * ONE_DAY_SECONDS,
       updateAge: ONE_DAY_SECONDS,
-      // A cached session would keep a disabled customer signed in (DATA-MODEL.md §1).
+      // A cached session would keep a disabled customer signed in (docs/DATA-MODEL.md §1).
       cookieCache: { enabled: false },
     },
     user: { additionalFields: { closedAt: { type: 'date', required: false, input: false } } },
     plugins: [admin({ defaultRole: 'shopper', adminRoles: ['admin'] })],
-    // Limits are applied once, in Express (API.md §1), so they are counted in one place.
+    // Limits are applied once, in Express (docs/API.md §1), so they are counted in one place.
     rateLimit: { enabled: false },
     advanced: {
       cookiePrefix: 'playpeak',

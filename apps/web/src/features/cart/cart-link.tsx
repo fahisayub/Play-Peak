@@ -4,7 +4,7 @@ import { ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { useCartCount } from './use-cart-count';
 
-/** The header's cart: an icon, with the number of games when there are any (SCREENS.md section 4). */
+/** The header's cart: an icon, with the number of games when there are any (docs/SCREENS.md section 4). */
 export function CartLink() {
   const count = useCartCount();
   const label = count ? `Cart, ${count} ${count === 1 ? 'game' : 'games'}` : 'Cart';

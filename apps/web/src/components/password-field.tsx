@@ -11,7 +11,7 @@ interface PasswordFieldProps extends Omit<ComponentProps<'input'>, 'type'> {
   hint?: string;
 }
 
-/** Password with a show/hide control (SCREENS.md sign up). The control is at least 44px. */
+/** Password with a show/hide control (docs/SCREENS.md sign up). The control is at least 44px. */
 export function PasswordField({ label = 'Password', error, hint, ...props }: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
   return (

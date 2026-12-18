@@ -3,7 +3,7 @@ import { DEFAULT_COUNTRY, TEXT_LIMITS } from '../limits';
 import { INDIAN_STATES } from '../indian-states';
 import { text } from './common';
 
-/** Entered as 10 digits, stored with the country code (DATA-MODEL.md §2). */
+/** Entered as 10 digits, stored with the country code (docs/DATA-MODEL.md §2). */
 const phone = z
   .string({ error: 'Enter a 10-digit phone number.' })
   .transform((value) => value.replace(/[\s-]/g, '').replace(/^\+91/, ''))

@@ -26,7 +26,7 @@ function Bead({ step }: { step: TimelineStep }) {
 }
 
 /**
- * The order's steps as beads on one line, ticked as each is reached (SCREENS.md, Order detail). The line fills
+ * The order's steps as beads on one line, ticked as each is reached (docs/SCREENS.md, Order detail). The line fills
  * up to the latest step. Each date is day and month only, to fit a phone; the full time is in its tooltip. A step still to come has no words under it: only a screen reader is told it is pending.
  */
 export function OrderTimeline({ order }: { order: OrderData }) {

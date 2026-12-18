@@ -23,7 +23,7 @@ async function refusedWith(promise: Promise<unknown>): Promise<string> {
   }
 }
 
-/** Every IdentityProvider adapter must pass this suite (Q47, RULES.md §5). */
+/** Every IdentityProvider adapter must pass this suite (Q47, docs/RULES.md §5). */
 export function identityProviderContract(
   name: string,
   create: () => Promise<IdentityHarness>,

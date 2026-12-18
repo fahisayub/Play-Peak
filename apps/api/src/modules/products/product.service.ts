@@ -34,7 +34,7 @@ export interface ProductService {
   closest(query: ClosestProductsQuery): Promise<ClosestResult>;
 }
 
-/** How many games each heading of the empty result screen shows (SCREENS.md, Q43). */
+/** How many games each heading of the empty result screen shows (docs/SCREENS.md, Q43). */
 const CLOSEST_LIMIT = 3;
 
 /** Turns a request into a filter. A category slug that does not exist matches nothing, so it gives `null`. */

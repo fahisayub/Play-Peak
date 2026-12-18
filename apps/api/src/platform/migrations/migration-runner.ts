@@ -1,7 +1,7 @@
 import { Schema, type Connection } from 'mongoose';
 import { baseSchemaOptions } from '../database/schema-options';
 
-/** One numbered change to existing data, run once (DATA-MODEL.md §7). */
+/** One numbered change to existing data, run once (docs/DATA-MODEL.md §7). */
 export interface Migration {
   /** Sortable and never reused, for example `0001-add-gtin-index`. */
   id: string;

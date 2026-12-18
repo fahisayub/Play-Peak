@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 interface ProductImageProps {
   src: string | null;
   alt: string;
-  /** How wide the picture is drawn at each screen width, so a phone is sent a small copy (spec 006, DESIGN.md section 4). */
+  /** How wide the picture is drawn at each screen width, so a phone is sent a small copy (spec 006, docs/DESIGN.md section 4). */
   sizes: string;
   className?: string;
   priority?: boolean;
@@ -19,7 +19,7 @@ interface ProductImageProps {
  * The one place a product picture is drawn, so the way it is served can change in one file. Next.js makes copies
  * sized for the screen from the original in storage. If its image service cannot (a storage address it is not set
  * up for, or it is down), the original is shown as it is: a large picture is better than none. The picture is always
- * shown whole on the card colour, never cropped through the box art (DESIGN.md section 8).
+ * shown whole on the card colour, never cropped through the box art (docs/DESIGN.md section 8).
  */
 export function ProductImage({
   src,

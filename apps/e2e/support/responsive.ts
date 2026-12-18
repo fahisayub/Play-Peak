@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 /**
- * Measuring for the responsive standard (DESIGN.md section 4, spec 006). Every check reads positions and styles
+ * Measuring for the responsive standard (docs/DESIGN.md section 4, spec 006). Every check reads positions and styles
  * from the page, never the scroll width: `html` and `body` clip sideways overflow, so the scroll width hides it.
  * Each check returns short sentences about what is wrong; an empty list means the page meets the standard.
  */

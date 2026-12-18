@@ -18,7 +18,7 @@ interface RowProps {
   onRemoved: (id: string) => void;
 }
 
-/** A role drop-down and a Remove button. Your own row has neither: ask another admin (specs/001). */
+/** A role drop-down and a Remove button. Your own row has neither: ask another admin (docs/specs/001). */
 export function TeamMemberRow({ member, isMe, onChanged, onRemoved }: RowProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);

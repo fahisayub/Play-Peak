@@ -30,7 +30,7 @@ export interface ImportReport {
   documents: number;
 }
 
-/** True when the database has any document at all, which is the one case a restore refuses (OPERATIONS.md section 5). */
+/** True when the database has any document at all, which is the one case a restore refuses (docs/OPERATIONS.md section 5). */
 export async function hasDocuments(db: Db): Promise<boolean> {
   for (const { name } of await db.listCollections({}, { nameOnly: true }).toArray()) {
     if (!name.startsWith('system.') && (await db.collection(name).estimatedDocumentCount()) > 0)

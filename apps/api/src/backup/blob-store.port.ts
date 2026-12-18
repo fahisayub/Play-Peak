@@ -1,4 +1,4 @@
-/** Where backups are kept: a private bucket, separate from the product pictures (OPERATIONS.md section 5). */
+/** Where backups are kept: a private bucket, separate from the product pictures (docs/OPERATIONS.md section 5). */
 export interface BlobStore {
   put(key: string, body: Buffer): Promise<void>;
   get(key: string): Promise<Buffer | null>;

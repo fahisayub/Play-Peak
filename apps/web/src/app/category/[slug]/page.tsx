@@ -27,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 /**
  * An unknown category is a real 404, decided before anything streams: no `loading.tsx` wraps this page and the
- * check comes first (SEO.md section 7).
+ * check comes first (docs/SEO.md section 7).
  */
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;

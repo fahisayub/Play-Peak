@@ -30,7 +30,7 @@ function Reserved({ free }: { free: number }) {
   );
 }
 
-/** What is wrong with this line, in words (SCREENS.md, Cart). */
+/** What is wrong with this line, in words (docs/SCREENS.md, Cart). */
 function Problems({ line, currency }: { line: CartLineData; currency: string }) {
   if (line.problems.includes('UNAVAILABLE')) {
     return (

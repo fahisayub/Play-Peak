@@ -5,4 +5,4 @@ coverage
 bun.lock
 seed/
 *.md
-specs/
+docs/specs/

@@ -7,7 +7,7 @@ const ADMIN_PER_MINUTE = 300;
 
 /**
  * The router every `/admin` route hangs off. The staff check runs first and covers everything added to it, and each
- * route then names its own permission with `requirePermission` (API.md §9). A visitor gets 401, a shopper 403.
+ * route then names its own permission with `requirePermission` (docs/API.md §9). A visitor gets 401, a shopper 403.
  */
 export function createAdminRouter(identity: IdentityProvider, internalKey: string): Router {
   const router = Router();

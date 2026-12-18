@@ -1,4 +1,4 @@
-/** States and union territories an address may use (DATA-MODEL.md, addresses). */
+/** States and union territories an address may use (docs/DATA-MODEL.md, addresses). */
 export const INDIAN_STATES = [
   'Andaman and Nicobar Islands',
   'Andhra Pradesh',

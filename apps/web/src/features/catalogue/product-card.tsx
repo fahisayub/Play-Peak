@@ -7,7 +7,7 @@ import { ProductImage } from './product-image';
 import { Rating } from './rating';
 import { StageBadge } from './stage-badge';
 
-/** The fit block: the stage, then labelled Players and Play time. Labels are words, never icons alone (DESIGN.md section 5). */
+/** The fit block: the stage, then labelled Players and Play time. Labels are words, never icons alone (docs/DESIGN.md section 5). */
 function FitBlock({ product }: { product: ProductCardData }) {
   return (
     <div className="flex flex-col gap-2 border-t border-rule pt-2.5">
@@ -35,7 +35,7 @@ interface ProductCardProps {
   priority?: boolean;
 }
 
-/** The whole card is one link to the product (DESIGN.md section 5). */
+/** The whole card is one link to the product (docs/DESIGN.md section 5). */
 export function ProductCard({ product, index = 0, priority }: ProductCardProps) {
   return (
     <li

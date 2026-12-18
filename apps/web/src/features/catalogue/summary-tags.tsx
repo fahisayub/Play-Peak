@@ -8,7 +8,7 @@ const ICON_COLOUR: Record<SummaryTone, string> = {
   watch: 'text-red',
 };
 
-/** The tags as chips: an icon and the words, never colour alone (DESIGN.md, Customers say). */
+/** The tags as chips: an icon and the words, never colour alone (docs/DESIGN.md, Customers say). */
 export function SummaryTags({ tags, label }: { tags: SummaryTagView[]; label: string }) {
   if (tags.length === 0) return null;
   return (

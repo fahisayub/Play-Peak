@@ -1,7 +1,7 @@
 import { pino, type Logger as PinoLogger } from 'pino';
 import type { LogFields, Logger } from '../../logger.port';
 
-/** Anything with these names is hidden before it is written (SECURITY.md: no secrets or addresses in logs). */
+/** Anything with these names is hidden before it is written (docs/SECURITY.md: no secrets or addresses in logs). */
 const REDACTED_PATHS = [
   'password',
   'newPassword',

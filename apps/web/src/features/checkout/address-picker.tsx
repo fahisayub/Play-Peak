@@ -13,7 +13,7 @@ interface AddressPickerProps {
   onAdded: (address: AddressData) => void;
 }
 
-/** Saved addresses to choose from, and "Add new" that opens the address form right here (SCREENS.md, Checkout). */
+/** Saved addresses to choose from, and "Add new" that opens the address form right here (docs/SCREENS.md, Checkout). */
 export function AddressPicker({ addresses, selectedId, onSelect, onAdded }: AddressPickerProps) {
   const [adding, setAdding] = useState(addresses.length === 0);
   const full = addresses.length >= ADDRESSES_PER_USER;

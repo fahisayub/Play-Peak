@@ -1,5 +1,5 @@
 /**
- * The events the shop sends (OPERATIONS.md section 7). Details hold only public facts: a product's address name, a quantity,
+ * The events the shop sends (docs/OPERATIONS.md section 7). Details hold only public facts: a product's address name, a quantity,
  * an age stage. Never a name, email, address, order number, search text or review words.
  */
 export type AnalyticsEvent =
@@ -26,7 +26,7 @@ export interface Analytics {
   forget(): void;
 }
 
-/** What an adapter is built from. Each tool has its own id setting (OPERATIONS.md section 2). */
+/** What an adapter is built from. Each tool has its own id setting (docs/OPERATIONS.md section 2). */
 export interface AnalyticsSettings {
   ga4MeasurementId: string;
   clarityProjectId: string;

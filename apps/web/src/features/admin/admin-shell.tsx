@@ -6,7 +6,7 @@ import { AdminMobileMenu, AdminSidebar } from './admin-sidebar';
 
 /**
  * The frame of every admin page: a yellow band so it never looks like the store, then a sidebar of the pages this
- * person may open beside the page itself (SCREENS.md section 7). Below a desktop the sidebar becomes a menu button.
+ * person may open beside the page itself (docs/SCREENS.md section 7). Below a desktop the sidebar becomes a menu button.
  */
 export function AdminShell({ role, children }: { role: UserRole; children: ReactNode }) {
   return (

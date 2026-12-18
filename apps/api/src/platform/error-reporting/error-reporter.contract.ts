@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ErrorReporter } from './error-reporter.port';
 
-/** Every ErrorReporter adapter must pass this suite (RULES.md §5). */
+/** Every ErrorReporter adapter must pass this suite (docs/RULES.md §5). */
 export function errorReporterContract(name: string, create: () => ErrorReporter): void {
   describe(`ErrorReporter contract: ${name}`, () => {
     it('accepts an Error, a string and a plain object without throwing', () => {

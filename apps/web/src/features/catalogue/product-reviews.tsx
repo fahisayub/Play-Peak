@@ -23,7 +23,7 @@ async function firstPage(slug: string) {
 
 /**
  * The average and the published reviews, then the shopper's own. If the reviews cannot be read the rest of the
- * page still works and this area says so (SCREENS.md, Product).
+ * page still works and this area says so (docs/SCREENS.md, Product).
  */
 export async function ProductReviews({ product }: { product: ProductDetailData }) {
   const [page, summary] = await Promise.all([firstPage(product.slug), readSummary(product.slug)]);

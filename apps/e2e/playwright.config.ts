@@ -5,7 +5,7 @@ import { API_URL, SERVER_ENV, STUB_URL, WEB_PORT, WEB_URL } from './support/e2e-
 const root = resolve(import.meta.dirname, '../..');
 
 /**
- * End-to-end tests (TEST-PLAN.md): a real API, a real web app and a real MongoDB replica set on their own ports.
+ * End-to-end tests (docs/TEST-PLAN.md): a real API, a real web app and a real MongoDB replica set on their own ports.
  *
  * Every browser family has to work (spec 006): Chromium (the Chrome installed on the machine), Firefox and WebKit,
  * which is the engine of Safari and of every browser on an iPhone. The two phone projects use a Pixel and an iPhone

@@ -1,8 +1,8 @@
-/* Enforces RULES.md section 3 and ARCHITECTURE.md sections 2 and 3. */
+/* Enforces docs/RULES.md section 3 and docs/ARCHITECTURE.md sections 2 and 3. */
 const API = '^apps/api/src';
 const adapterOnly = (name, packagePattern, allowedPaths) => ({
   name: `vendor-${name}-only-in-adapter`,
-  comment: `${name} may be imported only inside its adapter (RULES.md section 5).`,
+  comment: `${name} may be imported only inside its adapter (docs/RULES.md section 5).`,
   severity: 'error',
   from: { pathNot: allowedPaths.concat(['\\.test\\.ts$', '^apps/api/test/']) },
   to: { dependencyTypes: ['npm', 'npm-dev', 'npm-peer', 'npm-optional'], path: packagePattern },
@@ -60,7 +60,7 @@ module.exports = {
     },
     {
       name: 'module-entry-is-index',
-      comment: 'Another module is used only through its index.ts (RULES.md section 3).',
+      comment: 'Another module is used only through its index.ts (docs/RULES.md section 3).',
       severity: 'error',
       from: { path: `${API}/modules/([^/]+)/` },
       to: {

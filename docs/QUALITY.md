@@ -7,7 +7,7 @@
 ### Keyboard and focus
 - [ ] Everything works by keyboard, in a sensible order, with no traps
 - [ ] "Skip to content" link on every page
-- [ ] Visible focus (`DESIGN.md`), never hidden behind a pinned bar or header
+- [ ] Visible focus (`docs/DESIGN.md`), never hidden behind a pinned bar or header
 - [ ] Dialogs and the filter sheet hold focus, close with Escape and return focus to where they opened
 - [ ] After a route change, focus moves to the page heading
 

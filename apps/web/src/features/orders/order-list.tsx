@@ -3,7 +3,7 @@ import { formatDate, formatMinor } from '@playpeak/shared';
 import { STATUS_LABEL } from './order-status';
 import type { OrderSummaryData } from './order-types';
 
-/** Newest first: number, date, total and status; each row opens the order (SCREENS.md, Order history). */
+/** Newest first: number, date, total and status; each row opens the order (docs/SCREENS.md, Order history). */
 export function OrderList({ orders }: { orders: OrderSummaryData[] }) {
   return (
     <ul className="flex flex-col gap-3">

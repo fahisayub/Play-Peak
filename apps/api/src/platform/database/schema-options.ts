@@ -1,7 +1,7 @@
 import type { SchemaOptions } from 'mongoose';
 
 /**
- * Options every collection shares (DATA-MODEL.md §2): `createdAt` and `updatedAt` are set by Mongoose
+ * Options every collection shares (docs/DATA-MODEL.md §2): `createdAt` and `updatedAt` are set by Mongoose
  * and never by a client, unknown fields are dropped, and there is no hidden `__v`.
  */
 export const baseSchemaOptions = {

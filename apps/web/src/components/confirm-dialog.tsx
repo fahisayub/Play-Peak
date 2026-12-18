@@ -24,7 +24,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
 }
 
-/** One question and two buttons, the same everywhere a person is asked to confirm (DESIGN.md, dialogs). */
+/** One question and two buttons, the same everywhere a person is asked to confirm (docs/DESIGN.md, dialogs). */
 export function ConfirmDialog({
   open,
   onOpenChange,

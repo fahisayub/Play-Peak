@@ -1,6 +1,6 @@
 # Play Peak content
 
-**Status: confirmed, 2026-12-15.** Build plan step 0.2. `PRD.md` wins on behaviour, `DESIGN.md` §9 on voice. Messages for errors and empty screens are in `SCREENS.md`.
+**Status: confirmed, 2026-12-15.** Build plan step 0.2. `docs/PRD.md` wins on behaviour, `docs/DESIGN.md` §9 on voice. Messages for errors and empty screens are in `docs/SCREENS.md`.
 
 Text in `[square brackets]` is missing information that you need to supply.
 
@@ -106,7 +106,7 @@ This version of Play Peak ships nothing, so there is nothing to return. Shipping
 - **Image alt text:** the product name, then what the picture shows, such as "River Race, box and board".
 - **Age:** the number on the box. Never lower.
 
-**Image list.** `seed/products.json` lists every picture with its file, alt text, size and source address. Format, size and alt-text rules are in `QUALITY.md` and `DESIGN.md` §8. The pictures belong to their makers (`product-spec.md`); get permission or use our own before real sales.
+**Image list.** `seed/products.json` lists every picture with its file, alt text, size and source address. Format, size and alt-text rules are in `docs/QUALITY.md` and `docs/DESIGN.md` §8. The pictures belong to their makers (`docs/product-spec.md`); get permission or use our own before real sales.
 
 ## 10. Reviews
 

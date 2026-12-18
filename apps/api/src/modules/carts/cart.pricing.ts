@@ -12,7 +12,7 @@ export interface PricedEntry {
 export type BundleCategoryId = () => Promise<string | null>;
 
 /**
- * Finds the deal's category by its address, which never changes (DATA-MODEL.md). A found id is kept for good:
+ * Finds the deal's category by its address, which never changes (docs/DATA-MODEL.md). A found id is kept for good:
  * a category can only be removed when it holds no products. Not finding it is not kept, so adding it later works.
  */
 export function createBundleCategoryId(

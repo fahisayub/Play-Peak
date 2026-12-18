@@ -10,7 +10,7 @@ const SIGNATURES: Record<string, (bytes: Buffer) => boolean> = {
 /** How many bytes of the start of a file are needed to tell the three allowed types apart. */
 export const SIGNATURE_BYTES = 12;
 
-/** True when the first bytes really are the image type the file claims (API.md §9, image upload). */
+/** True when the first bytes really are the image type the file claims (docs/API.md §9, image upload). */
 export function matchesContentType(bytes: Buffer, contentType: string): boolean {
   return SIGNATURES[contentType]?.(bytes) ?? false;
 }

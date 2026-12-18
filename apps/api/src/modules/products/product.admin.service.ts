@@ -216,6 +216,6 @@ class ProductAdmin implements ProductAdminService {
   }
 }
 
-/** A class, so each method is its own function under the 50-line limit (RULES.md §2). */
+/** A class, so each method is its own function under the 50-line limit (docs/RULES.md §2). */
 export const createProductAdminService = (deps: ProductAdminDeps): ProductAdminService =>
   new ProductAdmin(deps);

@@ -118,7 +118,7 @@ Read on 2026-12-17. Google's own pages were read directly; where only third-part
 
 - **Security and privacy:** the key is read only from `GEMINI_API_KEY` on the API, sent only in the `x-goog-api-key` header, never in a URL, a log, an error, Sentry, the web app or a test fixture. Review text is untrusted input to the model; the model's text is untrusted output, shown only as text (React escapes it), never as HTML. No personal data leaves the shop. The free tier may let Google keep and read the text (Q85).
 - **Performance:** nothing added to a page view except one read of a small stored record with the reviews it already fetches (one request, one extra field). A rebuild is background work with a 15 second limit.
-- **Accessibility and responsiveness:** see "What people see". Contrast follows `DESIGN.md` tokens. Tone is never colour alone. No live region (the text does not change under the reader).
+- **Accessibility and responsiveness:** see "What people see". Contrast follows `docs/DESIGN.md` tokens. Tone is never colour alone. No live region (the text does not change under the reader).
 - **SEO:** the summary is rendered on the server, so crawlers see it. No structured data is added for it.
 - **Maintainability and portability:** a `ReviewSummarizer` port in our own types; Gemini behind one adapter; a `fake` adapter and one contract suite; the vocabulary and limits in `packages/shared`; no vendor type or error crosses the port (RULES section 5).
 
@@ -142,7 +142,7 @@ Read on 2026-12-17. Google's own pages were read directly; where only third-part
 - **`GET /products/:slug/review-summary`** (public, a separate endpoint; see "Changes made while building") answers `{ text, tags[{aspect, value, label, tone}], reviewCount, updatedAt }` or `null`. The reviews list is unchanged.
 - **Admin:** `GET /admin/review-summaries`, `PATCH /admin/review-summaries/:productId` (`{ hidden }`), `POST /admin/review-summaries/:productId/regenerate`. All need `reviews:moderate`.
 - **Settings:** `AI_PROVIDERS` (a comma-separated list, in order of use; `gemini` or `fake`; default `gemini`), `GEMINI_API_KEY` (optional), `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (optional; tried when the first model fails).
-- Docs to update when built: PRD (REV-4), API.md, DATA-MODEL.md, SCREENS.md, SECURITY.md, TEST-PLAN.md, DESIGN.md ("Customers say"), SETUP.md, privacy page.
+- Docs to update when built: PRD (REV-4), docs/API.md, docs/DATA-MODEL.md, docs/SCREENS.md, docs/SECURITY.md, docs/TEST-PLAN.md, docs/DESIGN.md ("Customers say"), docs/SETUP.md, privacy page.
 
 ## Third-party dependencies
 

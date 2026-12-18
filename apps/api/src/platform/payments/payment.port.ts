@@ -33,7 +33,7 @@ export interface Charge {
   currency: string;
 }
 
-/** What a provider tells us about a payment. No vendor payload or card data (DATA-MODEL.md §4). */
+/** What a provider tells us about a payment. No vendor payload or card data (docs/DATA-MODEL.md §4). */
 export type PaymentOutcome =
   | { status: 'completed'; providerRef: string }
   | { status: 'requires_action'; providerRef: string; clientData: Record<string, string> }

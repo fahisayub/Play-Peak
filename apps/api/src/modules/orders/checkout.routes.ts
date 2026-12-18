@@ -16,7 +16,7 @@ import type { CheckoutController } from './checkout.controller';
 const SIGNED_IN_PER_MINUTE = 120;
 const ORDERS_PER_MINUTE = 10;
 
-/** Placing an order is limited more tightly than the rest (API.md §1). */
+/** Placing an order is limited more tightly than the rest (docs/API.md §1). */
 export function checkoutRoutes(
   controller: CheckoutController,
   identity: IdentityProvider,
@@ -54,7 +54,7 @@ export function checkoutRoutes(
 
 /**
  * Provider webhooks read the raw body, because the signature covers the exact bytes. Mounted before the JSON
- * parser and outside the browser origin check; the signature is the proof (API.md §1). Our own scheduled
+ * parser and outside the browser origin check; the signature is the proof (docs/API.md §1). Our own scheduled
  * sweep is here too, for the same reason: it is no browser, and the internal key is its proof.
  */
 export function paymentWebhookRoutes(controller: CheckoutController, internalKey: string): Router {

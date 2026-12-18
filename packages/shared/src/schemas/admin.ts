@@ -166,7 +166,7 @@ export const uploadUrlBody = z.object({
 export type CreateProductBody = z.infer<typeof createProductBody>;
 export type UpdateProductBody = z.infer<typeof updateProductBody>;
 
-/** Team access (specs/001). A person is added by the email of an account they already made. */
+/** Team access (docs/specs/001). A person is added by the email of an account they already made. */
 export const teamQuery = cursorQuery(PAGE_SIZES.adminCursor.default, PAGE_SIZES.adminCursor.max);
 export const addTeamMemberBody = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email('Enter their email address.')),

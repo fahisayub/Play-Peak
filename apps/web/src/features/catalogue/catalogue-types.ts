@@ -1,4 +1,4 @@
-/** What `GET /products` returns for one card (API.md section 3). */
+/** What `GET /products` returns for one card (docs/API.md section 3). */
 export interface ProductCardData {
   id: string;
   slug: string;

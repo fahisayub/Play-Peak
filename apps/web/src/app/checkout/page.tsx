@@ -36,7 +36,7 @@ export default async function CheckoutPage() {
   } catch (error) {
     if (!(error instanceof AccountDataUnavailableError)) throw error;
   }
-  // An empty or blocked cart goes back to the cart, where the problem is explained (SCREENS.md, Checkout).
+  // An empty or blocked cart goes back to the cart, where the problem is explained (docs/SCREENS.md, Checkout).
   if (data && !data.cart.canCheckout) redirect('/cart');
   return (
     <Container className="py-8 md:py-10">

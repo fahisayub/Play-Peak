@@ -3,7 +3,7 @@ import type { ProductCardData } from './catalogue-types';
 import { ProductCard } from './product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** 2 columns on phones, 3 from `md`, 4 from `xl`; a narrower grid beside the filters keeps 3 (DESIGN.md section 4). */
+/** 2 columns on phones, 3 from `md`, 4 from `xl`; a narrower grid beside the filters keeps 3 (docs/DESIGN.md section 4). */
 const GRID = 'grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4';
 
 export function ProductGrid({

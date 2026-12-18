@@ -12,7 +12,7 @@ import { prepareShop, type Shop } from '../support/responsive-data';
 import { FULL, QUICK, ROUTES, type Size, type Who } from '../support/responsive-routes';
 
 /**
- * Every screen, at every size, in every browser, against the responsive standard (DESIGN.md section 4).
+ * Every screen, at every size, in every browser, against the responsive standard (docs/DESIGN.md section 4).
  * `bun run e2e` runs the quick set of sizes; `bun run e2e:responsive` (RESPONSIVE=full) runs all of them and
  * saves screenshots under responsive-shots/ to be looked at.
  */

@@ -1,6 +1,6 @@
 # Play Peak architecture and code patterns
 
-How the system is built. `RULES.md` sets the standards every change must meet. `PRD.md` wins on what the product does, this file wins on how it is built, and `Build plan.md` says what to do next. To change a rule, edit this file first and record why in `DECISIONS.md`.
+How the system is built. `docs/RULES.md` sets the standards every change must meet. `docs/PRD.md` wins on what the product does, this file wins on how it is built, and `Build plan.md` says what to do next. To change a rule, edit this file first and record why in `DECISIONS.md`.
 
 Stack, folder layout and Render settings are listed in `Build plan.md` and are not repeated here.
 
@@ -90,7 +90,7 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 
 - REST under `/api/v1`; Better Auth under `/api/auth/*splat`, mounted before `express.json()`.
 - Success: `{ data, meta? }`. Error: `{ error: { code, message, fields? } }`.
-- Lists: `?page=`, `meta: { total, page, pageCount }`. Admin orders and customers use `?cursor=`, `meta: { nextCursor }`. Sizes and limits are in `DATA-MODEL.md`.
+- Lists: `?page=`, `meta: { total, page, pageCount }`. Admin orders and customers use `?cursor=`, `meta: { nextCursor }`. Sizes and limits are in `docs/DATA-MODEL.md`.
 - List and detail responses have separate shapes; send only what the screen shows.
 - Amounts are integers in the smallest unit, in fields ending `Minor`, and travel with a `currency` code. Dates are ISO 8601 in UTC.
 - Responses are built from explicit fields. Never send a database document as it is.
@@ -100,7 +100,7 @@ Analytics and browser error reporting are web adapters in `src/lib/analytics/pro
 - A validation middleware parses `params`, `query` and `body` with shared schemas. Unknown body fields are dropped, so `role`, `userId` and prices from the client never reach a service.
 - Services throw `AppError(code, status, message, fields?)`. One error handler turns every error into the response shape and hides internals.
 
-The status codes and error codes are listed once, in `API.md` §1. In code they are one constant in `packages/shared`.
+The status codes and error codes are listed once, in `docs/API.md` §1. In code they are one constant in `packages/shared`.
 
 ## 5. Sign-in and access
 
@@ -153,7 +153,7 @@ Stock is reserved while a shopper pays (spec 007, RZP-16). The pending payment a
 - **State:** filters, search and page live in the address. No global state library. Adding a data-fetching or state library needs a decision in `DECISIONS.md`.
 - **Forms:** shadcn/ui form with React Hook Form and the shared Zod schema. Server field errors map back onto fields.
 - **Components:** `components/ui/` holds shadcn primitives, `components/` holds shared product components, and route folders hold what only that route uses.
-- **Styling:** tokens from `DESIGN.md` only. Text sizes in `rem`, text boxes with `min-height`, standalone links with `TAP_LINK` (`lib/tap-target.ts`), and the responsive rules of `DESIGN.md` section 4.
+- **Styling:** tokens from `docs/DESIGN.md` only. Text sizes in `rem`, text boxes with `min-height`, standalone links with `TAP_LINK` (`lib/tap-target.ts`), and the responsive rules of `docs/DESIGN.md` section 4.
 - **Pictures:** `ProductImage` is the one place a product picture is drawn. It uses Next.js `<Image>`, which makes copies sized for the screen (WebP, kept for a year, since a picture's file name never changes), so every caller passes `sizes`. Next.js may fetch only from the API's own folder in development and from `S3_PUBLIC_URL`; if its service cannot serve a picture, the original is shown. Pictures stay in storage behind the `ImageStorage` port; the resizing is Next.js's, not a storage feature.
 
 Server-side calls reach the API from the web server's address, not the visitor's. Sign-in and checkout are called from the browser, so their rate limits can see the visitor; confirm this on Render with `trust proxy` (two hops in the one-service setup: Render's proxy, then the web app's forwarding; checked locally in spec 008).
@@ -183,7 +183,7 @@ Every bug fix adds a test that failed before the fix.
 
 ## 10. Before merging
 
-- [ ] `RULES.md` holds, including the layer rules in section 3
+- [ ] `docs/RULES.md` holds, including the layer rules in section 3
 - [ ] New input has a shared schema
 - [ ] Owned data is filtered by user id; admin routes check the role
 - [ ] Stock or order changes are inside a transaction

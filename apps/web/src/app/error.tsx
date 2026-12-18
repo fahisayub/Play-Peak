@@ -6,7 +6,7 @@ import { Container } from '@/components/container';
 import { SearchBox } from '@/components/search-box';
 import { Button } from '@/components/ui/button';
 
-/** The error page offers "Try again" (SCREENS.md). The real error is never shown. */
+/** The error page offers "Try again" (docs/SCREENS.md). The real error is never shown. */
 export default function ErrorPage({
   error,
   reset,

@@ -82,7 +82,7 @@ export interface SummaryTagView {
   tone: SummaryTone;
 }
 
-/** The summary as the product page shows it (API.md, spec 005). */
+/** The summary as the product page shows it (docs/API.md, spec 005). */
 export interface ReviewSummaryView {
   text: string;
   tags: SummaryTagView[];

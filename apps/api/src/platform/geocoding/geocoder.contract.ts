@@ -10,7 +10,7 @@ export interface ContractSpots {
 
 const KEYS = ['city', 'countryCode', 'pin', 'state'];
 
-/** Every Geocoder adapter must pass this suite (RULES.md §5). */
+/** Every Geocoder adapter must pass this suite (docs/RULES.md §5). */
 export function geocoderContract(name: string, create: () => Geocoder, spots: ContractSpots): void {
   describe(`Geocoder contract: ${name}`, () => {
     it('answers a known spot in our shape and nothing else', async () => {

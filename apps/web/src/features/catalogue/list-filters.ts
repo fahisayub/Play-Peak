@@ -31,7 +31,7 @@ function parseAge(raw: RawParams): number | undefined {
   return age !== undefined && (STAGE_AGES as readonly number[]).includes(age) ? age : undefined;
 }
 
-/** The four picker choices only: 1, 2, 3 to 4, or 5 and over. Anything else is dropped (SCREENS.md section 2). */
+/** The four picker choices only: 1, 2, 3 to 4, or 5 and over. Anything else is dropped (docs/SCREENS.md section 2). */
 function parsePlayers(raw: RawParams): Pick<ListFilters, 'playersMin' | 'playersMax'> {
   const min = wholeNumber(first(raw.playersMin), 1, 99);
   const max = wholeNumber(first(raw.playersMax), 1, 99);

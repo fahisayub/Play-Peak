@@ -28,7 +28,7 @@ const STEPS = [
   },
 ];
 
-/** If the shelves cannot be read, the pickers still work (SCREENS.md, Home states). */
+/** If the shelves cannot be read, the pickers still work (docs/SCREENS.md, Home states). */
 export default async function HomePage() {
   const [newest, categories] = await Promise.all([
     fetchProducts({ page: 1 }, 4).catch(() => null),

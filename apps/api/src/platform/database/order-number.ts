@@ -25,7 +25,7 @@ export const formatOrderNumber = (value: number): string =>
 
 /**
  * Takes the next order number. Called before the checkout transaction, never inside it, so two
- * buyers never wait on or conflict over the counter (DATA-MODEL.md §1).
+ * buyers never wait on or conflict over the counter (docs/DATA-MODEL.md §1).
  */
 export async function nextOrderNumber(connection: Connection): Promise<string> {
   const counter = await defineCounterModel(connection)

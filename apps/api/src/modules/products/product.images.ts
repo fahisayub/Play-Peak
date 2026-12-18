@@ -15,7 +15,7 @@ function refuse(): never {
 /**
  * A new picture is accepted only if it is a key the server issued, the file is there, within the size limit, and
  * its first bytes are the type it claims. R2 cannot enforce a size on a signed upload, so this is the check that
- * counts (API.md §9). A bad file is deleted.
+ * counts (docs/API.md §9). A bad file is deleted.
  */
 async function checkOne(storage: ImageStorage, key: string): Promise<void> {
   if (!isImageKey(key)) refuse();

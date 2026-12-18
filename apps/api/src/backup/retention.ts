@@ -4,7 +4,7 @@ export const KEEP_WEEKLY = 4;
 /** Newest first. The names sort by date, so a plain sort is a date sort. */
 const newestFirst = (keys: string[]) => [...keys].sort().reverse();
 
-/** Which stored backups to delete: keep the newest 7 daily and the newest 4 weekly (OPERATIONS.md section 5). */
+/** Which stored backups to delete: keep the newest 7 daily and the newest 4 weekly (docs/OPERATIONS.md section 5). */
 export function backupsToDelete(existing: { daily: string[]; weekly: string[] }): string[] {
   return [
     ...newestFirst(existing.daily).slice(KEEP_DAILY),

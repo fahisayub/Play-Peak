@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Play Peak', template: '%s | Play Peak' },
   description: 'Toys, puzzles and games, chosen by your child’s age and by how many are playing.',
-  // The demo is kept out of search results until the shop goes live (SETUP.md, SITE_INDEXABLE).
+  // The demo is kept out of search results until the shop goes live (docs/SETUP.md, SITE_INDEXABLE).
   robots:
     process.env.SITE_INDEXABLE === 'true'
       ? { index: true, follow: true }

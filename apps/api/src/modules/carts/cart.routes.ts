@@ -8,7 +8,7 @@ import type { CartController } from './cart.controller';
 
 const SIGNED_IN_PER_MINUTE = 120;
 
-/** Every cart route needs a signed-in person (API.md §4). */
+/** Every cart route needs a signed-in person (docs/API.md §4). */
 export function cartRoutes(
   controller: CartController,
   identity: IdentityProvider,

@@ -14,7 +14,7 @@ interface FormFieldProps {
   children: (props: FieldControlProps) => ReactNode;
 }
 
-/** A visible label above the field and the error text below it, never a placeholder as label (DESIGN.md section 5). */
+/** A visible label above the field and the error text below it, never a placeholder as label (docs/DESIGN.md section 5). */
 export function FormField({ label, error, hint, children }: FormFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;

@@ -12,7 +12,7 @@ import type { AddressData } from './address-types';
 
 type Editing = 'new' | string | null;
 
-/** The addresses page: the list with edit and delete, and the form for a new one (SCREENS.md, Addresses). */
+/** The addresses page: the list with edit and delete, and the form for a new one (docs/SCREENS.md, Addresses). */
 export function AddressManager({ initial }: { initial: AddressData[] }) {
   const [addresses, setAddresses] = useState(initial);
   const [editing, setEditing] = useState<Editing>(initial.length === 0 ? 'new' : null);

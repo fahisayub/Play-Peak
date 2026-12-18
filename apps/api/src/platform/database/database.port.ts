@@ -11,7 +11,7 @@ export interface Database {
   isHealthy(): Promise<boolean>;
   /**
    * Runs `work` in one transaction and runs it again when MongoDB reports a write conflict between
-   * two buyers. Everything inside must therefore be safe to run twice (ARCHITECTURE.md §6).
+   * two buyers. Everything inside must therefore be safe to run twice (docs/ARCHITECTURE.md §6).
    */
   runInTransaction<T>(work: (tx: TransactionHandle) => Promise<T>): Promise<T>;
   close(): Promise<void>;

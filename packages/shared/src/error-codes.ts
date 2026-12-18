@@ -1,4 +1,4 @@
-/** Every error code the API can send, with the HTTP status it travels with (API.md §1). */
+/** Every error code the API can send, with the HTTP status it travels with (docs/API.md §1). */
 export const ERROR_CODES = {
   VALIDATION_ERROR: 400,
   UNAUTHENTICATED: 401,

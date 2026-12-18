@@ -4,7 +4,7 @@ import { runBackup } from '../src/backup/backup.service';
 import { createS3BlobStore } from '../src/backup/providers/s3/s3.blob-store';
 import { loadRootEnvFile, parseSettings } from '../src/config/load-settings';
 
-/** The daily job's backup step (OPERATIONS.md section 5): export, encrypt, store, then delete what is past the keep rules. */
+/** The daily job's backup step (docs/OPERATIONS.md section 5): export, encrypt, store, then delete what is past the keep rules. */
 async function main(): Promise<void> {
   loadRootEnvFile();
   const s = parseSettings(backupSettingsSchema, process.env);

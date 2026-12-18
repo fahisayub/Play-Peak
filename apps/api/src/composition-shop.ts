@@ -41,7 +41,7 @@ export interface Shop {
   team: TeamService;
 }
 
-/** The shop's own features: catalogue, buying, reviews and account, and admin (ARCHITECTURE.md §3). */
+/** The shop's own features: catalogue, buying, reviews and account, and admin (docs/ARCHITECTURE.md §3). */
 export function composeShop(deps: ShopDeps): Shop {
   const { settings, database, identity, storage, logger, reporter } = deps;
   const categories = createMongoCategoryRepository(database.connection);
